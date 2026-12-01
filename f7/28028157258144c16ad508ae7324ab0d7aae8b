@@ -1,0 +1,193 @@
+.gitignore
+  s_1e3d1ea60f8f96::t_128b17f6a217d7 1-4
+README.md
+  s_1e3d1ea60f8f96::t_57ca05f1f65227 1-179
+assets/icons/bell.svg
+  s_1e3d1ea60f8f96::t_a5047e3cafdeaa 1-6
+assets/icons/caret-down-sm.svg
+  s_1e3d1ea60f8f96::t_0aa246ed025fa5 1-7
+assets/icons/caret-dropdown.svg
+  s_1e3d1ea60f8f96::t_064b85e91cf702 1-3
+assets/icons/caret-sort.svg
+  s_1e3d1ea60f8f96::t_fd64b237b4131f 1-3
+assets/icons/cart.svg
+  s_1e3d1ea60f8f96::t_05c60c99cbbfca 1-10
+assets/icons/check-circle.svg
+  s_1e3d1ea60f8f96::t_4e9c3cbc2af407 1-10
+assets/icons/check-outline.svg
+  s_1e3d1ea60f8f96::t_167164e7f8562f 1-5
+assets/icons/chevron-down.svg
+  s_1e3d1ea60f8f96::t_3909c73300fd33 1-5
+assets/icons/chevron-up.svg
+  s_1e3d1ea60f8f96::t_7e1677596587a7 1-5
+assets/icons/close-outline.svg
+  s_1e3d1ea60f8f96::t_b54400c8c329be 1-5
+assets/icons/cloud-download-outline.svg
+  s_1e3d1ea60f8f96::t_f86563551b9929 1-5
+assets/icons/comment-alert.svg
+  s_1e3d1ea60f8f96::t_2d9d6852b0ce98 1-6
+assets/icons/comment-count.svg
+  s_1e3d1ea60f8f96::t_0ab21139ce5518 1-6
+assets/icons/comment.svg
+  s_1e3d1ea60f8f96::t_e1984810fd8707 1-5
+assets/icons/coupa-logo.svg
+  s_1e3d1ea60f8f96::t_48ee67c332bca0 1-10
+assets/icons/csp-home.svg
+  s_1e3d1ea60f8f96::t_e9ebdb233cdca1 1-5
+assets/icons/csp-logo.svg
+  s_1e3d1ea60f8f96::t_248c284e0df2eb 1-23
+assets/icons/divider.svg
+  s_1e3d1ea60f8f96::t_3a072e590291d3 1-3
+assets/icons/download-outline.svg
+  s_1e3d1ea60f8f96::t_531830181f0e1c 1-5
+assets/icons/edit-outline.svg
+  s_1e3d1ea60f8f96::t_19d88c3c73d219 1-5
+assets/icons/edit-pencil-legacy.svg
+  s_1e3d1ea60f8f96::t_8f95339dbbcf12 1-5
+assets/icons/expand-outline.svg
+  s_1e3d1ea60f8f96::t_0f4a988618d370 1-5
+assets/icons/file-pdf-outline.svg
+  s_1e3d1ea60f8f96::t_6e403ad91a5622 1-9
+assets/icons/file-search-outline.svg
+  s_1e3d1ea60f8f96::t_1949ebbfe1936c 1-3
+assets/icons/file-word-outline.svg
+  s_1e3d1ea60f8f96::t_e9ab25fef0de2a 1-9
+assets/icons/filter.svg
+  s_1e3d1ea60f8f96::t_1ec3a57fbe889f 1-5
+assets/icons/footer-logo.svg
+  s_1e3d1ea60f8f96::t_ea251b45986415 1-10
+assets/icons/global-search.svg
+  s_1e3d1ea60f8f96::t_d48797bb07c752 1-3
+assets/icons/help.svg
+  s_1e3d1ea60f8f96::t_e907b6bd18f65a 1-3
+assets/icons/history-search.svg
+  s_1e3d1ea60f8f96::t_59b0a47f8b3c18 1-3
+assets/icons/home.svg
+  s_1e3d1ea60f8f96::t_b6529a6b66d252 1-5
+assets/icons/image-outline.svg
+  s_1e3d1ea60f8f96::t_d6bb3da68b52d0 1-5
+assets/icons/info-outline.svg
+  s_1e3d1ea60f8f96::t_2d35383f054f90 1-5
+assets/icons/link-outline.svg
+  s_1e3d1ea60f8f96::t_9d046a4a8e23c0 1-5
+assets/icons/menu-hamburger.svg
+  s_1e3d1ea60f8f96::t_543555ac656739 1-5
+assets/icons/more-v.svg
+  s_1e3d1ea60f8f96::t_c7e766909cdba4 1-5
+assets/icons/nav-bottom-border.svg
+  s_1e3d1ea60f8f96::t_01c135dad9fd63 1-3
+assets/icons/open-external-outline.svg
+  s_1e3d1ea60f8f96::t_d1e9bcc90ddc51 1-5
+assets/icons/page-blank.svg
+  s_1e3d1ea60f8f96::t_cf9e31928cdba3 1-6
+assets/icons/pager-chevron.svg
+  s_1e3d1ea60f8f96::t_85406e666ada16 1-3
+assets/icons/remove-circle-outline.svg
+  s_1e3d1ea60f8f96::t_3a00b47b63e03b 1-8
+assets/icons/rotate-outline.svg
+  s_1e3d1ea60f8f96::t_6e61e462a73775 1-13
+assets/icons/schedule-outline.svg
+  s_1e3d1ea60f8f96::t_6b7ccf5f9b5c8e 1-3
+assets/icons/search-in-view.svg
+  s_1e3d1ea60f8f96::t_3d1c3029fb0358 1-5
+assets/icons/sort-outline.svg
+  s_1e3d1ea60f8f96::t_fe7f514e25669c 1-3
+assets/icons/trash-outline.svg
+  s_1e3d1ea60f8f96::t_f06fee0039bc86 1-5
+assets/icons/warning-outline.svg
+  s_1e3d1ea60f8f96::t_a122d7b8d0deb1 1-3
+assets/icons/write-request-bg.svg
+  s_1e3d1ea60f8f96::t_8663e10c9d2aa0 1-3
+assets/icons/write-request.svg
+  s_1e3d1ea60f8f96::t_caeb8243eb0cee 1-8
+assets/icons/zoom-in-outline.svg
+  s_1e3d1ea60f8f96::t_de65a8af7544ab 1-5
+assets/icons/zoom-out-outline.svg
+  s_1e3d1ea60f8f96::t_b55970710fded6 1-5
+defect-response/app.js
+  s_1e3d1ea60f8f96::t_5759a9da59a5f3 1-747
+defect-response/icons/eye.svg
+  s_1e3d1ea60f8f96::t_a63f9aede30193 1
+defect-response/icons/file-xls.svg
+  s_1e3d1ea60f8f96::t_64e5d967cd6132 1
+defect-response/icons/globe.svg
+  s_1e3d1ea60f8f96::t_b5017a67d84e7c 1
+defect-response/icons/retry.svg
+  s_1e3d1ea60f8f96::t_965a8db536c2b2 1
+defect-response/icons/trash.svg
+  s_1e3d1ea60f8f96::t_790d6f1ff3a1a1 1
+defect-response/icons/upload.svg
+  s_1e3d1ea60f8f96::t_38d55034855439 1
+defect-response/index.html
+  s_1e3d1ea60f8f96::t_f885e677c2575b 1-21
+defect-response/simplified.css
+  s_1e3d1ea60f8f96::t_9277583b28c8b6 1-179
+defect-simple/app.js
+  s_1e3d1ea60f8f96::t_f80c10714186f6 1-775
+defect-simple/defect-response.css
+  s_1e3d1ea60f8f96::t_d9801ebe3ce553 1-37
+defect-simple/defect-simple.css
+  s_1e3d1ea60f8f96::t_1c36fb5fe3409b 1-39
+defect-simple/icons/eye.svg
+  s_1e3d1ea60f8f96::t_a5113fae15f902 1
+defect-simple/icons/file-xls.svg
+  s_1e3d1ea60f8f96::t_9c734f1d53a7c3 1
+defect-simple/icons/globe.svg
+  s_1e3d1ea60f8f96::t_1135b339309ff5 1
+defect-simple/icons/retry.svg
+  s_1e3d1ea60f8f96::t_0b12bf3a163298 1
+defect-simple/icons/trash.svg
+  s_1e3d1ea60f8f96::t_835588da6e80a7 1
+defect-simple/icons/upload.svg
+  s_1e3d1ea60f8f96::t_32c84d849ff3f8 1
+defect-simple/index.html
+  s_1e3d1ea60f8f96::t_dd7b18428a689a 1-22
+defect-simple/simplified.css
+  s_1e3d1ea60f8f96::t_c9453e9cadcddf 1-179
+simplified/app.js
+  s_1e3d1ea60f8f96::t_5a33a4f1c804c9 1-643
+simplified/icons/eye.svg
+  s_1e3d1ea60f8f96::t_e83d7a0ca3889e 1
+simplified/icons/file-xls.svg
+  s_1e3d1ea60f8f96::t_6259b28f7a8a15 1
+simplified/icons/globe.svg
+  s_1e3d1ea60f8f96::t_61466a318160cf 1
+simplified/icons/retry.svg
+  s_1e3d1ea60f8f96::t_1ffa2f408ce386 1
+simplified/icons/trash.svg
+  s_1e3d1ea60f8f96::t_960c79ff1dd6b9 1
+simplified/icons/upload.svg
+  s_1e3d1ea60f8f96::t_cf0b6dd3e974cf 1
+simplified/index.html
+  s_1e3d1ea60f8f96::t_b5f406faf068da 1-20
+simplified/simplified.css
+  s_1e3d1ea60f8f96::t_510bf3ec9a4c1b 1-183
+assets/css/styles.css
+  s_1e3d1ea60f8f96::t_6b5283c1933800 1-262
+assets/css/tokens.css
+  s_1e3d1ea60f8f96::t_c2939025aebc18 1-79
+assets/js/app.js
+  s_1e3d1ea60f8f96::t_6045cc37c0f2b6 1-650
+assets/js/data.js
+  s_1e3d1ea60f8f96::t_1a82b35f8d0a5b 1-111
+defect-response/defect-response.css
+  s_1e3d1ea60f8f96::t_0335086a5dd61c 1-37
+index.html
+  s_1e3d1ea60f8f96::t_0551e0b4b5bd70 1-19
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "f728028157258144c16ad508ae7324ab0d7aae8b",
+  "prompts": {},
+  "sessions": {
+    "s_1e3d1ea60f8f96": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "85dfaecb-4f9e-42ff-abce-71d7ab2fba81",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "liemnguyen-afk <301846626+liemnguyen-afk@users.noreply.github.com>"
+    }
+  }
+}
