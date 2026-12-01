@@ -177,3 +177,38 @@ html.scroll-locked, html.scroll-locked body { overflow: hidden; }
 .cui-fu__inputs ~ .cui-fu__list { margin-top: 16px; }
 /* no rule above or below the Comments section (spacing still separates the blocks) */
 .dsec.dsec--comments, .dsec--comments + .dsec { border-top: 0; }
+
+/* ---------- Defect Notifications list — Clarity data table (Figma 247:77239) ---------- */
+.dt2 { display: flex; flex-direction: column; gap: 12px; padding: 16px; background: var(--s1); border: 1px solid var(--b2); border-radius: 8px; }
+.dt2__head h2 { margin: 0; font-size: 24px; line-height: 32px; font-weight: 700; color: var(--t1); }
+.dt2__tools { display: flex; justify-content: flex-end; align-items: center; gap: 10px; }
+.dt2-search { display: flex; align-items: center; gap: 8px; width: 240px; height: 40px; padding: 8px 12px; background: var(--s1); border: 1px solid #d5dee7; border-radius: 10px; }
+.dt2-search:focus-within { border-color: var(--primary); box-shadow: 0 0 0 3px var(--primary-subtle); }
+.dt2-search img { width: 20px; height: 20px; opacity: .7; flex: none; }
+.dt2-search input { flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; font: inherit; font-size: 14px; color: var(--t1); }
+.dt2-search input::placeholder { color: #8298af; }
+.dt2-iconbtn { width: 40px; height: 40px; display: grid; place-items: center; background: var(--s1); border: 1px solid var(--b2); border-radius: 12px; }
+.dt2-iconbtn:hover { background: var(--s3); }
+.dt2-iconbtn img { width: 24px; height: 24px; }
+.dt2-bulk { display: flex; align-items: center; gap: 8px; padding: 8px 12px; background: var(--s4); border-radius: 8px; font-weight: 600; }
+.dt2-grid { overflow-x: auto; }
+.dt2 table { width: 100%; border-collapse: collapse; font-size: 14px; line-height: 20px; }
+.dt2 th { height: 56px; padding: 0 10px; text-align: left; font-weight: 700; color: var(--t1); background: var(--s1); border-bottom: 1px solid var(--b2); white-space: nowrap; }
+.dt2 td { height: 52px; padding: 0 10px; color: var(--t1); background: var(--s1); border-bottom: 1px solid var(--b2); }
+.dt2 tbody tr.row-link { cursor: pointer; }
+.dt2 tbody tr.row-link:hover td { background: var(--s3); }
+.dt2 tbody tr.is-sel td { background: var(--s1-selected); }
+.dt2 .dt2-cbcell { width: 36px; padding: 0 2px; }
+.dt2-cb { width: 32px; height: 32px; display: grid; place-items: center; border-radius: 8px; }
+.dt2-cb:hover { background: var(--s3); }
+.dt2-cb img { width: 24px; height: 24px; }
+.dt2 .dt2-act { width: 88px; text-align: center; border-left: 1px solid var(--b2); position: sticky; right: 0; }
+.dt2-act .cui-icon-btn { margin: 0 auto; }
+.dt2 .empty { text-align: center; color: var(--t2); }
+.dt2-foot { display: flex; justify-content: flex-end; align-items: center; gap: 26px; padding-top: 2px; font-size: 12px; line-height: 16px; font-weight: 600; color: var(--t1); }
+.dt2-rpp { display: inline-flex; align-items: center; gap: 8px; color: var(--t2); }
+.dt2-rpp b { display: inline-flex; align-items: center; color: var(--t1); font-weight: 600; }
+.dt2-rpp b img { width: 24px; height: 24px; }
+.dt2-nav { display: inline-flex; }
+.dt2-nav .cui-icon-btn { width: 36px; height: 36px; margin: 0; border-radius: 10px; }
+.dt2-nav .cui-icon-btn[disabled] { opacity: .45; cursor: default; background: none; }
