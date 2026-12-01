@@ -582,7 +582,7 @@
       const d = defect(m.id);
       title = `Disagree ${defName(d.id)}`;
       body = `<div class="ctl${UI.errors.reason ? ' has-error' : ''}"><label for="m-reason">Reason Code <span class="req">*</span></label><select id="m-reason" data-bind="modal.reason"><option value="">Select</option>${REJECT_REASONS.map(r => `<option${r === m.reason ? ' selected' : ''}>${esc(r)}</option>`).join('')}</select>${UI.errors.reason ? '<span class="help">Select a reason code.</span>' : ''}</div>
-        <div class="ctl${UI.errors.note ? ' has-error' : ''}"><label for="m-note">Description <span class="req">*</span></label><textarea id="m-note" data-bind="modal.note" placeholder="Provide details">${esc(m.note)}</textarea>${UI.errors.note ? '<span class="help">Add at least 20 characters so Acme Motors can review it.</span>' : ''}</div>`;
+        <div class="ctl${UI.errors.note ? ' has-error' : ''}"><label for="m-note">Description <span class="req">*</span></label><textarea id="m-note" data-bind="modal.note" placeholder="Provide disagreement details">${esc(m.note)}</textarea>${UI.errors.note ? '<span class="help">Add at least 20 characters so Acme Motors can review it.</span>' : ''}</div>`;
       foot = btn('Cancel', 'modal-cancel', { kind: 'outline' }) + btn('Disagree', 'reject-defect-confirm', { kind: 'critical' });
     } else if (m.type === 'disputeDefect') {
       const d = defect(m.id);
