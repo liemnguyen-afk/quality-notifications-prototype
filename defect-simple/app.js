@@ -532,9 +532,10 @@
   }
   // Collapsible card used by Summary, Notification details, Attachments and History.
   function collapsible(k, title, meta, content) {
+    // No subtext next to the section titles (Summary, Notification details, History).
     const open = !!UI.sections[k];
     return `<section class="card" data-sec="${k}"><div class="collapser${open ? ' is-open' : ''}" data-act="toggle-section" data-k="${k}" role="button" aria-expanded="${open}">
-        <h3>${title}</h3><span class="muted spacer">${esc(meta)}</span><span class="chev">${icon('chevron-down')}</span></div>
+        <h3>${title}</h3><span class="spacer"></span><span class="chev">${icon('chevron-down')}</span></div>
       <div class="att-collapse${open ? ' is-open' : ''}" aria-hidden="${!open}"><div class="att-collapse__inner"><div class="collapse-body">${content}</div></div></div></section>`;
   }
 
