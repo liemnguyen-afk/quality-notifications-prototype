@@ -1,0 +1,79 @@
+/* Clarity 2 tokens as resolved in the Quality Notifications Figma file
+   (wVXqRMddpXSl3FXmfU0XaQ) — Core collection of 200-Tokens-DLS-C2L, plus the
+   resolved fills of the Chip, Alert and Button components used on the frames. */
+
+:root {
+  /* Surfaces */
+  --s1: #ffffff;
+  --s2: #fcfcfd;
+  --s3: #f5f7fa;
+  --s4: #ebf0f4;
+  --s1-selected: #f3f8fe;
+  --primary-subtle: #e0efff;
+  --red-subtle: #ffe0e7;
+  --orange-subtle: #ffe5c8;
+  --overlay: rgba(39, 47, 58, 0.2);
+
+  /* Borders */
+  --b2: #e1e8ef;
+  --border-rest: rgba(3, 36, 109, 0.5);
+  --primary-border: #3996f9;
+
+  /* Text */
+  --t1: #1b1f28;
+  --t2: #455468;
+  --t3: #607590;
+  --link: #0059d6;
+  --critical: #e70848;
+  --positive: #008571;
+  --on-bold: #fcfcfd;
+
+  /* Primary */
+  --primary: #0059d6;
+  --primary-hover: #022f88;
+
+  /* Chips — filled / outlined (bg, border) */
+  --chip-default: #4f6077;      --chip-default-o: #ebf0f4;
+  --chip-primary: #0059d6;      --chip-primary-o: #e0efff;  --chip-primary-ob: #0971f1;
+  --chip-critical: #ca073e;     --chip-critical-o: #ffe0e7; --chip-critical-ob: #e70848;
+  --chip-warning: #a36100;      --chip-warning-o: #ffe5c8;  --chip-warning-ob: #ff9900;
+  --chip-info: #0060a4;         --chip-info-o: #daf6ff;     --chip-info-ob: #007ac5;
+  --chip-positive: #00705f;     --chip-positive-o: #d6fff3; --chip-positive-ob: #008571;
+
+  /* Alerts — text on outlined/standard */
+  --alert-warning: #855103;  --alert-warning-b: #ff9900;
+  --alert-critical: #a80539; --alert-critical-b: #e70848;
+  --alert-info: #0342b0;     --alert-info-b: #0971f1;
+  --alert-positive: #00705f; --alert-positive-b: #008571; --alert-positive-bg: #d5f8f5;
+
+  /* Status dots (Badge / Dot) */
+  --dot-warning: #e08500;
+  --dot-info: #0971f1;
+
+  /* Radii */
+  --r-xs: 8px;
+  --r-sm: 10px;
+  --r-pill: 100px;
+
+  /* Space */
+  --sp-3xs: 2px;
+  --sp-2xs: 4px;
+  --sp-xs: 6px;
+  --sp-sm: 8px;
+  --sp-md: 10px;
+  --sp-lg: 12px;
+  --sp-2xl: 16px;
+  --sp-3xl: 20px;
+  --sp-4xl: 24px;
+  --sp-5xl: 32px;
+
+  /* Type — Clarity 2 text styles */
+  --font: "Nunito Sans", -apple-system, "Segoe UI", sans-serif;
+  --font-nav: "Open Sans", -apple-system, "Segoe UI", sans-serif;
+  /* heading/heading1 32/bold · heading2 28/bold · heading3 24/bold
+     control/regular1 14/400 · regular2 14/600 · regular3 14/700
+     control/caption1 12/400 · caption2 12/600 */
+
+  --shadow-drawer: 0 4px 24px rgba(13, 26, 51, 0.18);
+  --shadow-card-pop: 0 8px 24px rgba(13, 26, 51, 0.16);
+}

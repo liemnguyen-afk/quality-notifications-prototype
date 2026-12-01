@@ -1,0 +1,39 @@
+/* Defect response, simple — one quiet list of defects with their tasks underneath. */
+
+/* Slim one-line banner */
+.alert--slim { padding: 12px 16px; align-items: center; }
+.alert--slim .alert__text { display: block; }
+.alert--slim .alert__title { display: inline; margin-right: 6px; }
+.alert--slim > .link { white-space: nowrap; }
+
+/* Defects list */
+.sl { overflow: hidden; }
+.sl__head { display: flex; align-items: center; gap: 12px; padding: 20px 24px 12px; }
+.sl__head h3 { margin: 0; }
+.sl-defect { display: flex; align-items: center; gap: 16px; padding: 16px 24px; border-top: 1px solid var(--b2); }
+.sl-defect__main { flex: 1; min-width: 0; }
+.sl-defect__title { font-size: 16px; line-height: 24px; font-weight: 700; color: var(--link); text-align: left; }
+.sl-defect__title:hover { text-decoration: underline; }
+.sl-defect__name { font-size: 16px; line-height: 24px; font-weight: 700; color: var(--t1); }
+.sl-defect__act { display: flex; align-items: center; gap: 8px; flex: none; }
+.sl-sub { display: block; font-size: 12px; line-height: 16px; color: var(--t3); margin-top: 2px; font-weight: 400; }
+.sl-sub .crit { color: var(--alert-critical); }
+
+/* Task rows sit indented under their defect */
+.sl-task { display: grid; grid-template-columns: minmax(0, 1fr) 120px 96px 140px 24px; gap: 16px; align-items: center; padding: 10px 24px 10px 48px; border-top: 1px solid var(--b2); cursor: pointer; }
+.sl-task:hover, .sl-task.is-selected { background: var(--s1-selected); }
+.sl-task__title { min-width: 0; font-weight: 600; }
+.sl-col { color: var(--t2); }
+.sl-chev img { width: 18px; transform: rotate(-90deg); opacity: .6; display: block; }
+
+/* Defect drawer */
+.sd-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 24px; }
+.sd-f > div:last-child { color: var(--t1); font-weight: 600; }
+
+/* White page background, as on the Figma screens (QC Notifications v4) */
+.page { background: var(--s1); }
+body { background: var(--s1); }
+
+/* List ID / Reference links */
+.id-link { color: var(--link); font-weight: 600; text-decoration: none; }
+.id-link:hover { text-decoration: underline; }

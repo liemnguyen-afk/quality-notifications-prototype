@@ -1,0 +1,37 @@
+/* Defect-response variant — layered on simplified.css. */
+
+/* ---------- Defects card ---------- */
+.defect { display: flex; flex-direction: column; gap: 16px; padding: 24px; border-top: 1px solid var(--b2); }
+.defect__head { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.defect__head h4 { margin: 0; font-size: 18px; line-height: 24px; font-weight: 700; color: var(--t1); }
+.defect__grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px 24px; }
+.dval { font-weight: 600; color: var(--t1); }
+.defect__desc { color: var(--t2); }
+.dfiles { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.dfile { display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 12px; border: 1px solid var(--b2); border-radius: var(--r-xs); background: var(--s1); color: var(--link); font-weight: 600; }
+.dfile:hover { background: var(--s3); }
+.dfile img { width: 18px; height: 18px; }
+
+/* Decision box: the question + Reject / Accept (supplier) or Dispute / Accept rejection (buyer) */
+.ddecide { display: flex; flex-direction: column; gap: 12px; padding: 16px; background: var(--s1-selected); border: 1px solid var(--primary-border); border-radius: var(--r-xs); }
+.ddecide--buyer { background: var(--orange-subtle); border-color: var(--chip-warning-ob); }
+.ddecide__row { display: flex; align-items: center; gap: 12px; }
+.ddecide__row .btn { flex: none; }
+.ddispute { color: var(--alert-critical); }
+
+/* The supplier's recorded response */
+.dresp { display: flex; flex-direction: column; gap: 6px; padding: 14px 16px; border: 1px solid var(--b2); border-left-width: 4px; border-radius: var(--r-xs); background: var(--s3); }
+.dresp--accepted { background: var(--chip-positive-o); border-color: var(--chip-positive-ob); }
+.dresp--rejected { background: var(--chip-critical-o); border-color: var(--chip-critical-ob); }
+.dresp--pending { background: var(--chip-info-o); border-color: var(--chip-info-ob); }
+.dresp__title { font-weight: 700; color: var(--t1); }
+
+/* ---------- Tasks: empty state + note about defects without tasks ---------- */
+.tempty { padding: 40px 24px; text-align: center; color: var(--t2); border-top: 1px solid var(--b2); }
+.tnote { padding: 12px 24px; font-size: 12px; line-height: 16px; color: var(--t2); background: var(--s3); border-top: 1px solid var(--b2); }
+
+/* ---------- Modals ---------- */
+.msum { display: flex; flex-direction: column; gap: 8px; padding: 12px; border: 1px solid var(--b2); border-radius: var(--r-xs); }
+.msum__row { display: flex; align-items: center; gap: 8px; }
+.mfiles { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.mfiles .btn { cursor: pointer; }

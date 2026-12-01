@@ -1,0 +1,179 @@
+/* Simplified variant (Figma page 22:2972 — frames 01/01a–d, 02b, 04b, 05b).
+   Layered on ../assets/css/styles.css; only what the variant adds or changes. */
+
+/* ---------- View tabs (Clarity Tab, Type=Button, with Badge) ---------- */
+.view-tabs { display: flex; gap: 16px; flex-wrap: wrap; }
+.view-tab { display: inline-flex; align-items: center; gap: 12px; height: 44px; padding: 0 38px; background: var(--s1); border: 1px solid var(--b2); border-radius: var(--r-xs); font-size: 16px; font-weight: 700; color: var(--t2); }
+.view-tab:hover { background: var(--s3); }
+.view-tab.is-active { background: var(--primary-subtle); border-color: var(--primary-border); color: var(--link); }
+.view-tab .badge { min-width: 24px; height: 20px; padding: 0 7px; border-radius: var(--r-pill); background: #2c3a4b; color: #fff; font-size: 12px; font-weight: 700; display: inline-grid; place-items: center; }
+
+/* ---------- Data Table (Clarity, column-based look) ---------- */
+.dt { background: var(--s1); padding: 0 0 16px; }
+.dt-toolbar { display: flex; align-items: center; gap: 8px; padding: 0 0 12px; border-bottom: 1px solid var(--b2); margin-bottom: 8px; }
+.dt-toolbar .btn { height: 40px; }
+.dt-views { display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 12px; border: 1px solid var(--b2); border-radius: var(--r-xs); background: var(--s1); font-weight: 600; }
+.dt-views select { border: 0; outline: 0; font-weight: 600; background: transparent; }
+.dt-sep { width: 1px; height: 40px; background: var(--b2); }
+.dt-toolbar .search { flex: 1; width: auto; }
+.dt-grid { border: 1px solid var(--b2); border-radius: var(--r-xs); overflow: hidden; }
+.dt-grid th { background: var(--s1); font-size: 16px; padding: 16px 12px; }
+.dt-grid td { padding: 0 12px; height: 52px; border-bottom: 0; }
+.dt-grid tbody tr:nth-child(even) td { background: var(--s3); }
+.dt-grid tbody tr.row-link:hover td { background: var(--s1-selected); }
+.dt-foot { display: flex; align-items: center; gap: 16px; padding: 12px 6px 0; color: var(--t3); }
+.dt-foot .pager { display: flex; align-items: center; gap: 12px; margin: 0 auto; color: var(--t2); }
+.dt-foot .pager .box { min-width: 40px; height: 40px; border: 1px solid var(--b2); border-radius: var(--r-xs); display: inline-grid; place-items: center; color: var(--t1); }
+.dt-foot .rows { display: flex; align-items: center; gap: 8px; color: var(--t1); }
+
+/* ---------- Key facts strip ---------- */
+.facts { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 24px; }
+.fact__label { font-size: 12px; line-height: 16px; font-weight: 600; color: var(--t2); margin-bottom: 4px; }
+.fact__value { font-weight: 600; }
+.fact__value a { text-decoration: underline; font-weight: 400; }
+.fact__sub { font-size: 12px; line-height: 16px; color: var(--t3); margin-top: 2px; }
+
+/* ---------- Tasks card ---------- */
+.tasks__head { display: flex; align-items: center; gap: 12px; padding: 20px 24px 16px; border-bottom: 1px solid var(--b2); }
+.tgroup { display: flex; align-items: baseline; gap: 8px; padding: 10px 24px; background: var(--s3); border-bottom: 1px solid var(--b2); }
+.tgroup b { font-weight: 700; }
+.trow { display: flex; align-items: center; gap: 12px; padding: 12px 24px; border-bottom: 1px solid var(--b2); cursor: pointer; }
+.trow:hover { background: var(--s3); }
+.trow.is-open { background: var(--s1-selected); border-bottom-color: transparent; }
+.trow .chev { width: 24px; height: 24px; display: grid; place-items: center; flex: none; }
+.trow .chev img { width: 18px; transform: rotate(-90deg); transition: transform .12s; }
+.trow.is-open .chev img { transform: none; }
+.trow .tid { font-weight: 700; width: 28px; }
+.trow .ttext { flex: 1; min-width: 0; }
+.trow .ttitle { font-weight: 600; }
+.trow .tmeta { font-size: 12px; line-height: 16px; color: var(--t3); }
+.trow .tmeta.crit { color: var(--critical); }
+.tpanel { padding: 4px 24px 20px 64px; background: var(--s1-selected); border-bottom: 1px solid var(--b2); display: flex; flex-direction: column; gap: 16px; }
+.tpanel:last-child { border-bottom: 0; }
+.code-path { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.code-path .lbl { font-size: 12px; font-weight: 600; color: var(--t2); margin-right: 4px; }
+.files { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.files img { width: 18px; opacity: .7; }
+.tcomments { background: var(--s1); border: 1px solid var(--b2); border-radius: var(--r-xs); padding: 12px; display: flex; flex-direction: column; gap: 10px; }
+.tcomment { display: flex; gap: 8px; }
+.tcomment .avatar { width: 24px; height: 24px; font-size: 10px; }
+.tcomment .who { font-weight: 700; margin-right: 6px; }
+.tcomments textarea { width: 100%; min-height: 72px; border: 1px solid var(--b2); border-radius: var(--r-xs); padding: 10px 12px; resize: vertical; outline: none; }
+.tcomments textarea:focus { border-color: var(--primary); }
+.tcomments .has-error textarea { border-color: var(--critical); }
+.tcomments .err { color: var(--critical); font-size: 12px; }
+.tactions { display: flex; align-items: center; gap: 12px; }
+
+/* ---------- Task attachments — Clarity CuiFileUploadField (card) + CuiUrlField ----------
+   Specs from 222-Clarity "File Upload", "File-item" and "Text Field". */
+.cui-fu { display: flex; flex-direction: column; gap: 8px; }
+.cui-field__label { font-size: 12px; line-height: 16px; font-weight: 600; color: var(--t1); }
+.cui-field__help { font-size: 12px; line-height: 16px; font-weight: 600; color: var(--t2); }
+.cui-fu__container { background: var(--s1); border-radius: 4px; padding: 4px; }
+.cui-fu__inputs { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 24px; align-items: start; }
+.cui-fu__col { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.cui-fu__drop { display: flex; align-items: center; gap: 12px; padding: 8px 12px; min-height: 56px;
+  background: var(--s1-selected); border: 1px dashed var(--primary-border); border-radius: var(--r-xs); transition: background .12s, border-color .12s; }
+.cui-fu__drop.is-hover { background: var(--primary-subtle); border-color: var(--primary); border-style: solid; }
+.cui-fu__drop > img { width: 32px; height: 32px; flex: none; }
+.cui-fu__copy { flex: 1; min-width: 0; }
+.cui-fu__title { font-size: 14px; line-height: 20px; font-weight: 600; color: var(--t1); }
+.cui-fu__caption { font-size: 12px; line-height: 16px; color: var(--t2); }
+.cui-fu__drop .btn { border-radius: 12px; cursor: pointer; flex: none; }
+.cui-fu__list { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px 24px; }
+.cui-file { display: flex; align-items: stretch; min-height: 52px; background: var(--s1); border: 1px solid var(--b2); border-radius: var(--r-xs); overflow: hidden; }
+.cui-file__icon { width: 56px; flex: none; display: grid; place-items: center; background: var(--s4); }
+.cui-file__icon img { width: 28px; height: 28px; }
+.cui-file__text { flex: 1; min-width: 0; padding: 6px 14px; display: flex; flex-direction: column; justify-content: center; gap: 2px; }
+.cui-file__name { font-size: 14px; line-height: 20px; color: var(--t1); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cui-file__status { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; line-height: 16px; font-weight: 600; color: var(--t2); }
+.cui-file__status img { width: 12px; height: 12px; }
+.cui-file__bar { height: 4px; border-radius: 2px; background: var(--s4); overflow: hidden; margin-top: 2px; }
+.cui-file__bar i { display: block; height: 100%; background: var(--primary); transition: width .14s linear; }
+.cui-ring { width: 16px; height: 16px; border-radius: 50%; border: 2px solid var(--s3); border-top-color: var(--primary); animation: cui-spin .8s linear infinite; }
+@keyframes cui-spin { to { transform: rotate(360deg); } }
+.cui-icon-btn { width: 40px; height: 40px; margin: 6px 4px 6px 0; border-radius: 12px; display: grid; place-items: center; flex: none; align-self: center; }
+.cui-icon-btn:hover { background: var(--s3); }
+.cui-icon-btn img { width: 24px; height: 24px; }
+.cui-url { display: flex; align-items: center; gap: 8px; min-height: 66px; padding: 4px 0; }
+.cui-url .cui-input { flex: 1; min-width: 0; }
+.cui-url > .btn { height: 40px; flex: none; }
+.cui-input { display: flex; align-items: center; gap: 12px; height: 40px; padding: 0 16px; background: var(--s1); border: 1px solid var(--b2); border-radius: var(--r-sm); }
+.cui-input:focus-within { border-color: var(--primary); box-shadow: 0 0 0 3px var(--primary-subtle); }
+.cui-input img { width: 24px; height: 24px; flex: none; }
+.cui-input input { flex: 1; border: 0; outline: 0; background: transparent; font-size: 14px; color: var(--t1); }
+.ctl .cui-input input, .ctl .cui-input input:focus { height: auto; padding: 0; border: 0; box-shadow: none; } /* the box draws the border, not the input */
+.cui-input input::placeholder { color: var(--t3); font-weight: 600; }
+.has-error .cui-input { border-color: var(--critical); }
+.has-error .cui-field__help { color: var(--critical); }
+.btn--critical { background: var(--chip-critical); color: var(--on-bold); }
+.btn--critical:hover { background: var(--alert-critical); }
+.alert--small .link { margin-left: auto; color: inherit; }
+
+/* ---------- Collapsed sections ---------- */
+.collapser { display: flex; align-items: center; gap: 16px; padding: 24px; cursor: pointer; }
+.collapser:hover { background: var(--s3); }
+.collapser .chev img { width: 18px; transform: rotate(-90deg); }
+.collapser.is-open .chev img { transform: none; }
+.collapser + .collapse-body { padding: 0 24px 24px; }
+
+/* The View-as pill (prototype aid) sits above the sticky action bar so it never covers View All Notifications. */
+.page:has(.action-bar) ~ .viewas { bottom: 84px; }
+
+/* ---------- Task drawer (replaces inline expansion) ---------- */
+.qn-drawer { width: 880px; }
+.qn-drawer .drawer__body { gap: 16px; }
+.qn-drawer__task { font-weight: 700; margin-top: 8px; }
+.qn-drawer .drawer__foot .editor__actions { gap: 12px; }
+.trow.is-selected { background: var(--s1-selected); }
+.trow .chev img { transform: rotate(-90deg); }
+.toast { bottom: 96px; } /* above the sticky action bar and the drawer footer */
+
+/* ---------- Tasks as a table: ID · Type · Task · Assignee · Due · Status · View ---------- */
+.trow { display: grid; grid-template-columns: 64px 136px minmax(0, 1fr) 150px 112px 160px 72px; gap: 0 16px; align-items: center; }
+.trow--head { background: var(--s3); font-weight: 700; color: var(--t1); cursor: default; padding-top: 14px; padding-bottom: 14px; }
+.trow--head:hover { background: var(--s3); }
+.trow .tid { width: auto; }
+.trow > span:last-child { justify-self: end; }
+/* Tasks read as children of their Notification / Defect group: indent the task ID under the group label. */
+.trow:not(.trow--head) .tid { padding-left: 20px; }
+/* Drawer sections: response · attachments & links · comments, separated like Clarity's subtle horizontal Divider. */
+.qn-drawer .drawer__body { gap: 0; }
+.dsec { display: flex; flex-direction: column; gap: 16px; padding: 20px 0; }
+.dsec:first-child { padding-top: 0; }
+.dsec + .dsec { border-top: 1px solid var(--b2); }
+/* Attachments summary line (collapsed state) */
+.att-sum { display: flex; align-items: center; gap: 6px; font-size: 16px; line-height: 24px; }
+.att-sum__label { color: var(--t1); }
+.att-sum .link { font-weight: 400; font-size: 16px; color: var(--link); }
+.att-sum__sep { color: var(--link); }
+.att-sum__chev { margin-left: auto; width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; }
+.att-sum__chev:hover { background: var(--s3); }
+.att-sum__chev img { width: 18px; transition: transform .12s; }
+.att-sum__chev.is-open img { transform: rotate(180deg); }
+/* Attachments expand/collapse in place: animate the height (grid 0fr → 1fr) and fade. */
+.att-collapse { display: grid; grid-template-rows: 0fr; opacity: 0; transition: grid-template-rows .24s ease, opacity .2s ease; }
+.att-collapse.is-open { grid-template-rows: 1fr; opacity: 1; }
+.att-collapse__inner { min-height: 0; overflow: hidden; display: flex; flex-direction: column; gap: 8px; }
+.att-collapse.is-open .att-collapse__inner { padding-top: 8px; }
+.att-collapse:not(.is-open) .att-collapse__inner { visibility: hidden; transition: visibility 0s .24s; }
+.att-sum__chev img { transition: transform .24s ease; }
+/* re-renders while the drawer is already open don't replay its slide-in */
+.qn-drawer.is-static { animation: none; }
+@media (prefers-reduced-motion: reduce) { .att-collapse, .att-sum__chev img { transition: none; } }
+/* Scroll lock behind the drawer / modal; the drawer scrolls on its own without chaining to the page. */
+html { scrollbar-gutter: stable; }
+html.scroll-locked, html.scroll-locked body { overflow: hidden; }
+.qn-drawer .drawer__body { overscroll-behavior: contain; }
+/* Collapsible cards (Summary, Notification details, Attachments, History) */
+.collapser .chev img { transition: transform .24s ease; }
+[data-sec] .att-collapse.is-open .att-collapse__inner { padding-top: 0; }
+.summary-body { display: flex; flex-direction: column; gap: 16px; }
+[data-sec] .collapse-body { padding: 0 24px 24px; }
+/* Upload files and Add a link stack as separate rows */
+.cui-fu__inputs { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+.cui-url { min-height: 0; padding: 0; }
+/* breathing room between the Add a link row and the attached files below it */
+.cui-fu__inputs ~ .cui-fu__list { margin-top: 16px; }
+/* no rule above or below the Comments section (spacing still separates the blocks) */
+.dsec.dsec--comments, .dsec--comments + .dsec { border-top: 0; }
