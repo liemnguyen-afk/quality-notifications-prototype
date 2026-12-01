@@ -556,7 +556,7 @@
   // Render + actions
   // ======================================================================
   const app = document.getElementById('app');
-  function route() { const [path, qs] = location.hash.replace(/^#\/?/, '').split('?'); const p = path.split('/'); return { role: p[0] || 'buyer', id: p[1], v: new URLSearchParams(qs || '').get('v') }; }
+  function route() { const [path, qs] = location.hash.replace(/^#\/?/, '').split('?'); const p = path.split('/'); return { role: p[0] || 'supplier', id: p[1], v: new URLSearchParams(qs || '').get('v') }; }
   function defaultsFor(role) {
     // Open the task that needs this side's attention, as frames 02b / 05b show.
     // Nothing opens on arrival; the banner links to the task that needs this side's attention.
@@ -565,7 +565,7 @@
   let lastRoute = '';
   function render() {
     const r = route();
-    if (!['buyer', 'supplier'].includes(r.role)) { location.hash = '#/buyer'; return; }
+    if (!['buyer', 'supplier'].includes(r.role)) { location.hash = '#/supplier'; return; }
     const key = r.role + '/' + (r.id || '');
     if (key !== lastRoute) { if (r.id) defaultsFor(r.role); lastRoute = key; }
     const focus = document.activeElement && document.activeElement.id, caret = focus && document.activeElement.selectionStart;
@@ -612,7 +612,7 @@
 
   const A = {
     toast: d => toast(d.msg),
-    reset() { localStorage.removeItem(KEY); S = seed(); UI = freshUI(); lastRoute = ''; save(); go('#/buyer/QN-1042'); toast('Demo reset to its starting state.'); },
+    reset() { localStorage.removeItem(KEY); S = seed(); UI = freshUI(); lastRoute = ''; save(); go('#/supplier'); toast('Demo reset to its starting state.'); },
     'open-qn': d => d.id === '1042' ? go(`#/${route().role}/QN-1042`) : toast('Only 1042 is built in this prototype.'),
     'open-task'(d) {
       const t = task(d.id); if (!t) return;
