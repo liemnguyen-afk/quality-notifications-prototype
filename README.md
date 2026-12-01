@@ -102,7 +102,7 @@ A lighter version of the defect-response variant, with the same rules (`http://l
   ("Answer all defects first (1 of 2)"). There are no severity chips, ERP references, progress bars or notes.
 - **List (step 1 of each flow):** the same list as the simplified prototype. It opens on Needs My Review / Needs My Action
   and has blue ID and Reference links, no Views dropdown, and the columns ID · Description · Item · Supplier · Request
-  Date · Status (Open / In-Process / Completed) · Reference · Defect Priority · Due Date. The page background is white.
+  Date · Status (Open / In-Progress / Completed) · Reference · Defect Priority · Due Date. The page background is white.
 - Figma: page *QC Notifications v4* (`237:55666`), Supplier and Buyer sections with 12 steps each. The flow script is
   `tools/flow-ds.js`; `tools/compare-ds.js` replays it and dumps each step's text so it can be compared with Figma.
 

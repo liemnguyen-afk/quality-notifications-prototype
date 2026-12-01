@@ -167,7 +167,7 @@
     const q = UI.q[role].trim().toLowerCase();
     const shown = all.filter(view[2]).filter(r => !q || [r.id, r.title, r.supplier, r.item, r.ref, r.priority].join(' ').toLowerCase().includes(q));
     // The list shows three statuses; the tabs and the notification page keep the detailed ones.
-    const listStatus = st => st === 'Closed' ? ['Completed', 'positive'] : st === 'Open' ? ['Open', 'info'] : ['In-Process', 'primary'];
+    const listStatus = st => st === 'Closed' ? ['Completed', 'positive'] : st === 'Open' ? ['Open', 'info'] : ['In-Progress', 'primary'];
     const PRIORITY = { Critical: 'critical', Major: 'warning', Minor: 'default' };
     // Table structure follows the Clarity data table in Figma (247:77239): titled card, search + filter on the right,
     // rows-per-page footer (no row selection, no Actions column).
