@@ -38,6 +38,7 @@
     s.tasks.find(t => t.id === 'T5').title = 'Identify cause of open outlet crimp';
     s.thread = [{ kind: 'msg', who: 'Mark Chen', org: 'buyer', scope: 'N', text: 'Containment confirmed — 38 units on hold at DC-02, line stock replaced.', at: '10/21' }];
     s.history = s.history.slice(0, 2);
+    s.headerFiles = defaultHeaderFiles();
     return normalizeFiles(s);
   }
   // Task attachments are records here ({ name, size, by, org, at }) so the supplier can manage their own uploads.
@@ -47,7 +48,7 @@
       .map(f => Object.assign({ kind: 'file' }, f, { status: 'done' })); // an upload interrupted by a reload counts as finished
     return s;
   }
-  function load() { try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && s.v === 1) return normalizeFiles(s); } catch (e) { /* reseed */ } return seed(); }
+  function load() { try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && s.v === 1) { if (!s.headerFiles) s.headerFiles = defaultHeaderFiles(); return normalizeFiles(s); } } catch (e) { /* reseed */ } return seed(); }
   function save() { localStorage.setItem(KEY, JSON.stringify(S)); }
 
   // ---------- clock + helpers ----------
@@ -459,6 +460,57 @@
       <div class="drawer__foot"><div class="editor__actions">${foot}</div></div></aside>`;
   }
 
+  // ---------- Attachments library (Figma 247:84005): collapsed summary, Header / Defects tabs, file list, preview ----------
+  function defaultHeaderFiles() { return [
+    { kind: 'file', name: 'Inspection-QI-001-report.pdf', size: '1.4 MB', by: 'System (ERP)', org: 'erp', at: '10/21/2026' },
+    { kind: 'file', name: 'Supplier-quality-agreement.docx', size: '220 KB', by: 'Dana Lee', org: 'buyer', at: '10/21/2026' },
+    { kind: 'url', name: 'acme-motors.com/quality/specs/EX-4471', url: 'https://acme-motors.com/quality/specs/EX-4471', by: 'Dana Lee', org: 'buyer', at: '10/21/2026' }
+  ]; }
+  function libDefectFiles() {
+    return S.defects.map(d => ({ d, files: [
+      ...d.evidence.map(n => ({ kind: 'file', name: n, size: '', by: 'Acme Motors', org: 'erp', at: d.found })),
+      ...d.files.map(n => ({ kind: 'file', name: n, size: '', by: 'J. Ortiz', org: 'supplier', at: d.respondedAt || '', own: true }))
+    ] }));
+  }
+  function libFile(key) {
+    if (!key) return null;
+    const p = key.split(':');
+    if (p[0] === 'h') return S.headerFiles[Number(p[1])] || null;
+    const g = libDefectFiles().find(x => x.d.id === p[1]); return g ? g.files[Number(p[2])] || null : null;
+  }
+  function attLibrary(role) {
+    const open = !!UI.sections.att, tab = UI.libTab || 'header', locked = S.qn.closed;
+    const hf = S.headerFiles, df = libDefectFiles(), all = [...hf, ...df.flatMap(x => x.files)];
+    const nF = all.filter(f => f.kind !== 'url').length, nU = all.filter(f => f.kind === 'url').length;
+    const fileIco = f => f.kind === 'url' ? icon('link-outline') : icon(/\.docx?$/i.test(f.name) ? 'file-word-outline' : fileIcon(f.name));
+    const canDelete = f => !locked && f.org === ME[role].org;
+    const row = (f, key) => `<div class="lib-row${UI.libSel === key ? ' is-sel' : ''}" data-act="lib-select" data-k="${key}" role="button" tabindex="0">
+        <span class="lib-row__name">${fileIco(f)}<span>${esc(f.name)}</span></span>
+        <span class="lib-row__act">${f.kind === 'url'
+          ? `<a class="lib-ic" href="${esc(f.url)}" target="_blank" rel="noopener" title="Open link" aria-label="Open ${esc(f.name)}">${icon('open-external-outline', 'Open')}</a>`
+          : `<button class="lib-ic" type="button" data-toast="Downloading ${esc(f.name)} is out of scope for this prototype." title="Download" aria-label="Download ${esc(f.name)}">${icon('download-outline', 'Download')}</button>`}
+          ${canDelete(f) ? `<button class="lib-ic" type="button" data-act="lib-delete" data-k="${key}" title="Delete" aria-label="Delete ${esc(f.name)}">${icon('trash-outline', 'Delete')}</button>` : ''}</span></div>`;
+    const tabs = [['header', 'Header', hf.length], ['defects', 'Defects', df.reduce((n, x) => n + x.files.length, 0)]]
+      .map(([k, l, n]) => `<button class="lib-tab${tab === k ? ' is-active' : ''}" type="button" data-act="lib-tab" data-k="${k}">${l}<span class="lib-badge">${n}</span></button>`).join('');
+    const add = locked ? '' : `<div class="lib-add">Add <label class="link" for="lib-up">File</label><input type="file" id="lib-up" data-lib-upload="1" multiple hidden><span>|</span><button class="link" type="button" data-act="lib-url">URL</button></div>
+      ${UI.libUrl ? `<div class="lib-url ctl${UI.libUrlErr ? ' has-error' : ''}"><div class="cui-url"><div class="cui-input">${sicon('globe')}<input type="url" id="lib-url" data-bind="libUrlVal" value="${esc(UI.libUrlVal || '')}" placeholder="https://" aria-label="Link URL"></div>${btn('Add link', 'lib-add-url', { kind: 'outline' })}</div>${UI.libUrlErr ? `<span class="cui-field__help">${esc(UI.libUrlErr)}</span>` : ''}</div>` : ''}`;
+    const list = tab === 'header'
+      ? (hf.map((f, i) => row(f, 'h:' + i)).join('') || '<div class="lib-empty">No header attachments yet.</div>') + add
+      : df.map(x => `<div class="lib-group">${defName(x.d.id)} · ${esc(x.d.title)}</div>${x.files.map((f, i) => row(f, `d:${x.d.id}:${i}`)).join('') || '<div class="lib-empty">No files.</div>'}`).join('');
+    const sel = libFile(UI.libSel);
+    const preview = sel
+      ? `<div class="lib-prev lib-prev--file"><div class="lib-prev__title">${esc(sel.name)}</div><div class="lib-prev__sub">${sel.kind === 'url' ? 'Link' : esc(sel.size || 'File')} · added by ${esc(who(sel.by, role))}${sel.at ? ' · ' + esc(sel.at) : ''}</div>
+          <div class="lib-page">${fileIco(sel)}<span>${sel.kind === 'url' ? 'Opens in a new tab.' : 'Preview isn’t available in this prototype.'}</span></div></div>`
+      : `<div class="lib-prev"><div class="lib-prev__title">Document preview</div><div class="lib-prev__sub">Select a document from list to view here</div></div>`;
+    const sumLink = label => `<button class="link" type="button" data-act="toggle-section" data-k="att">${label}</button>`;
+    return `<section class="card lib" data-sec="att">
+      <div class="collapser lib__head${open ? ' is-open' : ''}" data-act="toggle-section" data-k="att" role="button" aria-expanded="${open}"><h3>Attachments</h3><span class="spacer"></span><span class="chev">${icon('chevron-down')}</span></div>
+      <div class="lib__sum">Attachments: ${sumLink(`${nF} ${nF === 1 ? 'File' : 'Files'}`)} <span>|</span> ${sumLink(`${nU} ${nU === 1 ? 'URL' : 'URLs'}`)}</div>
+      <div class="att-collapse${open ? ' is-open' : ''}" aria-hidden="${!open}"><div class="att-collapse__inner"><div class="lib__body">
+        <div class="lib-tabs" role="tablist">${tabs}</div>
+        <div class="lib-grid"><div class="lib-list">${list}</div>${preview}</div></div></div></div></section>`;
+  }
+
   function sections(role, only) {
     const q = S.qn, i = q.item, r = q.refs;
     const files = [...S.files, ...S.tasks.flatMap(t => t.files.map(f => ({ name: f.name, scope: t.id })))];
@@ -501,7 +553,7 @@
       <main class="body">
         <div class="crumbs"><a href="#/${role}">Defect Notifications</a><span>/</span><span>1042</span></div>
         <div class="page-heading"><h1>1042 · ${esc(q.title)}</h1>${status(qnStatus(), true)}</div>
-        ${banner(role)}${facts(role)}${defectsList(role)}${sections(role, ['details', 'att', 'hist'])}
+        ${banner(role)}${facts(role)}${defectsList(role)}${sections(role, ['details'])}${attLibrary(role)}${sections(role, ['hist'])}
       </main>${actionBar(role)}${footer()}</div>${drawer(role)}`;
   }
 
@@ -539,6 +591,10 @@
       body = `<div style="color:var(--t2)">Apex rejected it — <span class="semi">${esc(d.reason)}</span>: “${esc(d.note)}” Disputing sends ${defName(d.id)} back to Apex to accept or reject again.</div>
         <div class="ctl${UI.errors.note ? ' has-error' : ''}"><label for="m-note">Your comment <span class="req">*</span></label><textarea id="m-note" data-bind="modal.note" placeholder="Why you don’t agree, and what evidence you need…">${esc(m.note)}</textarea><span class="help">${UI.errors.note ? 'Add a comment (at least 10 characters).' : 'Apex sees this as the reason.'}</span></div>`;
       foot = btn('Cancel', 'modal-cancel', { kind: 'outline' }) + btn('Send dispute', 'dispute-defect-confirm');
+    } else if (m.type === 'deleteLib') {
+      title = m.kind === 'url' ? 'Remove link?' : 'Delete attachment?';
+      body = `<div style="color:var(--t2)"><span class="strong" style="color:var(--t1)">${esc(m.name)}</span> will be removed from 1042 for both Acme Motors and Apex. This can’t be undone.</div>`;
+      foot = btn('Cancel', 'modal-cancel', { kind: 'outline' }) + btn(m.kind === 'url' ? 'Remove' : 'Delete', 'lib-delete-confirm', { kind: 'critical' });
     } else if (m.type === 'deleteFile') {
       title = m.kind === 'url' ? 'Remove link?' : 'Delete attachment?';
       body = `<div style="color:var(--t2)"><span class="strong" style="color:var(--t1)">${esc(m.name)}</span> will be removed from ${m.id}. Acme Motors will no longer see it. This can’t be undone.</div>`;
@@ -614,6 +670,26 @@
   const A = {
     toast: d => toast(d.msg),
     reset() { localStorage.removeItem(KEY); S = seed(); UI = freshUI(); lastRoute = ''; save(); go('#/supplier'); toast('Demo reset to its starting state.'); },
+    'lib-tab': d => { UI.libTab = d.k; UI.libSel = null; UI.libUrl = false; render(); },
+    'lib-select': d => { UI.libSel = UI.libSel === d.k ? null : d.k; render(); },
+    'lib-url': () => { UI.libUrl = !UI.libUrl; UI.libUrlErr = null; render(); if (UI.libUrl) document.getElementById('lib-url')?.focus(); },
+    'lib-add-url'() {
+      const role = route().role, raw = (UI.libUrlVal || '').trim(), v = raw && !/^https?:\/\//i.test(raw) ? 'https://' + raw : raw;
+      if (!raw) { UI.libUrlErr = 'Enter a URL.'; render(); return; }
+      if (!validUrl(v)) { UI.libUrlErr = 'Invalid URL'; render(); return; }
+      if (S.headerFiles.some(f => f.kind === 'url' && f.url === v)) { UI.libUrlErr = 'This link is already attached.'; render(); return; }
+      const at = log(role === 'buyer' ? S.qn.reviewer : 'J. Ortiz (Apex)', `Added link ${v} to the notification`, 'N');
+      S.headerFiles.push({ kind: 'url', name: v.replace(/^https?:\/\//, ''), url: v, by: ME[role].name, org: ME[role].org, at: date(at) });
+      UI.libUrl = false; UI.libUrlVal = ''; UI.libUrlErr = null; UI.libSel = 'h:' + (S.headerFiles.length - 1); commit(); toast('Link added to the notification.');
+    },
+    'lib-delete': d => { const f = libFile(d.k); if (!f) return; UI.modal = { type: 'deleteLib', k: d.k, name: f.name, kind: f.kind }; render(); },
+    'lib-delete-confirm'() {
+      const { k, name, kind } = UI.modal, p = k.split(':'), role = route().role;
+      if (p[0] === 'h') S.headerFiles.splice(Number(p[1]), 1);
+      else { const d = defect(p[1]); const i = Number(p[2]) - d.evidence.length; if (i >= 0) d.files.splice(i, 1); }
+      log(role === 'buyer' ? S.qn.reviewer : 'J. Ortiz (Apex)', `${kind === 'url' ? 'Removed link' : 'Deleted attachment'} ${name}`, 'N');
+      if (UI.libSel === k) UI.libSel = null; UI.modal = null; commit(); toast(`${name} ${kind === 'url' ? 'removed' : 'deleted'}.`);
+    },
     'open-qn': d => d.id === '1042' ? go(`#/${route().role}/QN-1042`) : toast('Only 1042 is built in this prototype.'),
     'open-task'(d) {
       const t = task(d.id); if (!t) return;
@@ -759,6 +835,9 @@
   document.addEventListener('change', ev => {
     const el = ev.target;
     if (el.dataset.upload) { uploadFiles(el.dataset.upload, [...el.files]); return; }
+    if (el.dataset.libUpload) { const role = route().role, picked = [...el.files]; if (!picked.length) return;
+      picked.forEach(f => { const at = log(role === 'buyer' ? S.qn.reviewer : 'J. Ortiz (Apex)', `Uploaded attachment ${f.name} to the notification`, 'N'); S.headerFiles.push({ kind: 'file', name: f.name, size: fmtSize(f.size), by: ME[role].name, org: ME[role].org, at: date(at) }); });
+      UI.libTab = 'header'; UI.libSel = 'h:' + (S.headerFiles.length - 1); commit(); toast(picked.length > 1 ? `${picked.length} files added to the notification.` : `${picked[0].name} added to the notification.`); return; }
     if (el.dataset.modalFiles && UI.modal) { UI.modal.files.push(...[...el.files].map(f => f.name)); render(); return; }
     if (el.dataset.actChange === 'view') { const r = route(); go(`#/${r.role}?v=${el.value}`); return; }
     const b = el.dataset.bind; if (!b || el.tagName !== 'SELECT') return;
@@ -768,7 +847,7 @@
   document.addEventListener('dragover', ev => { const z = ev.target.closest && ev.target.closest('[data-drop]'); if (!z) return; ev.preventDefault(); if (UI.dragOver !== z.dataset.drop) { UI.dragOver = z.dataset.drop; z.classList.add('is-hover'); } });
   document.addEventListener('dragleave', ev => { const z = ev.target.closest && ev.target.closest('[data-drop]'); if (z && !z.contains(ev.relatedTarget)) { UI.dragOver = null; z.classList.remove('is-hover'); } });
   document.addEventListener('drop', ev => { const z = ev.target.closest && ev.target.closest('[data-drop]'); if (!z) return; ev.preventDefault(); UI.dragOver = null; uploadFiles(z.dataset.drop, [...ev.dataTransfer.files]); });
-  document.addEventListener('keydown', ev => { if (ev.key === 'Enter' && ev.target.dataset && ev.target.dataset.bindUrl) { ev.preventDefault(); A['add-url']({ id: ev.target.dataset.bindUrl }); return; } });
+  document.addEventListener('keydown', ev => { if (ev.key === 'Enter' && ev.target.id === 'lib-url') { ev.preventDefault(); A['lib-add-url'](); return; } if (ev.key === 'Enter' && ev.target.dataset && ev.target.dataset.bindUrl) { ev.preventDefault(); A['add-url']({ id: ev.target.dataset.bindUrl }); return; } });
   document.addEventListener('keydown', ev => { if (ev.key === 'Escape') { if (UI.modal) A['modal-cancel'](); else if (UI.drawer) A['close-drawer'](); } });
   window.addEventListener('hashchange', render);
   window.addEventListener('storage', e => { if (e.key === KEY) { S = load(); render(); } });
