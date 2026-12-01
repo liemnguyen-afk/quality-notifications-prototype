@@ -145,20 +145,13 @@
     const listStatus = st => st === 'Closed' ? ['Completed', 'positive'] : st === 'Open' ? ['Open', 'info'] : ['In-Process', 'primary'];
     const PRIORITY = { Critical: 'critical', Major: 'warning', Minor: 'default' };
     // Table structure follows the Clarity data table in Figma (247:77239): titled card, search + filter on the right,
-    // checkbox column, Actions column, rows-per-page footer. Selecting rows shows the bulk-actions bar.
-    const sel = UI.sel || (UI.sel = {});
-    const picked = shown.filter(r => sel[r.id]);
-    const allOn = shown.length > 0 && picked.length === shown.length;
-    const cb = (on, act, id, label) => `<button class="dt2-cb" type="button" role="checkbox" aria-checked="${on}" aria-label="${esc(label)}" data-act="${act}"${id ? ` data-id="${id}"` : ''}>${sicon(on ? 'checkbox-on' : 'checkbox-empty')}</button>`;
-    const body = shown.map(r => `<tr class="row-link${sel[r.id] ? ' is-sel' : ''}" data-act="open-qn" data-id="${r.id}">
-        <td class="dt2-cbcell">${cb(!!sel[r.id], 'toggle-row', r.id, 'Select ' + r.id)}</td>
+    // Actions column and rows-per-page footer (no row selection).
+    const body = shown.map(r => `<tr class="row-link" data-act="open-qn" data-id="${r.id}">
         <td><a class="id-link" href="#/${role}/QN-${r.id}" data-act="open-qn" data-id="${r.id}">${r.id}</a></td><td>${esc(r.title)}</td><td>${esc(r.item)}</td><td>${esc(r.supplier)}</td>
         <td>${r.request}</td><td>${chip(...listStatus(r.status))}</td>
         <td><a class="id-link" href="#" data-toast="${r.ref.startsWith('ASN') ? 'Advance ship notices' : 'Purchase orders'} are out of scope for this prototype.">${esc(r.ref)}</a></td>
         <td>${chip(r.priority, PRIORITY[r.priority])}</td><td>${r.due}</td>
         <td class="dt2-act"><button class="cui-icon-btn" type="button" data-act="open-qn" data-id="${r.id}" aria-label="View ${r.id}" title="View">${sicon('eye', 'View')}</button></td></tr>`).join('');
-    const bulk = picked.length ? `<div class="dt2-bulk"><span>${picked.length} selected</span>
-        ${btn('Export', 'toast', { kind: 'outline', size: 'sm', data: { msg: 'Export is out of scope for this prototype.' } })}<span class="spacer"></span><button class="link" type="button" data-act="clear-sel">Clear selection</button></div>` : '';
     return `<div class="page">${buyer ? buyerHeader() : cspHeader()}${subnav(role)}
       <main class="body"><h1>Defect Notifications</h1>
         <div class="view-tabs" role="tablist">${views.map(([k, l, f]) => `<button type="button" role="tab" aria-selected="${k === view[0]}" class="view-tab${k === view[0] ? ' is-active' : ''}" data-href="#/${role}?v=${k}">${l}<span class="badge">${all.filter(f).length}</span></button>`).join('')}</div>
@@ -167,9 +160,8 @@
           <div class="dt2__tools">
             <label class="dt2-search">${icon('global-search')}<input id="q-${role}" data-bind="q.${role}" value="${esc(UI.q[role])}" placeholder="Search" aria-label="Search ID, supplier, item, reference"></label>
             <button class="dt2-iconbtn" type="button" data-toast="Filters are out of scope for this prototype." aria-label="Filter" title="Filter">${sicon('filter-list')}</button></div>
-          ${bulk}
-          <div class="dt2-grid"><table><thead><tr><th class="dt2-cbcell">${cb(allOn, 'toggle-all', '', 'Select all')}</th><th>ID</th><th>Description</th><th>Item</th><th>Supplier</th><th>Request Date</th><th>Status</th><th>Reference</th><th>Defect Priority</th><th>Due Date</th><th class="dt2-act">Actions</th></tr></thead>
-            <tbody>${body || `<tr><td colspan="11" class="empty">No notifications in this view.</td></tr>`}</tbody></table></div>
+          <div class="dt2-grid"><table><thead><tr><th>ID</th><th>Description</th><th>Item</th><th>Supplier</th><th>Request Date</th><th>Status</th><th>Reference</th><th>Defect Priority</th><th>Due Date</th><th class="dt2-act">Actions</th></tr></thead>
+            <tbody>${body || `<tr><td colspan="10" class="empty">No notifications in this view.</td></tr>`}</tbody></table></div>
           <div class="dt2-foot"><span class="dt2-rpp">Rows per page: <b>10${sicon('arrow-dropdown')}</b></span><span>${shown.length ? 1 : 0}-${shown.length} of ${shown.length}</span>
             <span class="dt2-nav"><button class="cui-icon-btn" type="button" disabled aria-label="Previous page">${sicon('chev-left')}</button><button class="cui-icon-btn" type="button" disabled aria-label="Next page">${sicon('chev-right')}</button></span></div>
         </section></main>${footer()}</div>`;
@@ -516,9 +508,6 @@
   const A = {
     toast: d => toast(d.msg),
     reset() { localStorage.removeItem(KEY); S = seed(); UI = freshUI(); lastRoute = ''; save(); go('#/buyer/QN-1042'); toast('Demo reset to its starting state.'); },
-    'toggle-row': d => { UI.sel = UI.sel || {}; UI.sel[d.id] = !UI.sel[d.id]; render(); },
-    'toggle-all'() { const r = route(); const ids = [...document.querySelectorAll('tbody [data-act="toggle-row"]')].map(b => b.dataset.id); UI.sel = UI.sel || {}; const on = !ids.every(id => UI.sel[id]); ids.forEach(id => { UI.sel[id] = on; }); render(); },
-    'clear-sel': () => { UI.sel = {}; render(); },
     'open-qn': d => d.id === '1042' ? go(`#/${route().role}/QN-1042`) : toast('Only 1042 is built in this prototype.'),
     'open-task'(d) {
       const t = task(d.id); if (!t) return;
