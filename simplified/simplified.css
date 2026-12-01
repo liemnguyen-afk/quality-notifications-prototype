@@ -216,3 +216,5 @@ html.scroll-locked, html.scroll-locked body { overflow: hidden; }
 .dt2-nav { display: inline-flex; }
 .dt2-nav .cui-icon-btn { width: 36px; height: 36px; margin: 0; border-radius: 10px; }
 .dt2-nav .cui-icon-btn[disabled] { opacity: .45; cursor: default; background: none; }
+
+.dt2 .dt2-num { text-align: right; width: 72px; }
