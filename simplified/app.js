@@ -145,13 +145,12 @@
     const listStatus = st => st === 'Closed' ? ['Completed', 'positive'] : st === 'Open' ? ['Open', 'info'] : ['In-Process', 'primary'];
     const PRIORITY = { Critical: 'critical', Major: 'warning', Minor: 'default' };
     // Table structure follows the Clarity data table in Figma (247:77239): titled card, search + filter on the right,
-    // Actions column and rows-per-page footer (no row selection).
+    // rows-per-page footer (no row selection, no Actions column).
     const body = shown.map(r => `<tr class="row-link" data-act="open-qn" data-id="${r.id}">
         <td><a class="id-link" href="#/${role}/QN-${r.id}" data-act="open-qn" data-id="${r.id}">${r.id}</a></td><td>${esc(r.title)}</td><td>${esc(r.item)}</td><td>${esc(r.supplier)}</td>
         <td>${r.request}</td><td>${chip(...listStatus(r.status))}</td>
         <td><a class="id-link" href="#" data-toast="${r.ref.startsWith('ASN') ? 'Advance ship notices' : 'Purchase orders'} are out of scope for this prototype.">${esc(r.ref)}</a></td>
-        <td>${chip(r.priority, PRIORITY[r.priority])}</td><td>${r.due}</td>
-        <td class="dt2-act"><button class="cui-icon-btn" type="button" data-act="open-qn" data-id="${r.id}" aria-label="View ${r.id}" title="View">${sicon('eye', 'View')}</button></td></tr>`).join('');
+        <td>${chip(r.priority, PRIORITY[r.priority])}</td><td>${r.due}</td></tr>`).join('');
     return `<div class="page">${buyer ? buyerHeader() : cspHeader()}${subnav(role)}
       <main class="body"><h1>Defect Notifications</h1>
         <div class="view-tabs" role="tablist">${views.map(([k, l, f]) => `<button type="button" role="tab" aria-selected="${k === view[0]}" class="view-tab${k === view[0] ? ' is-active' : ''}" data-href="#/${role}?v=${k}">${l}<span class="badge">${all.filter(f).length}</span></button>`).join('')}</div>
@@ -160,8 +159,8 @@
           <div class="dt2__tools">
             <label class="dt2-search">${icon('global-search')}<input id="q-${role}" data-bind="q.${role}" value="${esc(UI.q[role])}" placeholder="Search" aria-label="Search ID, supplier, item, reference"></label>
             <button class="dt2-iconbtn" type="button" data-toast="Filters are out of scope for this prototype." aria-label="Filter" title="Filter">${sicon('filter-list')}</button></div>
-          <div class="dt2-grid"><table><thead><tr><th>ID</th><th>Description</th><th>Item</th><th>Supplier</th><th>Request Date</th><th>Status</th><th>Reference</th><th>Defect Priority</th><th>Due Date</th><th class="dt2-act">Actions</th></tr></thead>
-            <tbody>${body || `<tr><td colspan="10" class="empty">No notifications in this view.</td></tr>`}</tbody></table></div>
+          <div class="dt2-grid"><table><thead><tr><th>ID</th><th>Description</th><th>Item</th><th>Supplier</th><th>Request Date</th><th>Status</th><th>Reference</th><th>Defect Priority</th><th>Due Date</th></tr></thead>
+            <tbody>${body || `<tr><td colspan="9" class="empty">No notifications in this view.</td></tr>`}</tbody></table></div>
           <div class="dt2-foot"><span class="dt2-rpp">Rows per page: <b>10${sicon('arrow-dropdown')}</b></span><span>${shown.length ? 1 : 0}-${shown.length} of ${shown.length}</span>
             <span class="dt2-nav"><button class="cui-icon-btn" type="button" disabled aria-label="Previous page">${sicon('chev-left')}</button><button class="cui-icon-btn" type="button" disabled aria-label="Next page">${sicon('chev-right')}</button></span></div>
         </section></main>${footer()}</div>`;
