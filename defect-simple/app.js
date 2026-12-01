@@ -141,7 +141,7 @@
   // ======================================================================
   function rows() {
     const live = { id: '1042', live: true, title: S.qn.title, supplier: S.qn.supplier, customer: S.qn.customer, item: S.qn.item.name, po: '5001 / 1', defects: S.defects.length,
-      status: qnStatus(), withBuyer: buyerTurn(), withSupplier: supplierTurn(), due: S.qn.due, reviewer: S.qn.reviewer };
+      status: qnStatus(), withBuyer: !S.qn.closed /* 1042 stays in the buyer's Needs My Review until it's closed (Figma v4, step 1) */, withSupplier: supplierTurn(), due: S.qn.due, reviewer: S.qn.reviewer };
     // List-only fields: request date, reference document (PO or ASN line) and priority.
     const LIST = {
       '1042': { request: S.qn.request, ref: 'PO 5001 / 1', priority: 'Major' },
