@@ -80,3 +80,6 @@ body { background: var(--s1); }
 .lib-prev--file .lib-prev__sub { font-size: 14px; line-height: 20px; }
 .lib-page { width: 100%; min-height: 120px; margin-top: 4px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; background: #fff; border: 1px solid var(--b2); border-radius: 8px; font-size: 13px; color: var(--t3); }
 .lib-page img { width: 32px; height: 32px; opacity: .6; }
+/* Disagree popup: placeholder colour while no reason code is picked */
+.modal select:has(option[value=""]:checked) { color: #8298af; }
+.modal select option { color: var(--t1); }

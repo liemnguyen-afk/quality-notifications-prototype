@@ -92,13 +92,13 @@ A third prototype (`http://localhost:8000/defect-response/`) built on the simpli
 
 A lighter version of the defect-response variant, with the same rules (`http://localhost:8000/defect-simple/`, state
 `qn-proto-defect-simple-v1`). The aim is less on screen and shorter copy:
-- **One Defects list.** Each defect is a single row: its title, what failed in one line, and **Reject / Accept** on the
-  right. When a defect is accepted, its tasks appear indented under it. Each task row shows the task, assignee, due
-  date and status, and the whole row opens the task drawer. A rejected row shows only "Rejected — reason". The
-  containment task sits under **General** once any defect is accepted.
+- **One Defects list.** Each defect is a single row: its title, what failed in one line, and **Disagree / Agree** on the
+  right. When the supplier agrees with a defect, its tasks appear indented under it. Each task row shows the task, assignee, due
+  date and status, and the whole row opens the task drawer. A disagreed row shows only "Disagreed — reason". The
+  containment task sits under **General** once the supplier agrees with any defect.
 - **Defect details in the drawer.** Clicking a defect title opens the measured value, spec, quantity, batch, defect
-  code, description, evidence and any rejection or dispute. The decision buttons are in the drawer footer.
-- **Short copy.** Banners are one line ("Accept or reject 2 defects"), and the sticky bar shows one short hint
+  code, description, evidence and any disagreement or dispute. The decision buttons are in the drawer footer.
+- **Short copy.** Banners are one line ("Agree or disagree with 2 defects"), and the sticky bar shows one short hint
   ("Answer all defects first (1 of 2)"). There are no severity chips, ERP references, progress bars or notes.
 - **List (step 1 of each flow):** the same list as the simplified prototype. It opens on Needs My Review / Needs My Action
   and has blue ID and Reference links, no Views dropdown, and the columns ID · Description · Item · Supplier · Request

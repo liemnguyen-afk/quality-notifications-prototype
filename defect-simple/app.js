@@ -1,5 +1,5 @@
 /* Quality Notifications — defect response, simple (a lighter take on the defect-response variant).
-   One list: each defect is a row with Accept / Reject; an accepted defect's tasks sit under it. Details open in the drawer.
+   One list: each defect is a row with Agree / Disagree; an accepted defect's tasks sit under it. Details open in the drawer.
    The supplier first accepts or rejects each defect. Accepted defects open their tasks; rejected defects
    need no tasks. Submit Notification unlocks once every defect is answered and every shown task is addressed.
    The buyer accepts or disputes each rejection, reviews the tasks, then closes.
@@ -8,7 +8,7 @@
   'use strict';
 
   const KEY = 'qn-proto-defect-simple-v1';
-  const REJECT_REASONS = ['Within specification — measurement disputed', 'Damage after delivery (transport or handling)', 'Caused by customer process or design', 'Duplicate of another notification', 'Other'];
+  const REJECT_REASONS = ['Buyer Site Handling', 'Unpacking / Unloading Damage', 'Transit / Carrier Damage', 'Improper Buyer Storage'];
   const CAT = window.QN_CATALOG;
   const KIND = { 'Open': 'info', 'In Progress': 'primary', 'Action Required': 'critical', 'In Buyer Review': 'warning', 'Closed': 'positive' };
   const ME = { buyer: { name: 'Dana Lee', org: 'buyer' }, supplier: { name: 'J. Ortiz', org: 'supplier' } };
@@ -200,7 +200,7 @@
     if (q.closed) return a('positive', `Closed ${date(q.closedAt)}`, q.resolutionReason);
     if (role === 'buyer') {
       const undecided = rj.filter(d => !d.buyer);
-      if (undecided.length) return a('warning', `Apex rejected ${undecided.map(d => defName(d.id)).join(' and ')}`, 'Accept the rejection or dispute it.', { open: ['Review', undecided[0].id, 'open-defect'] });
+      if (undecided.length) return a('warning', `Apex disagreed with ${undecided.map(d => defName(d.id)).join(' and ')}`, 'Accept the disagreement or dispute it.', { open: ['Review', undecided[0].id, 'open-defect'] });
       if (rev.length) return a('warning', `${rev.length} task${rev.length > 1 ? 's' : ''} to review`, '', { open: [`Review ${rev[0].id}`, rev[0].id] });
       if (canClose()) return a('warning', 'Ready to close', '');
       return a('info', 'Waiting on Apex', pd.length ? `${pd.length} defect${pd.length > 1 ? 's' : ''} not answered yet.` : `${vt.filter(t => !addressed(t)).length} task${vt.filter(t => !addressed(t)).length === 1 ? '' : 's'} in progress.`);
@@ -208,7 +208,7 @@
     if (q.submitted) return a('info', 'Submitted', `Waiting for ${q.reviewer} to close it.`);
     const disputed = pd.find(d => d.dispute);
     if (disputed) return a('critical', `${q.reviewer} disputed ${defName(disputed.id)}`, `“${disputed.dispute}”`, { open: ['Review', disputed.id, 'open-defect'] });
-    if (pd.length) return a('critical', `Accept or reject ${pd.length} defect${pd.length > 1 ? 's' : ''}`, 'Tasks open for the defects you accept.');
+    if (pd.length) return a('critical', `Agree or disagree with ${pd.length} defect${pd.length > 1 ? 's' : ''}`, 'Tasks open for the defects you agree with.');
     if (ar.length) return a('critical', `${ar[0].id} was sent back`, `“${ar[0].sentBack}”`, { open: [`Open ${ar[0].id}`, ar[0].id] });
     const todo = vt.filter(t => !addressed(t));
     if (todo.length) return a('critical', `Complete ${todo.length} task${todo.length > 1 ? 's' : ''}`, 'Then submit the notification.');
@@ -218,9 +218,9 @@
   // Defect response labels per side: [label, chip kind]
   function defectStatus(d, role) {
     if (d.response === 'pending') return d.dispute ? (role === 'buyer' ? ['Disputed', 'warning'] : ['Disputed by Acme', 'critical']) : role === 'buyer' ? ['Awaiting Supplier', 'info'] : ['Response Needed', 'critical'];
-    if (d.response === 'accepted') return [role === 'buyer' ? 'Accepted by Supplier' : 'Accepted', 'positive'];
-    if (d.buyer === 'accepted') return ['Rejection Accepted', 'default'];
-    return [role === 'buyer' ? 'Rejected by Supplier' : 'Rejected', 'critical'];
+    if (d.response === 'accepted') return [role === 'buyer' ? 'Agreed by Supplier' : 'Agreed', 'positive'];
+    if (d.buyer === 'accepted') return ['Disagreement Accepted', 'default'];
+    return [role === 'buyer' ? 'Disagreed by Supplier' : 'Disagreed', 'critical'];
   }
   const fileBtn = n => `<button class="dfile" type="button" data-toast="File preview is out of scope for this prototype.">${icon(fileIcon(n))}<span>${esc(n)}</span></button>`;
   function defectsCard(role) {
@@ -231,20 +231,20 @@
       const [sl, sk] = defectStatus(d, role), ts = S.tasks.filter(t => t.scope === d.id);
       const started = ts.some(t => t.status !== 'Open');
       const resp = d.response === 'pending' ? '' : `<div class="dresp dresp--${d.response}">
-          <div class="dresp__title">${d.response === 'accepted' ? '✓' : '✕'} ${buyer ? 'Apex' : 'You'} ${d.response} this defect<span class="cap muted"> · J. Ortiz · ${esc(d.respondedAt)}</span></div>
+          <div class="dresp__title">${d.response === 'accepted' ? '✓' : '✕'} ${buyer ? 'Apex' : 'You'} ${d.response === 'accepted' ? 'agreed' : 'disagreed'} with this defect<span class="cap muted"> · J. Ortiz · ${esc(d.respondedAt)}</span></div>
           ${d.response === 'rejected' ? `<div><span class="semi">Reason:</span> ${esc(d.reason)}</div><div class="prewrap">${esc(d.note)}</div>${d.files.length ? `<div class="dfiles">${d.files.map(fileBtn).join('')}</div>` : ''}`
             : `<div>${ts.length} task${ts.length === 1 ? '' : 's'} opened in Tasks below${accepted().length === 1 ? ', plus the notification’s containment task' : ''}.</div>`}</div>`;
       let decision;
       if (!buyer) {
-        if (d.response === 'pending') decision = `<div class="ddecide">${d.dispute ? `<div class="ddispute"><span class="semi">${esc(S.qn.reviewer)} disputed your rejection:</span> “${esc(d.dispute)}”</div>` : ''}
-          <div class="ddecide__row"><div><div class="semi">Do you accept responsibility for this defect?</div><div class="cap muted">Accept to open its ${ts.length} task${ts.length === 1 ? '' : 's'}. Reject with a reason and evidence — no tasks are needed.</div></div><span class="spacer"></span>
-          ${btn('Reject', 'reject-defect', { kind: 'outline', data: { id: d.id }, disabled: locked })}${btn('Accept', 'accept-defect', { data: { id: d.id }, disabled: locked })}</div></div>`;
+        if (d.response === 'pending') decision = `<div class="ddecide">${d.dispute ? `<div class="ddispute"><span class="semi">${esc(S.qn.reviewer)} disputed your disagreement:</span> “${esc(d.dispute)}”</div>` : ''}
+          <div class="ddecide__row"><div><div class="semi">Do you agree with this defect?</div><div class="cap muted">Agree to open its ${ts.length} task${ts.length === 1 ? '' : 's'}. Disagree with a reason and evidence — no tasks are needed.</div></div><span class="spacer"></span>
+          ${btn('Disagree', 'reject-defect', { kind: 'outline', data: { id: d.id }, disabled: locked })}${btn('Agree', 'accept-defect', { data: { id: d.id }, disabled: locked })}</div></div>`;
         else decision = resp + (!locked && d.buyer !== 'accepted' && !started ? `<div><button class="link" type="button" data-act="change-response" data-id="${d.id}">Change response</button></div>` : '');
       } else {
-        if (d.response === 'pending') decision = `<div class="dresp dresp--pending"><div class="dresp__title">Waiting for Apex to accept or reject this defect</div>${d.dispute ? `<div class="prewrap">You disputed their rejection: “${esc(d.dispute)}”</div>` : ''}</div>`;
-        else if (d.response === 'rejected' && !d.buyer && !S.qn.closed) decision = resp + `<div class="ddecide ddecide--buyer"><div class="ddecide__row"><div><div class="semi">Do you agree this defect isn’t Apex’s responsibility?</div><div class="cap muted">Accept the rejection to close ${defName(d.id)} with no tasks. Dispute it to send it back to Apex with your comment.</div></div><span class="spacer"></span>
-          ${btn('Dispute', 'dispute-defect', { kind: 'outline', data: { id: d.id } })}${btn('Accept rejection', 'accept-rejection', { data: { id: d.id } })}</div></div>`;
-        else decision = resp + (d.buyer === 'accepted' ? `<div class="cap muted">You accepted the rejection on ${esc(d.buyerAt)} — ${defName(d.id)} is closed with no tasks.</div>` : '');
+        if (d.response === 'pending') decision = `<div class="dresp dresp--pending"><div class="dresp__title">Waiting for Apex to agree or disagree with this defect</div>${d.dispute ? `<div class="prewrap">You disputed their disagreement: “${esc(d.dispute)}”</div>` : ''}</div>`;
+        else if (d.response === 'rejected' && !d.buyer && !S.qn.closed) decision = resp + `<div class="ddecide ddecide--buyer"><div class="ddecide__row"><div><div class="semi">Do you agree this defect isn’t Apex’s responsibility?</div><div class="cap muted">Accept the disagreement to close ${defName(d.id)} with no tasks. Dispute it to send it back to Apex with your comment.</div></div><span class="spacer"></span>
+          ${btn('Dispute', 'dispute-defect', { kind: 'outline', data: { id: d.id } })}${btn('Accept disagreement', 'accept-rejection', { data: { id: d.id } })}</div></div>`;
+        else decision = resp + (d.buyer === 'accepted' ? `<div class="cap muted">You accepted the disagreement on ${esc(d.buyerAt)} — ${defName(d.id)} is closed with no tasks.</div>` : '');
       }
       return `<div class="defect" id="defect-${d.id}"><div class="defect__head"><h4>${defName(d.id)} · ${esc(d.title)}</h4>${chip(sl, sk, { md: true })}<span class="spacer"></span>${chip(d.severity + ' severity', d.severity === 'Major' ? 'warning' : 'default')}<span class="cap muted">${esc(d.ref)}</span></div>
         <div class="defect__grid">${f('Characteristic', d.characteristic)}${f('Specification', d.spec)}${f('Measured', d.measured)}${f('Quantity', d.affected)}${f('Found', `${d.found} · ${d.where}`)}${f('Batch / lot', d.batch)}${f('Defect code', d.code)}${f('Requested from supplier', d.requested)}</div>
@@ -420,11 +420,11 @@
         <span class="sl-col">${esc(who(t.assignee, role))}</span><span class="sl-col">Due ${day(t.due)}</span><span class="sl-st">${status(t.status)}</span><span class="sl-chev">${icon('chevron-down')}</span></div>`;
     const right = d => {
       const [l, k] = defectStatus(d, role);
-      if (!buyer && d.response === 'pending' && !locked) return btn('Reject', 'reject-defect', { kind: 'outline', size: 'sm', data: { id: d.id } }) + btn('Accept', 'accept-defect', { size: 'sm', data: { id: d.id } });
-      if (buyer && d.response === 'rejected' && !d.buyer && !S.qn.closed) return btn('Dispute', 'dispute-defect', { kind: 'outline', size: 'sm', data: { id: d.id } }) + btn('Accept rejection', 'accept-rejection', { size: 'sm', data: { id: d.id } });
+      if (!buyer && d.response === 'pending' && !locked) return btn('Disagree', 'reject-defect', { kind: 'outline', size: 'sm', data: { id: d.id } }) + btn('Agree', 'accept-defect', { size: 'sm', data: { id: d.id } });
+      if (buyer && d.response === 'rejected' && !d.buyer && !S.qn.closed) return btn('Dispute', 'dispute-defect', { kind: 'outline', size: 'sm', data: { id: d.id } }) + btn('Accept disagreement', 'accept-rejection', { size: 'sm', data: { id: d.id } });
       return chip(l, k);
     };
-    const meta = d => d.response === 'rejected' ? `<span class="crit">Rejected — ${esc(d.reason)}</span>`
+    const meta = d => d.response === 'rejected' ? `<span class="crit">Disagreed — ${esc(d.reason)}</span>`
       : d.dispute && d.response === 'pending' ? `<span class="crit">Disputed: “${esc(d.dispute)}”</span>` : esc(d.short);
     const row = d => {
       const ts = d.response === 'accepted' ? S.tasks.filter(t => t.scope === d.id) : [];
@@ -443,13 +443,13 @@
   function defectDrawer(role) {
     const d = defect(UI.drawer), buyer = role === 'buyer', [l, k] = defectStatus(d, role), locked = S.qn.submitted || S.qn.closed;
     const f = (lab, v) => `<div class="sd-f"><div class="fact__label">${esc(lab)}</div><div>${esc(v)}</div></div>`;
-    const resp = d.response === 'rejected' ? `<section class="dsec"><div class="cap2" style="color:var(--t2)">${buyer ? 'Apex’s' : 'Your'} rejection · ${esc(d.respondedAt)}</div><div class="semi">${esc(d.reason)}</div><div class="prewrap">${esc(d.note)}</div>${d.files.length ? `<div class="dfiles">${d.files.map(fileBtn).join('')}</div>` : ''}</section>` : '';
-    const disp = d.dispute && d.response === 'pending' ? `<section class="dsec"><div class="cap2" style="color:var(--t2)">${buyer ? 'Your dispute' : esc(S.qn.reviewer) + ' disputed your rejection'}</div><div class="prewrap">“${esc(d.dispute)}”</div></section>` : '';
+    const resp = d.response === 'rejected' ? `<section class="dsec"><div class="cap2" style="color:var(--t2)">${buyer ? 'Apex’s' : 'Your'} disagreement · ${esc(d.respondedAt)}</div><div class="semi">${esc(d.reason)}</div><div class="prewrap">${esc(d.note)}</div>${d.files.length ? `<div class="dfiles">${d.files.map(fileBtn).join('')}</div>` : ''}</section>` : '';
+    const disp = d.dispute && d.response === 'pending' ? `<section class="dsec"><div class="cap2" style="color:var(--t2)">${buyer ? 'Your dispute' : esc(S.qn.reviewer) + ' disputed your disagreement'}</div><div class="prewrap">“${esc(d.dispute)}”</div></section>` : '';
     const body = `<section class="dsec"><div class="sd-grid">${f('Measured', d.measured)}${f('Specification', d.spec)}${f('Quantity', d.affected)}${f('Characteristic', d.characteristic)}${f('Batch / lot', d.batch)}${f('Defect code', d.code)}${f('Found', `${d.found} · ${d.where}`)}${f('Requested', d.requested)}</div>
         <div style="color:var(--t2)">${esc(d.desc)}</div><div class="dfiles">${d.evidence.map(fileBtn).join('')}</div></section>${disp}${resp}`;
     let foot;
-    if (!buyer && d.response === 'pending' && !locked) foot = `<span class="spacer"></span>${btn('Reject', 'reject-defect', { kind: 'outline', data: { id: d.id } })}${btn('Accept', 'accept-defect', { data: { id: d.id } })}`;
-    else if (buyer && d.response === 'rejected' && !d.buyer && !S.qn.closed) foot = `<span class="spacer"></span>${btn('Dispute', 'dispute-defect', { kind: 'outline', data: { id: d.id } })}${btn('Accept rejection', 'accept-rejection', { data: { id: d.id } })}`;
+    if (!buyer && d.response === 'pending' && !locked) foot = `<span class="spacer"></span>${btn('Disagree', 'reject-defect', { kind: 'outline', data: { id: d.id } })}${btn('Agree', 'accept-defect', { data: { id: d.id } })}`;
+    else if (buyer && d.response === 'rejected' && !d.buyer && !S.qn.closed) foot = `<span class="spacer"></span>${btn('Dispute', 'dispute-defect', { kind: 'outline', data: { id: d.id } })}${btn('Accept disagreement', 'accept-rejection', { data: { id: d.id } })}`;
     else foot = `<span class="spacer"></span>${!buyer && !locked && d.response !== 'pending' && d.buyer !== 'accepted' && !S.tasks.some(t => t.scope === d.id && t.status !== 'Open') ? btn('Change response', 'change-response', { kind: 'text', data: { id: d.id } }) : ''}${btn('Close', 'close-drawer', { kind: 'outline' })}`;
     return `<div class="scrim" data-act="close-drawer"></div>
     <aside class="drawer qn-drawer${UI.drawerShown === d.id ? ' is-static' : ''}" role="dialog" aria-modal="true" aria-label="${defName(d.id)}">
@@ -543,7 +543,7 @@
     const q = S.qn, vt = visibleTasks(), done = vt.filter(addressed).length, nd = S.defects.length, pd = pending().length;
     const back = `<button class="btn btn--outline" type="button" data-href="#/${role}">View All Notifications</button>`;
     const bar = (note, label, act, ok) => `<div class="action-bar">${back}<span class="spacer"></span>${note ? `<span class="cap muted">${esc(note)}</span>` : ''}${btn(label, act, { disabled: !ok })}</div>`;
-    if (role === 'buyer') return bar(q.closed ? '' : canClose() ? '' : !q.submitted ? 'Available after Apex submits' : rejected().some(d => !d.buyer) ? 'Decide on the rejected defect first' : `Accept all tasks first (${closedCount()} of ${vt.length})`, 'Close Notification', 'close-qn', canClose());
+    if (role === 'buyer') return bar(q.closed ? '' : canClose() ? '' : !q.submitted ? 'Available after Apex submits' : rejected().some(d => !d.buyer) ? 'Decide on the disagreement first' : `Accept all tasks first (${closedCount()} of ${vt.length})`, 'Close Notification', 'close-qn', canClose());
     return bar(q.closed || q.submitted ? '' : pd ? `Answer all defects first (${nd - pd} of ${nd})` : canSubmit() ? '' : `Complete all tasks first (${done} of ${vt.length})`, 'Submit Notification', 'submit-qn', canSubmit());
   }
 
@@ -574,21 +574,20 @@
       title = 'Submit notification to Acme Motors';
       body = `<div style="color:var(--t2)">Submitting sends your response on 1042 to ${esc(S.qn.reviewer)}.</div>
         <div class="msum">${S.defects.map(d => { const [l, k] = defectStatus(d, 'supplier'); return `<div class="msum__row"><span class="semi">${defName(d.id)}</span><span>${esc(d.title)}</span><span class="spacer"></span>${chip(l, k)}</div>`; }).join('')}
-          <div class="cap muted">${vt.length ? `${vt.length} task${vt.length > 1 ? 's' : ''} addressed — ${vt.filter(t => t.status === 'Closed').length} accepted by Acme, ${vt.filter(t => t.status === 'In Buyer Review').length} in review.` : 'No tasks — every defect was rejected.'}</div></div>
+          <div class="cap muted">${vt.length ? `${vt.length} task${vt.length > 1 ? 's' : ''} addressed — ${vt.filter(t => t.status === 'Closed').length} accepted by Acme, ${vt.filter(t => t.status === 'In Buyer Review').length} in review.` : 'No tasks — you disagreed with every defect.'}</div></div>
         <div class="ctl${UI.errors.summary ? ' has-error' : ''}"><label for="m-summary">${vt.length ? 'Resolution summary' : 'Response summary'} <span class="req">*</span></label><textarea id="m-summary" data-bind="modal.summary" placeholder="${vt.length ? 'Root cause, fix, and how recurrence is prevented…' : 'Why the defects aren’t caused by your parts or process…'}">${esc(m.summary)}</textarea><span class="help">${UI.errors.summary ? 'Add a short summary (at least 10 characters).' : 'Shown to Acme Motors on the notification.'}</span></div>`;
       foot = btn('Cancel', 'modal-cancel', { kind: 'outline' }) + btn('Submit Notification', 'submit-qn-confirm');
     } else if (m.type === 'rejectDefect') {
+      // Disagree popup (mockup): Reason Code + Description, both required.
       const d = defect(m.id);
-      title = `Reject ${defName(d.id)}`;
-      body = `<div style="color:var(--t2)"><span class="semi" style="color:var(--t1)">${esc(d.title)}.</span> Acme Motors can accept or dispute your rejection.</div>
-        <div class="ctl${UI.errors.reason ? ' has-error' : ''}"><label for="m-reason">Reason <span class="req">*</span></label><select id="m-reason" data-bind="modal.reason"><option value="">Select a reason</option>${REJECT_REASONS.map(r => `<option${r === m.reason ? ' selected' : ''}>${esc(r)}</option>`).join('')}</select>${UI.errors.reason ? '<span class="help">Select a reason.</span>' : ''}</div>
-        <div class="ctl${UI.errors.note ? ' has-error' : ''}"><label for="m-note">Explanation <span class="req">*</span></label><textarea id="m-note" data-bind="modal.note" placeholder="What you checked and found…">${esc(m.note)}</textarea><span class="help">${UI.errors.note ? 'Add at least 20 characters so Acme Motors can review it.' : 'Shared with Acme Motors.'}</span></div>
-        <div class="ctl"><label>Supporting evidence</label><div class="mfiles">${m.files.map(fileBtn).join('')}<label class="btn btn--outline btn--sm" for="m-files">Attach files</label><input type="file" id="m-files" data-modal-files="1" multiple hidden></div></div>`;
-      foot = btn('Cancel', 'modal-cancel', { kind: 'outline' }) + btn('Reject defect', 'reject-defect-confirm', { kind: 'critical' });
+      title = `Disagree ${defName(d.id)}`;
+      body = `<div class="ctl${UI.errors.reason ? ' has-error' : ''}"><label for="m-reason">Reason Code <span class="req">*</span></label><select id="m-reason" data-bind="modal.reason"><option value="">Select</option>${REJECT_REASONS.map(r => `<option${r === m.reason ? ' selected' : ''}>${esc(r)}</option>`).join('')}</select>${UI.errors.reason ? '<span class="help">Select a reason code.</span>' : ''}</div>
+        <div class="ctl${UI.errors.note ? ' has-error' : ''}"><label for="m-note">Description <span class="req">*</span></label><textarea id="m-note" data-bind="modal.note" placeholder="Provide details">${esc(m.note)}</textarea>${UI.errors.note ? '<span class="help">Add at least 20 characters so Acme Motors can review it.</span>' : ''}</div>`;
+      foot = btn('Cancel', 'modal-cancel', { kind: 'outline' }) + btn('Disagree', 'reject-defect-confirm', { kind: 'critical' });
     } else if (m.type === 'disputeDefect') {
       const d = defect(m.id);
-      title = `Dispute the rejection of ${defName(d.id)}`;
-      body = `<div style="color:var(--t2)">Apex rejected it — <span class="semi">${esc(d.reason)}</span>: “${esc(d.note)}” Disputing sends ${defName(d.id)} back to Apex to accept or reject again.</div>
+      title = `Dispute the disagreement on ${defName(d.id)}`;
+      body = `<div style="color:var(--t2)">Apex disagreed — <span class="semi">${esc(d.reason)}</span>: “${esc(d.note)}” Disputing sends ${defName(d.id)} back to Apex to agree or disagree again.</div>
         <div class="ctl${UI.errors.note ? ' has-error' : ''}"><label for="m-note">Your comment <span class="req">*</span></label><textarea id="m-note" data-bind="modal.note" placeholder="Why you don’t agree, and what evidence you need…">${esc(m.note)}</textarea><span class="help">${UI.errors.note ? 'Add a comment (at least 10 characters).' : 'Apex sees this as the reason.'}</span></div>`;
       foot = btn('Cancel', 'modal-cancel', { kind: 'outline' }) + btn('Send dispute', 'dispute-defect-confirm');
     } else if (m.type === 'deleteLib') {
@@ -793,24 +792,24 @@
     'goto-defect'(d) { const el = document.getElementById('defect-' + d.id); if (el) el.scrollIntoView({ block: 'start', behavior: 'smooth' }); },
     'accept-defect'(d) {
       const x = defect(d.id); Object.assign(x, { response: 'accepted', reason: '', note: '', files: [], dispute: '', buyer: null });
-      x.respondedAt = date(log('J. Ortiz (Apex)', `Accepted ${defName(x.id)} · ${x.title}`, x.id));
-      if (UI.drawer === x.id) UI.drawer = null; commit(); toast(`${defName(x.id)} accepted — ${S.tasks.filter(t => t.scope === x.id).length} task${S.tasks.filter(t => t.scope === x.id).length === 1 ? '' : 's'} opened.`);
+      x.respondedAt = date(log('J. Ortiz (Apex)', `Agreed with ${defName(x.id)} · ${x.title}`, x.id));
+      if (UI.drawer === x.id) UI.drawer = null; commit(); toast(`Agreed with ${defName(x.id)} — ${S.tasks.filter(t => t.scope === x.id).length} task${S.tasks.filter(t => t.scope === x.id).length === 1 ? '' : 's'} opened.`);
     },
     'reject-defect': d => { UI.errors = {}; UI.modal = { type: 'rejectDefect', id: d.id, reason: '', note: '', files: [] }; render(); },
     'reject-defect-confirm'() {
       const m = UI.modal, e = {}; if (!m.reason) e.reason = true; if (m.note.trim().length < 20) e.note = true;
       UI.errors = e; if (Object.keys(e).length) { render(); return; }
       const x = defect(m.id); Object.assign(x, { response: 'rejected', reason: m.reason, note: m.note.trim(), files: m.files.slice(), dispute: '', buyer: null });
-      x.respondedAt = date(log('J. Ortiz (Apex)', `Rejected ${defName(x.id)} — ${m.reason}`, x.id));
-      UI.modal = null; if (UI.drawer === x.id) UI.drawer = null; commit(); toast(`${defName(x.id)} rejected.`);
+      x.respondedAt = date(log('J. Ortiz (Apex)', `Disagreed with ${defName(x.id)} — ${m.reason}`, x.id));
+      UI.modal = null; if (UI.drawer === x.id) UI.drawer = null; commit(); toast(`Disagreed with ${defName(x.id)}.`);
     },
-    'change-response'(d) { const x = defect(d.id); UI.drawer = null; x.response = 'pending'; x.respondedAt = null; log('J. Ortiz (Apex)', `Reopened the response on ${defName(x.id)}`, x.id); commit(); toast(`${defName(x.id)} reopened — accept or reject it again.`); },
-    'accept-rejection'(d) { const x = defect(d.id); x.buyer = 'accepted'; x.buyerAt = date(log(S.qn.reviewer, `Accepted the rejection of ${defName(x.id)}`, x.id)); if (UI.drawer === x.id) UI.drawer = null; commit(); toast(`Rejection accepted — ${defName(x.id)} closed with no tasks.`); },
+    'change-response'(d) { const x = defect(d.id); UI.drawer = null; x.response = 'pending'; x.respondedAt = null; log('J. Ortiz (Apex)', `Reopened the response on ${defName(x.id)}`, x.id); commit(); toast(`${defName(x.id)} reopened — agree or disagree again.`); },
+    'accept-rejection'(d) { const x = defect(d.id); x.buyer = 'accepted'; x.buyerAt = date(log(S.qn.reviewer, `Accepted the disagreement on ${defName(x.id)}`, x.id)); if (UI.drawer === x.id) UI.drawer = null; commit(); toast(`Disagreement accepted — ${defName(x.id)} closed with no tasks.`); },
     'dispute-defect': d => { UI.errors = {}; UI.modal = { type: 'disputeDefect', id: d.id, note: '' }; render(); document.getElementById('m-note')?.focus(); },
     'dispute-defect-confirm'() {
       const m = UI.modal; if (m.note.trim().length < 10) { UI.errors = { note: true }; render(); return; }
       const x = defect(m.id); Object.assign(x, { response: 'pending', dispute: m.note.trim(), buyer: null, respondedAt: null }); S.qn.submitted = false;
-      log(S.qn.reviewer, `Disputed the rejection of ${defName(x.id)}`, x.id);
+      log(S.qn.reviewer, `Disputed the disagreement on ${defName(x.id)}`, x.id);
       UI.modal = null; if (UI.drawer === x.id) UI.drawer = null; commit(); toast(`Dispute sent — ${defName(x.id)} is back with Apex.`);
     },
     'modal-cancel': () => { UI.modal = null; UI.errors = {}; render(); }
