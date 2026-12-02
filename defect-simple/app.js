@@ -142,7 +142,8 @@
   // 1031 and 1028 need no Agree / Disagree: their tasks are open from the start.
   const responds = () => S.mode === 'respond';
   const notifTasksOn = () => !responds() || accepted().length > 0;
-  const visibleTasks = () => S.tasks.filter(t => t.scope === 'N' ? notifTasksOn() : (defect(t.scope) || {}).response === 'accepted');
+  // The Notification has no Agree / Disagree, so its tasks are open from the start; a defect's tasks wait for Agree.
+  const visibleTasks = () => S.tasks.filter(t => t.scope === 'N' ? true : (defect(t.scope) || {}).response === 'accepted');
   const addressed = t => ['In Buyer Review', 'Closed'].includes(t.status);
   const canSubmit = () => !S.qn.submitted && !S.qn.closed && !pending().length && visibleTasks().every(addressed);
   const canClose = () => S.qn.submitted && !S.qn.closed && rejected().every(d => d.buyer === 'accepted') && visibleTasks().every(t => t.status === 'Closed');
@@ -517,11 +518,11 @@
         <div class="sl-defect__act">${right(d)}${d.response === 'accepted' ? addTask(d.id) : ''}</div></div>${ts.map(taskRow).join('')}`;
     };
     // Notification-level tasks appear once the supplier agrees with any defect; defect tasks only after Agree on that defect.
-    const general = notifTasksOn() ? S.tasks.filter(t => t.scope === 'N') : [];
+    const general = visibleTasks().filter(t => t.scope === 'N');
     const vt = visibleTasks(), done = vt.filter(addressed).length;
     const prog = `<span class="sl-prog"><span>${done} of ${vt.length} completed</span><span class="progress"><i style="width:${vt.length ? Math.round(100 * done / vt.length) : 0}%"></i></span></span>`;
     return `<section class="card sl"><div class="sl__head"><h3>Notification Details</h3><span class="spacer"></span>${prog}</div>
-      <div class="sl-defect sl-defect--notif" id="notif-row"><div class="sl-defect__main"><button class="sl-defect__title" type="button" data-act="open-notif">Notification</button><div class="sl-sub">${esc(S.qn.title)}</div></div>${notifTasksOn() ? `<div class="sl-defect__act">${addTask('N')}</div>` : ''}</div>${general.map(taskRow).join('')}
+      <div class="sl-defect sl-defect--notif" id="notif-row"><div class="sl-defect__main"><button class="sl-defect__title" type="button" data-act="open-notif">Notification</button><div class="sl-sub">${esc(S.qn.title)}</div></div><div class="sl-defect__act">${addTask('N')}</div></div>${general.map(taskRow).join('')}
       ${S.defects.map(row).join('')}</section>`;
   }
 
