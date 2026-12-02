@@ -1,0 +1,23 @@
+defect-simple/index.html
+  s_1e3d1ea60f8f96::t_a42d4f5d6dd267 11-15,19-20
+defect-simple/app.js
+  s_1e3d1ea60f8f96::t_a42d4f5d6dd267 502-503,517,524,862
+defect-simple/defect-simple.css
+  s_1e3d1ea60f8f96::t_a42d4f5d6dd267 104-105
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "44902ed5006a99a09d24dadefd75656ab2b51c62",
+  "prompts": {},
+  "sessions": {
+    "s_1e3d1ea60f8f96": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "85dfaecb-4f9e-42ff-abce-71d7ab2fba81",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "liemnguyen-afk <301846626+liemnguyen-afk@users.noreply.github.com>"
+    }
+  }
+}
