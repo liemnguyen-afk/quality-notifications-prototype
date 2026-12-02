@@ -444,7 +444,7 @@
     return `${t.status === 'Action Required' ? `<section class="alert alert--critical alert--standard alert--small"><span class="alert__icon">!</span><div class="alert__text"><span class="strong">Sent back by ${esc(S.qn.reviewer)} —</span> “${esc(t.sentBack)}”</div></section>` : ''}
       <div class="ctl${e.analysis ? ' has-error' : ''}"><label for="f-analysis">${verb(t)} <span class="req">*</span></label>
         <textarea id="f-analysis" data-bind="draft.analysis" maxlength="2000" placeholder="Describe what you found, the evidence, and the affected material…">${esc(d.analysis)}</textarea>
-        <span class="help">${e.analysis ? 'Add at least 20 characters so Acme Motors can review it.' : 'Visible to Acme Motors once you submit.'}</span></div>
+        <span class="help">${e.analysis ? 'Add your response.' : 'Visible to Acme Motors once you submit.'}</span></div>
 `;
   }
 
@@ -832,7 +832,7 @@
     },
     'submit-task'() {
       const t = task(UI.editing), d = UI.draft, e = {};
-      if (d.analysis.trim().length < 20) e.analysis = true;
+      if (!d.analysis.trim()) e.analysis = true; // any response is enough
       UI.errors = e; if (Object.keys(e).length) { render(); toast('Complete the required fields.'); return; }
       apply(t); postComment(t.id, 'supplier');
       const resub = t.status === 'Action Required', v = 'v' + (t.versions.length + 1);
