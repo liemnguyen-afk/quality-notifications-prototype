@@ -103,3 +103,7 @@ body { background: var(--s1); }
 .sl-prog .progress { width: 160px; margin: 0; }
 /* "+ Add task" on the Notification and agreed defect rows */
 .sl-add { font-size: 14px; line-height: 20px; font-weight: 600; white-space: nowrap; margin-left: 16px; }
+/* Add task popup: Due by date field, same look as the text fields */
+.ctl input[type=date] { height: 40px; border: 1px solid var(--b2); border-radius: var(--r-xs); background: var(--s1); padding: 0 12px; outline: none; font: inherit; color: var(--t1); }
+.ctl input[type=date]:focus { border-color: var(--primary); box-shadow: 0 0 0 3px var(--primary-subtle); }
+.ctl.has-error input[type=date] { border-color: var(--critical); }

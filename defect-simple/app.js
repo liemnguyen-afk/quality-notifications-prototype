@@ -651,9 +651,10 @@
     const scopeLabel = sc => sc === 'N' ? 'Notification' : `${defName(sc)} · ${S.defects.find(d => d.id === sc).title}`;
     let title, body, foot;
     if (m.type === 'addTask') {
-      title = 'Add Root Cause task';
-      body = `<div class="ctl"><label for="m-scope">Applies to <span class="req">*</span></label><select id="m-scope" data-bind="modal.scope">${['N', ...accepted().map(d => d.id)].map(sc => `<option value="${sc}"${m.scope === sc ? ' selected' : ''}>${esc(scopeLabel(sc))}</option>`).join('')}</select></div>
-        <div class="ctl${UI.errors.title ? ' has-error' : ''}"><label for="m-title">Task description <span class="req">*</span></label><input type="text" id="m-title" data-bind="modal.title" value="${esc(m.title)}" placeholder="e.g. Shell weld seam porosity"><span class="help">${UI.errors.title ? 'Describe the task.' : 'Acme Motors sees it as “added by supplier”.'}</span></div>`;
+      // The row's "+ Add task" sets the scope, so the title names it and there is no "Applies to" picker.
+      title = `Add task for ${m.scope === 'N' ? 'Notification' : defName(m.scope)}`;
+      body = `<div class="ctl${UI.errors.title ? ' has-error' : ''}"><label for="m-title">Task description <span class="req">*</span></label><input type="text" id="m-title" data-bind="modal.title" value="${esc(m.title)}" placeholder="e.g. Shell weld seam porosity">${UI.errors.title ? '<span class="help">Describe the task.</span>' : ''}</div>
+        <div class="ctl${UI.errors.due ? ' has-error' : ''}"><label for="m-due">Due by <span class="req">*</span></label><input type="date" id="m-due" data-bind="modal.due" value="${esc(m.due)}">${UI.errors.due ? '<span class="help">Pick a due date.</span>' : ''}</div>`;
       foot = btn('Cancel', 'modal-cancel', { kind: 'outline' }) + btn('Add task', 'add-rca-confirm');
     } else if (m.type === 'submitQN') {
       const vt = visibleTasks();
@@ -860,11 +861,13 @@
       log('J. Ortiz (Apex)', `${kind === 'url' ? 'Removed link' : 'Deleted attachment'} ${name} from ${id}`, id);
       UI.modal = null; commit(); toast(`${name} ${kind === 'url' ? 'removed' : 'deleted'}.`);
     },
-    'add-rca': d => { UI.errors = {}; UI.modal = { type: 'addTask', scope: d.scope || (accepted()[0] || { id: 'N' }).id, title: '' }; render(); document.getElementById('m-title')?.focus(); },
+    'add-rca': d => { UI.errors = {}; const [qm, qd, qy] = S.qn.due.split('/'); UI.modal = { type: 'addTask', scope: d.scope || (accepted()[0] || { id: 'N' }).id, title: '', due: `${qy}-${qm}-${qd}` }; render(); document.getElementById('m-title')?.focus(); },
     'add-rca-confirm'() {
-      const m = UI.modal; if (!m.title.trim()) { UI.errors = { title: true }; render(); return; }
+      const m = UI.modal, e = {}; if (!m.title.trim()) e.title = true; if (!m.due) e.due = true;
+      if (Object.keys(e).length) { UI.errors = e; render(); return; }
+      const [yy, mm, dd] = m.due.split('-');
       const id = 'T' + (Math.max(...S.tasks.map(t => Number(t.id.slice(1)))) + 1);
-      S.tasks.push({ id, type: 'Root Cause', scope: m.scope, title: m.title.trim(), addedBySupplier: true, assignee: 'J. Ortiz (Apex)', due: S.qn.due, status: 'Open', code: null, analysis: '', files: [], versions: [] });
+      S.tasks.push({ id, type: 'Root Cause', scope: m.scope, title: m.title.trim(), addedBySupplier: true, assignee: 'J. Ortiz (Apex)', due: `${mm}/${dd}/${yy}`, status: 'Open', code: null, analysis: '', files: [], versions: [] });
       log('J. Ortiz (Apex)', `Added ${tn(task(id))} · Root Cause on ${m.scope === 'N' ? 'the notification' : defName(m.scope)}`, id);
       UI.modal = null; save(); A['edit-task']({ id }); toast(`${tn(task(id))} added — fill it in and submit when ready.`);
     },
