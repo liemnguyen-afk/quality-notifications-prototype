@@ -92,6 +92,12 @@ A third prototype (`http://localhost:8000/defect-response/`) built on the simpli
 
 A lighter version of the defect-response variant, with the same rules (`http://localhost:8000/defect-simple/`, state
 `qn-proto-defect-simple-v1`). The aim is less on screen and shorter copy:
+- **Page (Figma 324:236).** No breadcrumb; the heading reads "Quality Notification #1042 · title". The banner is the
+  Clarity Alert (outlined, large): bold title with the description underneath.
+- **Notification Details** (was Defects) shows "n of n completed" with a progress bar on the right. The first row,
+  **Notification**, opens an info-only drawer (Figma 343:86068): group, code, requested by, defect quantity and UoM,
+  period, additional info, completed on, part and batch number, description and header files. The old Notification
+  details card is gone. Tasks are named by scope: **Task D1.2** = Defect 1, task 2; notification tasks are **Task N1.x**.
 - **One Defects list.** Each defect is a single row: its title, what failed in one line, and **Disagree / Agree** on the
   right. When the supplier agrees with a defect, its tasks appear indented under it. Each task row shows the task, assignee, due
   date and status, and the whole row opens the task drawer. A disagreed row shows only "Disagreed — reason". The

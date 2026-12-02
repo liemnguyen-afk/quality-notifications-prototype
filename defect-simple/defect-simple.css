@@ -91,3 +91,13 @@ body { background: var(--s1); }
 .modal .ctl select:disabled { background-color: var(--s3); }
 /* Disagree popup: Description placeholder uses the help-text colour */
 .modal #m-note::placeholder { color: var(--t3); }
+/* Clarity Alert — Kind=Outlined, Size=Large (Figma 324:236): title on top, description below */
+.alert--lg { padding: 16px; gap: 8px; align-items: flex-start; border-radius: 4px; background: var(--s1); }
+.alert--lg .alert__icon { margin-top: 2px; }
+.alert--lg .alert__text { display: flex; flex-direction: column; gap: 4px; }
+.alert--lg .alert__title { font-size: 16px; line-height: 24px; font-weight: 700; }
+.alert--lg .alert__desc { font-size: 14px; line-height: 20px; }
+.alert--lg > .link { white-space: nowrap; align-self: center; }
+/* Notification Details header: "n of n completed" + progress on the far right */
+.sl-prog { display: inline-flex; align-items: center; gap: 12px; font-size: 14px; line-height: 20px; font-weight: 600; color: var(--t2); }
+.sl-prog .progress { width: 160px; margin: 0; }

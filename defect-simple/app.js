@@ -39,7 +39,7 @@
     s.thread = [{ kind: 'msg', who: 'Mark Chen', org: 'buyer', scope: 'N', text: 'Containment confirmed — 38 units on hold at DC-02, line stock replaced.', at: '10/21' }];
     s.history = s.history.slice(0, 2);
     s.headerFiles = defaultHeaderFiles();
-    return normalizeFiles(s);
+    return orderTasks(normalizeFiles(s));
   }
   // Task attachments are records here ({ name, size, by, org, at }) so the supplier can manage their own uploads.
   function normalizeFiles(s) {
@@ -48,7 +48,7 @@
       .map(f => Object.assign({ kind: 'file' }, f, { status: 'done' })); // an upload interrupted by a reload counts as finished
     return s;
   }
-  function load() { try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && s.v === 1) { if (!s.headerFiles) s.headerFiles = defaultHeaderFiles(); return normalizeFiles(s); } } catch (e) { /* reseed */ } return seed(); }
+  function load() { try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && s.v === 1) { if (!s.headerFiles) s.headerFiles = defaultHeaderFiles(); return orderTasks(normalizeFiles(s)); } } catch (e) { /* reseed */ } return seed(); }
   function save() { localStorage.setItem(KEY, JSON.stringify(S)); }
 
   // ---------- clock + helpers ----------
@@ -65,6 +65,13 @@
     return `<button class="btn btn--${o.kind || 'primary'}${o.size ? ' btn--' + o.size : ''}" type="button" data-act="${act}"${data}${o.disabled ? ' disabled' : ''}>${esc(label)}</button>`;
   }
   const task = id => S.tasks.find(t => t.id === id);
+  // Task names follow their scope: "Task D1.2" = Defect 1, task 2; notification-level tasks are "Task N1.1".
+  const tn = t => { const same = S.tasks.filter(x => x.scope === t.scope); return `Task ${t.scope === 'N' ? 'N1' : t.scope}.${same.indexOf(t) + 1}`; };
+  // Display order inside a defect (sets the number): corrective, preventive, then root cause (Figma 324:236).
+  function orderTasks(s) {
+    const ORDER = { T1: 1, T3: 2, T4: 3, T2: 4, T5: 5 }, rank = t => ORDER[t.id] || 100 + Number(t.id.slice(1));
+    s.tasks.sort((x, y) => rank(x) - rank(y)); return s;
+  }
   // Defect IDs read as words in the UI: D1 → "Defect 1". Task IDs (T1…) stay short.
   const defName = id => String(id).replace(/^D(\d+)$/, 'Defect $1');
   const defText = s => String(s).replace(/\bD(\d+)\b/g, 'Defect $1');
@@ -196,12 +203,12 @@
   // ======================================================================
   function banner(role) {
     const q = S.qn, vt = visibleTasks(), rev = vt.filter(t => t.status === 'In Buyer Review'), ar = vt.filter(t => t.status === 'Action Required'), pd = pending(), rj = rejected();
-    const a = (style, title, desc, o = {}) => `<section class="alert alert--${style} alert--slim" role="status"><span class="alert__icon">${style === 'positive' ? '✓' : '!'}</span><div class="alert__text"><span class="alert__title">${esc(title)}</span>${desc ? ` <span>${esc(desc)}</span>` : ''}</div>${o.open ? `<button class="link" type="button" data-act="${o.open[2] || 'open-task'}" data-id="${o.open[1]}">${esc(o.open[0])}</button>` : ''}</section>`;
+    const a = (style, title, desc, o = {}) => `<section class="alert alert--${style} alert--lg" role="status"><span class="alert__icon">${style === 'positive' ? '✓' : '!'}</span><div class="alert__text"><div class="alert__title">${esc(title)}</div>${desc ? `<div class="alert__desc">${esc(desc)}</div>` : ''}</div>${o.open ? `<button class="link" type="button" data-act="${o.open[2] || 'open-task'}" data-id="${o.open[1]}">${esc(o.open[0])}</button>` : ''}</section>`;
     if (q.closed) return a('positive', `Closed ${date(q.closedAt)}`, q.resolutionReason);
     if (role === 'buyer') {
       const undecided = rj.filter(d => !d.buyer);
       if (undecided.length) return a('warning', `Apex disagreed with ${undecided.map(d => defName(d.id)).join(' and ')}`, 'Accept the disagreement or dispute it.', { open: ['Review', undecided[0].id, 'open-defect'] });
-      if (rev.length) return a('warning', `${rev.length} task${rev.length > 1 ? 's' : ''} to review`, '', { open: [`Review ${rev[0].id}`, rev[0].id] });
+      if (rev.length) return a('warning', `${rev.length} task${rev.length > 1 ? 's' : ''} to review`, '', { open: [`Review ${tn(rev[0])}`, rev[0].id] });
       if (canClose()) return a('warning', 'Ready to close', '');
       return a('info', 'Waiting on Apex', pd.length ? `${pd.length} defect${pd.length > 1 ? 's' : ''} not answered yet.` : `${vt.filter(t => !addressed(t)).length} task${vt.filter(t => !addressed(t)).length === 1 ? '' : 's'} in progress.`);
     }
@@ -209,7 +216,7 @@
     const disputed = pd.find(d => d.dispute);
     if (disputed) return a('critical', `${q.reviewer} disputed ${defName(disputed.id)}`, `“${disputed.dispute}”`, { open: ['Review', disputed.id, 'open-defect'] });
     if (pd.length) return a('critical', `Agree or disagree with ${pd.length} defect${pd.length > 1 ? 's' : ''}`, 'Tasks open for the defects you agree with.');
-    if (ar.length) return a('critical', `${ar[0].id} was sent back`, `“${ar[0].sentBack}”`, { open: [`Open ${ar[0].id}`, ar[0].id] });
+    if (ar.length) return a('critical', `${tn(ar[0])} was sent back`, `“${ar[0].sentBack}”`, { open: [`Open ${tn(ar[0])}`, ar[0].id] });
     const todo = vt.filter(t => !addressed(t));
     if (todo.length) return a('critical', `Complete ${todo.length} task${todo.length > 1 ? 's' : ''}`, 'Then submit the notification.');
     return a('positive', 'Ready to submit', '');
@@ -278,7 +285,7 @@
     switch (t.status) {
       case 'Closed': return [`${a} · ${role === 'buyer' ? 'Closed' : 'Accepted by Acme'} ${v ? date(v.at) : t.due}`];
       case 'In Buyer Review': return role === 'buyer' ? [`${a} · Due ${t.due} · ${v && v.v !== 'v1' ? 'Resubmitted' : 'Submitted'} ${day(v.at)} (${v.v})`] : [`${a} · Submitted ${day(v.at)} (${v.v}) · with Acme Motors for review`];
-      case 'Action Required': { const sb = S.history.slice().reverse().find(h => h.text.startsWith(`Sent back ${t.id} `));
+      case 'Action Required': { const sb = S.history.slice().reverse().find(h => h.text.startsWith(`Sent back ${tn(t)} `));
         return [`${role === 'buyer' ? '' : a + ' · Due ' + t.due + ' · '}Sent back${sb ? ' ' + day(sb.at) : ''} — “${t.sentBack}”`, 'crit']; }
       case 'In Progress': return [`${a} · Due ${t.due} · ${role === 'buyer' ? 'Supplier working' : 'Draft saved'}`];
       default: return [`${a} · Due ${t.due} · Not started`];
@@ -290,7 +297,7 @@
     const name = m => role === 'buyer' ? (m.who === 'Dana Lee' ? 'Dana Lee (you)' : m.org === 'supplier' ? `${m.who} · Apex` : m.who) : (m.org === 'supplier' ? `${m.who} (you)` : `${m.who} · Acme`);
     const ini = w => w.split(' ').map(x => x[0]).join('').replace('.', '').slice(0, 2).toUpperCase();
     const err = UI.errors['reply-' + t.id];
-    return `<div class="tcomments"><div class="cap2" style="color:var(--t2)">Comments on ${t.id} (${ms.length})</div>
+    return `<div class="tcomments"><div class="cap2" style="color:var(--t2)">Comments on ${tn(t)} (${ms.length})</div>
       ${ms.map(m => `<div class="tcomment"><span class="avatar">${ini(m.who)}</span><div><span class="who">${esc(name(m))}</span><span class="cap muted">${m.at}</span><div class="prewrap">${esc(m.text)}</div></div></div>`).join('')}
       <div class="ctl${err ? ' has-error' : ''}"><label for="reply-${t.id}">Reply to ${role === 'buyer' ? 'Apex' : 'Acme Motors'}</label>
         <textarea id="reply-${t.id}" data-bind-reply="${t.id}" placeholder="Add a comment for ${role === 'buyer' ? who(t.assignee, 'supplier') : S.qn.reviewer}…">${esc(UI.reply[t.id] || '')}</textarea>
@@ -382,7 +389,22 @@
   }
 
   // Right-side task drawer: the task's detail or editor in the body, its actions pinned to the footer.
+  function notifDrawer(role) {
+    const q = S.qn, i = q.item, d1 = S.defects[0];
+    const f = (lab, v) => `<div class="sd-f"><div class="fact__label">${esc(lab)}</div><div class="semi">${esc(v)}</div></div>`;
+    const body = `<section class="dsec"><div class="sd-grid">${f('Group', 'Performance › Noise')}${f('Code', 'N-03 Sound level above limit')}
+        ${f('Requested by', q.requestedBy)}${f('Defect Quantity', '2')}${f('Defect Quantity UoM', 'EA')}${f('Period', `${q.discovery} – ${q.due}`)}
+        ${f('Additional QN Info', q.additional)}${f('Completed On', q.closed ? date(q.closedAt) : '—')}${f('Part Number', `${i.spn} (supplier) / ${i.id}`)}${f('Batch Number', i.batch)}</div>
+        <div style="color:var(--t2)">${esc(q.description)}</div><div class="dfiles">${S.headerFiles.filter(x => x.kind !== 'url').map(x => fileBtn(x.name)).join('')}</div></section>`;
+    return `<div class="scrim" data-act="close-drawer"></div>
+    <aside class="drawer qn-drawer${UI.drawerShown === 'N' ? ' is-static' : ''}" role="dialog" aria-modal="true" aria-label="Notification">
+      <div class="drawer__head"><div class="drawer__title"><h3>Notification</h3><button class="drawer__close" type="button" data-act="close-drawer" aria-label="Close">${icon('close-outline')}</button></div>
+        <div class="qn-drawer__task">${esc(q.title)}</div><div class="cap muted">${esc(d1.severity)} · found ${esc(q.discovery)} · ${esc(q.refs.inspection)}</div></div>
+      <div class="drawer__body">${body}</div>
+      <div class="drawer__foot"><div class="editor__actions"><span class="spacer"></span>${btn('Close', 'close-drawer', { kind: 'outline' })}</div></div></aside>`;
+  }
   function drawer(role) {
+    if (UI.drawer === 'N') return notifDrawer(role);
     if (UI.drawer && defect(UI.drawer)) return defectDrawer(role);
     const t = UI.drawer && task(UI.drawer); if (!t) return '';
     const buyer = role === 'buyer', editing = !buyer && UI.editing === t.id;
@@ -393,9 +415,9 @@
     const sec = (cls, html) => `<section class="dsec ${cls}">${html}</section>`;
     const body = sec('dsec--main', editing ? editor(t) : response(t)) + sec('dsec--comments', comments(t, editing ? 'supplier' : role)) + sec('dsec--att', attachments(t, editing ? 'supplier' : role));
     let foot;
-    if (editing) foot = `<span class="cap muted spacer">Submitting sends ${t.id} ${t.status === 'Action Required' ? 'back ' : ''}to Acme Motors for review.${UI.draft.savedAt ? ' Draft saved ' + UI.draft.savedAt + '.' : ''}</span>
+    if (editing) foot = `<span class="cap muted spacer">Submitting sends ${tn(t)} ${t.status === 'Action Required' ? 'back ' : ''}to Acme Motors for review.${UI.draft.savedAt ? ' Draft saved ' + UI.draft.savedAt + '.' : ''}</span>
       ${btn('Cancel', 'close-drawer', { kind: 'text' })}${btn('Save draft', 'save-draft', { kind: 'outline' })}${btn('Submit for review', 'submit-task')}`;
-    else if (buyer && t.status === 'In Buyer Review') foot = `<span class="cap muted spacer">Accept closes ${t.id}. Send back returns it to Apex with your comment as the reason.</span>
+    else if (buyer && t.status === 'In Buyer Review') foot = `<span class="cap muted spacer">Accept closes ${tn(t)}. Send back returns it to Apex with your comment as the reason.</span>
       ${btn('Send back', 'send-back', { kind: 'outline', data: { id: t.id } })}${btn('Accept', 'accept', { data: { id: t.id } })}`;
     else {
       const note = t.status === 'Closed' ? 'Accepted — this task is closed.' : t.status === 'In Buyer Review' ? 'Acme Motors is reviewing this task.'
@@ -403,8 +425,8 @@
       foot = `<span class="cap muted spacer">${esc(note)}</span>${btn('Close', 'close-drawer', { kind: 'outline' })}`;
     }
     return `<div class="scrim" data-act="close-drawer"></div>
-    <aside class="drawer qn-drawer${UI.drawerShown === t.id ? ' is-static' : ''}" role="dialog" aria-modal="true" aria-label="${t.id} · ${t.type}">
-      <div class="drawer__head"><div class="drawer__title"><h3>${t.id} · ${t.type}</h3>${status(t.status, true)}<button class="drawer__close" type="button" data-act="close-drawer" aria-label="Close">${icon('close-outline')}</button></div>
+    <aside class="drawer qn-drawer${UI.drawerShown === t.id ? ' is-static' : ''}" role="dialog" aria-modal="true" aria-label="${tn(t)} · ${t.type}">
+      <div class="drawer__head"><div class="drawer__title"><h3>${tn(t)} · ${t.type}</h3>${status(t.status, true)}<button class="drawer__close" type="button" data-act="close-drawer" aria-label="Close">${icon('close-outline')}</button></div>
         <div class="qn-drawer__task">${esc(t.title)}${t.addedBySupplier && buyer ? ' <span class="cap muted">(added by supplier)</span>' : ''}</div>
         <div class="cap muted">${esc(t.scope === 'N' ? 'Notification' : defName(d.id) + ' · ' + d.title)} · <span class="${cls ? 'crit' : ''}">${esc(meta)}</span></div></div>
       <div class="drawer__body">${body}</div>
@@ -416,7 +438,7 @@
   function defectsList(role) {
     const buyer = role === 'buyer', locked = S.qn.submitted || S.qn.closed;
     const taskRow = t => `<div class="sl-task${UI.drawer === t.id ? ' is-selected' : ''}" id="task-${t.id}" data-act="open-task" data-id="${t.id}" role="button">
-        <span class="sl-task__title">${esc(t.title)}<span class="sl-sub">${t.id} · ${esc(t.type)}</span></span>
+        <span class="sl-task__title">${esc(t.title)}<span class="sl-sub">${tn(t)} · ${esc(t.type)}</span></span>
         <span class="sl-col">${esc(who(t.assignee, role))}</span><span class="sl-col">Due ${day(t.due)}</span><span class="sl-st">${status(t.status)}</span><span class="sl-chev">${icon('chevron-down')}</span></div>`;
     const right = d => {
       const [l, k] = defectStatus(d, role);
@@ -432,10 +454,12 @@
         <div class="sl-defect__main"><button class="sl-defect__title" type="button" data-act="open-defect" data-id="${d.id}">${defName(d.id)} · ${esc(d.title)}</button><div class="sl-sub">${meta(d)}</div></div>
         <div class="sl-defect__act">${right(d)}</div></div>${ts.map(taskRow).join('')}`;
     };
+    // Notification-level tasks appear once the supplier agrees with any defect; defect tasks only after Agree on that defect.
     const general = accepted().length ? S.tasks.filter(t => t.scope === 'N') : [];
-    const add = !buyer && accepted().length && !locked ? `<button class="link" type="button" data-act="add-rca">+ Add task</button>` : '';
-    return `<section class="card sl"><div class="sl__head"><h3>Defects</h3><span class="spacer"></span>${add}</div>
-      ${general.length ? `<div class="sl-defect sl-defect--general"><div class="sl-defect__main"><span class="sl-defect__name">General</span><div class="sl-sub">Applies to the whole notification</div></div></div>${general.map(taskRow).join('')}` : ''}
+    const vt = visibleTasks(), done = vt.filter(addressed).length;
+    const prog = `<span class="sl-prog"><span>${done} of ${vt.length} completed</span><span class="progress"><i style="width:${vt.length ? Math.round(100 * done / vt.length) : 0}%"></i></span></span>`;
+    return `<section class="card sl"><div class="sl__head"><h3>Notification Details</h3><span class="spacer"></span>${prog}</div>
+      <div class="sl-defect sl-defect--notif" id="notif-row"><div class="sl-defect__main"><button class="sl-defect__title" type="button" data-act="open-notif">Notification</button><div class="sl-sub">${esc(S.qn.title)}</div></div></div>${general.map(taskRow).join('')}
       ${S.defects.map(row).join('')}</section>`;
   }
 
@@ -551,9 +575,8 @@
     const buyer = role === 'buyer', q = S.qn;
     return `<div class="page">${buyer ? buyerHeader() : cspHeader()}${subnav(role)}
       <main class="body">
-        <div class="crumbs"><a href="#/${role}">Defect Notifications</a><span>/</span><span>1042</span></div>
-        <div class="page-heading"><h1>1042 · ${esc(q.title)}</h1>${status(qnStatus(), true)}</div>
-        ${banner(role)}${facts(role)}${defectsList(role)}${sections(role, ['details'])}${attLibrary(role)}${sections(role, ['hist'])}
+        <div class="page-heading"><h1>Quality Notification #1042 · ${esc(q.title)}</h1>${status(qnStatus(), true)}</div>
+        ${banner(role)}${facts(role)}${defectsList(role)}${attLibrary(role)}${sections(role, ['hist'])}
       </main>${actionBar(role)}${footer()}</div>${drawer(role)}`;
   }
 
@@ -709,16 +732,16 @@
     accept(d) {
       const t = task(d.id); postComment(t.id, 'buyer');
       t.status = 'Closed'; if (t.versions[0]) t.versions[0].outcome = 'Accepted by ' + S.qn.reviewer;
-      log(S.qn.reviewer, `Accepted ${t.id} · ${t.type}`, t.id);
-      UI.drawer = null; commit(); toast(`${t.id} accepted.${canClose() ? ' Ready to close.' : ''}`);
+      log(S.qn.reviewer, `Accepted ${tn(t)} · ${t.type}`, t.id);
+      UI.drawer = null; commit(); toast(`${tn(t)} accepted.${canClose() ? ' Ready to close.' : ''}`);
     },
     'send-back'(d) {
       const t = task(d.id); const reason = postComment(t.id, 'buyer');
       if (!reason) { UI.errors['reply-' + t.id] = 'Add a comment — it becomes the reason the supplier sees.'; render(); document.getElementById('reply-' + t.id)?.focus(); return; }
       delete UI.errors['reply-' + t.id];
       t.status = 'Action Required'; t.sentBack = reason; S.qn.submitted = false; if (t.versions[0]) t.versions[0].outcome = `Sent back by ${S.qn.reviewer}: “${reason}”`;
-      log(S.qn.reviewer, `Sent back ${t.id} · ${t.type}`, t.id);
-      UI.drawer = null; commit(); toast(`${t.id} sent back to Apex Exhaust Systems.`);
+      log(S.qn.reviewer, `Sent back ${tn(t)} · ${t.type}`, t.id);
+      UI.drawer = null; commit(); toast(`${tn(t)} sent back to Apex Exhaust Systems.`);
     },
     'close-qn': () => { UI.errors = {}; UI.modal = { type: 'closeQN', reason: '' }; render(); },
     'close-qn-confirm'() {
@@ -732,7 +755,7 @@
     'cancel-edit': () => A['close-drawer'](),
     'save-draft'() {
       const t = task(UI.editing); apply(t);
-      if (t.status === 'Open') { t.status = 'In Progress'; log('J. Ortiz (Apex)', `Started ${t.id} · ${t.type}`, t.id); } else tick();
+      if (t.status === 'Open') { t.status = 'In Progress'; log('J. Ortiz (Apex)', `Started ${tn(t)} · ${t.type}`, t.id); } else tick();
       UI.draft.savedAt = fmt(new Date(S.clockMs)).slice(11); commit(); toast('Draft saved — not visible to Acme Motors until you submit.');
     },
     'submit-task'() {
@@ -742,9 +765,9 @@
       apply(t); postComment(t.id, 'supplier');
       const resub = t.status === 'Action Required', v = 'v' + (t.versions.length + 1);
       t.status = 'In Buyer Review'; t.sentBack = null;
-      const at = log('J. Ortiz (Apex)', `${resub ? 'Resubmitted' : 'Submitted'} ${t.id} · ${t.type} (${v})`, t.id);
+      const at = log('J. Ortiz (Apex)', `${resub ? 'Resubmitted' : 'Submitted'} ${tn(t)} · ${t.type} (${v})`, t.id);
       t.versions.unshift({ v, at, note: resub ? 'Resubmitted after send-back.' : 'First submission.', outcome: null });
-      UI.editing = null; UI.draft = null; UI.drawer = null; commit(); toast(`${t.id} submitted to Acme Motors for review.`);
+      UI.editing = null; UI.draft = null; UI.drawer = null; commit(); toast(`${tn(t)} submitted to Acme Motors for review.`);
     },
     'toggle-att'(d) {
       UI.attOpen[d.id] = !UI.attOpen[d.id];
@@ -762,9 +785,9 @@
       if (!raw) { UI.urlErr[d.id] = 'Enter a URL.'; render(); return; }
       if (!validUrl(v)) { UI.urlErr[d.id] = 'Invalid URL'; render(); return; }
       if (t.files.some(f => f.kind === 'url' && f.url === v)) { UI.urlErr[d.id] = 'This link is already attached.'; render(); return; }
-      const at = log('J. Ortiz (Apex)', `Added link ${v} to ${t.id}`, t.id);
+      const at = log('J. Ortiz (Apex)', `Added link ${v} to ${tn(t)}`, t.id);
       t.files.push({ kind: 'url', name: v.replace(/^https?:\/\//, ''), url: v, by: 'J. Ortiz', org: 'supplier', at: at.slice(0, 10), status: 'done' });
-      UI.url[d.id] = ''; UI.urlErr[d.id] = null; UI.attOpen[d.id] = true; commit(); toast(`Link added to ${t.id}.`);
+      UI.url[d.id] = ''; UI.urlErr[d.id] = null; UI.attOpen[d.id] = true; commit(); toast(`Link added to ${tn(t)}.`);
     },
     'delete-file': d => { const f = task(d.id).files[Number(d.i)]; UI.modal = { type: 'deleteFile', id: d.id, i: Number(d.i), name: f.name, kind: f.kind }; render(); },
     'delete-file-confirm'() {
@@ -778,8 +801,8 @@
       const m = UI.modal; if (!m.title.trim()) { UI.errors = { title: true }; render(); return; }
       const id = 'T' + (Math.max(...S.tasks.map(t => Number(t.id.slice(1)))) + 1);
       S.tasks.push({ id, type: 'Root Cause', scope: m.scope, title: m.title.trim(), addedBySupplier: true, assignee: 'J. Ortiz (Apex)', due: S.qn.due, status: 'Open', code: null, analysis: '', files: [], versions: [] });
-      log('J. Ortiz (Apex)', `Added ${id} · Root Cause on ${m.scope === 'N' ? 'the notification' : defName(m.scope)}`, id);
-      UI.modal = null; save(); A['edit-task']({ id }); toast(`${id} added — fill it in and submit when ready.`);
+      log('J. Ortiz (Apex)', `Added ${tn(task(id))} · Root Cause on ${m.scope === 'N' ? 'the notification' : defName(m.scope)}`, id);
+      UI.modal = null; save(); A['edit-task']({ id }); toast(`${tn(task(id))} added — fill it in and submit when ready.`);
     },
     'submit-qn': () => { if (!canSubmit()) return; UI.errors = {}; UI.modal = { type: 'submitQN', summary: '' }; render(); document.getElementById('m-summary')?.focus(); },
     'submit-qn-confirm'() {
@@ -788,6 +811,7 @@
       UI.modal = null; commit(); toast('1042 submitted to Acme Motors.');
     },
     // defect responses (supplier) and decisions on rejections (buyer)
+    'open-notif'() { UI.drawer = 'N'; UI.editing = null; UI.draft = null; UI.errors = {}; render(); },
     'open-defect'(d) { UI.drawer = d.id; UI.editing = null; UI.draft = null; UI.errors = {}; render(); },
     'goto-defect'(d) { const el = document.getElementById('defect-' + d.id); if (el) el.scrollIntoView({ block: 'start', behavior: 'smooth' }); },
     'accept-defect'(d) {
