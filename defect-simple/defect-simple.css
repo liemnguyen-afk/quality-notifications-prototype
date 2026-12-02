@@ -101,3 +101,5 @@ body { background: var(--s1); }
 /* Notification Details header: "n of n completed" + progress on the far right */
 .sl-prog { display: inline-flex; align-items: center; gap: 12px; font-size: 14px; line-height: 20px; font-weight: 600; color: var(--t2); }
 .sl-prog .progress { width: 160px; margin: 0; }
+/* "+ Add task" on the Notification and agreed defect rows */
+.sl-add { font-size: 14px; line-height: 20px; font-weight: 600; white-space: nowrap; margin-left: 16px; }

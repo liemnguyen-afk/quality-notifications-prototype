@@ -499,6 +499,8 @@
     const taskRow = t => `<div class="sl-task${UI.drawer === t.id ? ' is-selected' : ''}" id="task-${t.id}" data-act="open-task" data-id="${t.id}" role="button">
         <span class="sl-task__title">${esc(t.title)}<span class="sl-sub">${tn(t)} · ${esc(t.type)}</span></span>
         <span class="sl-col">${esc(who(t.assignee, role))}</span><span class="sl-col">Due ${day(t.due)}</span><span class="sl-st">${status(t.status)}</span><span class="sl-chev">${icon('chevron-down')}</span></div>`;
+    // "+ Add task" (Figma 324:404): supplier only, on the Notification and on each agreed defect, until submitted.
+    const addTask = scope => !buyer && !locked ? `<button class="link sl-add" type="button" data-act="add-rca" data-scope="${scope}">+ Add task</button>` : '';
     const right = d => {
       if (!responds()) return ''; // 1031: no Agree / Disagree — the defect's tasks are already open
       const [l, k] = defectStatus(d, role);
@@ -512,14 +514,14 @@
       const ts = d.response === 'accepted' ? S.tasks.filter(t => t.scope === d.id) : [];
       return `<div class="sl-defect" id="defect-${d.id}">
         <div class="sl-defect__main"><button class="sl-defect__title" type="button" data-act="open-defect" data-id="${d.id}">${defName(d.id)} · ${esc(d.title)}</button><div class="sl-sub">${meta(d)}</div></div>
-        <div class="sl-defect__act">${right(d)}</div></div>${ts.map(taskRow).join('')}`;
+        <div class="sl-defect__act">${right(d)}${d.response === 'accepted' ? addTask(d.id) : ''}</div></div>${ts.map(taskRow).join('')}`;
     };
     // Notification-level tasks appear once the supplier agrees with any defect; defect tasks only after Agree on that defect.
     const general = notifTasksOn() ? S.tasks.filter(t => t.scope === 'N') : [];
     const vt = visibleTasks(), done = vt.filter(addressed).length;
     const prog = `<span class="sl-prog"><span>${done} of ${vt.length} completed</span><span class="progress"><i style="width:${vt.length ? Math.round(100 * done / vt.length) : 0}%"></i></span></span>`;
     return `<section class="card sl"><div class="sl__head"><h3>Notification Details</h3><span class="spacer"></span>${prog}</div>
-      <div class="sl-defect sl-defect--notif" id="notif-row"><div class="sl-defect__main"><button class="sl-defect__title" type="button" data-act="open-notif">Notification</button><div class="sl-sub">${esc(S.qn.title)}</div></div></div>${general.map(taskRow).join('')}
+      <div class="sl-defect sl-defect--notif" id="notif-row"><div class="sl-defect__main"><button class="sl-defect__title" type="button" data-act="open-notif">Notification</button><div class="sl-sub">${esc(S.qn.title)}</div></div>${notifTasksOn() ? `<div class="sl-defect__act">${addTask('N')}</div>` : ''}</div>${general.map(taskRow).join('')}
       ${S.defects.map(row).join('')}</section>`;
   }
 
@@ -857,7 +859,7 @@
       log('J. Ortiz (Apex)', `${kind === 'url' ? 'Removed link' : 'Deleted attachment'} ${name} from ${id}`, id);
       UI.modal = null; commit(); toast(`${name} ${kind === 'url' ? 'removed' : 'deleted'}.`);
     },
-    'add-rca': () => { UI.errors = {}; UI.modal = { type: 'addTask', scope: (accepted()[0] || { id: 'N' }).id, title: '' }; render(); document.getElementById('m-title')?.focus(); },
+    'add-rca': d => { UI.errors = {}; UI.modal = { type: 'addTask', scope: d.scope || (accepted()[0] || { id: 'N' }).id, title: '' }; render(); document.getElementById('m-title')?.focus(); },
     'add-rca-confirm'() {
       const m = UI.modal; if (!m.title.trim()) { UI.errors = { title: true }; render(); return; }
       const id = 'T' + (Math.max(...S.tasks.map(t => Number(t.id.slice(1)))) + 1);
