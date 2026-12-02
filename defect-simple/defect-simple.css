@@ -107,3 +107,6 @@ body { background: var(--s1); }
 .ctl input[type=date] { height: 40px; border: 1px solid var(--b2); border-radius: var(--r-xs); background: var(--s1); padding: 0 12px; outline: none; font: inherit; color: var(--t1); }
 .ctl input[type=date]:focus { border-color: var(--primary); box-shadow: 0 0 0 3px var(--primary-subtle); }
 .ctl.has-error input[type=date] { border-color: var(--critical); }
+/* Task titles open the drawer, so they read as links */
+.sl-task__name { display: block; color: var(--link); }
+.sl-task:hover .sl-task__name { text-decoration: underline; }

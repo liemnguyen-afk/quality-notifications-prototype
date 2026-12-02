@@ -498,7 +498,7 @@
   function defectsList(role) {
     const buyer = role === 'buyer', locked = S.qn.submitted || S.qn.closed;
     const taskRow = t => `<div class="sl-task${UI.drawer === t.id ? ' is-selected' : ''}" id="task-${t.id}" data-act="open-task" data-id="${t.id}" role="button">
-        <span class="sl-task__title">${esc(t.title)}<span class="sl-sub">${tn(t)} · ${esc(t.type)}</span></span>
+        <span class="sl-task__title"><span class="sl-task__name">${esc(t.title)}</span><span class="sl-sub">${tn(t)} · ${esc(t.type)}</span></span>
         <span class="sl-col">${esc(who(t.assignee, role))}</span><span class="sl-col">Due ${day(t.due)}</span><span class="sl-st">${status(t.status)}</span><span class="sl-chev">${icon('chevron-down')}</span></div>`;
     // "+ Add task" (Figma 324:404): supplier only, on the Notification and on each agreed defect, until submitted.
     const addTask = scope => !buyer && !locked ? `<button class="link sl-add" type="button" data-act="add-rca" data-scope="${scope}">+ Add task</button>` : '';
