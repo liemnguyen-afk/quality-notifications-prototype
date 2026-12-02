@@ -274,10 +274,10 @@
     if (q.submitted) return a('positive', 'Successfully submitted', `Waiting for ${q.reviewer} to close it.`);
     const disputed = pd.find(d => d.dispute);
     if (disputed) return a('critical', `${q.reviewer} disputed ${defName(disputed.id)}`, `“${disputed.dispute}”`, { open: ['Review', disputed.id, 'open-defect'] });
-    if (pd.length) return a('critical', `Agree or disagree with ${pd.length} defect${pd.length > 1 ? 's' : ''}`, 'Tasks open for the defects you agree with.');
+    if (pd.length) return a('warning', `Agree or disagree with ${pd.length} defect${pd.length > 1 ? 's' : ''}`, 'Tasks open for the defects you agree with.');
     if (ar.length) return a('critical', `${tn(ar[0])} was sent back`, `“${ar[0].sentBack}”`, { open: [`Open ${tn(ar[0])}`, ar[0].id] });
     const todo = vt.filter(t => !addressed(t));
-    if (todo.length) return a('critical', `Complete ${todo.length} task${todo.length > 1 ? 's' : ''}`, 'Then submit the notification.');
+    if (todo.length) return a('warning', `Complete ${todo.length} task${todo.length > 1 ? 's' : ''}`, 'Then submit the notification.');
     return a('info', 'Ready to submit', '');
   }
 
