@@ -278,7 +278,7 @@
     if (ar.length) return a('critical', `${tn(ar[0])} was sent back`, `“${ar[0].sentBack}”`, { open: [`Open ${tn(ar[0])}`, ar[0].id] });
     const todo = vt.filter(t => !addressed(t));
     if (todo.length) return a('critical', `Complete ${todo.length} task${todo.length > 1 ? 's' : ''}`, 'Then submit the notification.');
-    return a('positive', 'Ready to submit', '');
+    return a('info', 'Ready to submit', '');
   }
 
   // Defect response labels per side: [label, chip kind]
