@@ -271,7 +271,7 @@
       if (canClose()) return a('warning', 'Ready to close', '');
       return a('info', 'Waiting on Apex', pd.length ? `${pd.length} defect${pd.length > 1 ? 's' : ''} not answered yet.` : `${vt.filter(t => !addressed(t)).length} task${vt.filter(t => !addressed(t)).length === 1 ? '' : 's'} in progress.`);
     }
-    if (q.submitted) return a('info', 'Submitted', `Waiting for ${q.reviewer} to close it.`);
+    if (q.submitted) return a('positive', 'Successfully submitted', `Waiting for ${q.reviewer} to close it.`);
     const disputed = pd.find(d => d.dispute);
     if (disputed) return a('critical', `${q.reviewer} disputed ${defName(disputed.id)}`, `“${disputed.dispute}”`, { open: ['Review', disputed.id, 'open-defect'] });
     if (pd.length) return a('critical', `Agree or disagree with ${pd.length} defect${pd.length > 1 ? 's' : ''}`, 'Tasks open for the defects you agree with.');
