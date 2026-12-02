@@ -7,7 +7,7 @@
 (function () {
   'use strict';
 
-  const KEY = 'qn-proto-defect-simple-v1';
+  const KEY = 'qn-proto-defect-simple-v2';
   const REJECT_REASONS = ['Buyer Site Handling', 'Unpacking / Unloading Damage', 'Transit / Carrier Damage', 'Improper Buyer Storage'];
   const CAT = window.QN_CATALOG;
   const KIND = { 'Open': 'info', 'In Progress': 'primary', 'Action Required': 'critical', 'In Buyer Review': 'warning', 'Closed': 'positive' };
@@ -16,11 +16,13 @@
   // Sub-nav "Inspections" tab → each side's Inspections list
   const INSPECTIONS_LIST_URL = { buyer: 'https://liemnguyen-afk.github.io/qc-collaboration-prototype/buyer-inspections.html', supplier: 'https://liemnguyen-afk.github.io/qc-collaboration-prototype/inspections.html' };
 
-  let S = load();
+  // Three built notifications share the page: 1042 (Agree / Disagree each defect), 1031 (defects, tasks open
+  // from the start) and 1028 (no defects, notification tasks only). S is the one on screen.
+  let ALL = load(), S = ALL['1042'];
   let UI = freshUI();
   function freshUI() { return { q: { buyer: '', supplier: '' }, open: {}, editing: null, draft: null, errors: {}, reply: {}, sections: { summary: true }, modal: null, url: {}, urlErr: {}, fileErr: {}, dragOver: null, drawer: null, attOpen: {} }; }
   function seed() {
-    const s = JSON.parse(JSON.stringify(window.QN_SEED)); s.v = 1; s.clockMs = new Date(2026, 9, 21, 9, 0).getTime();
+    const s = JSON.parse(JSON.stringify(window.QN_SEED)); s.v = 1; s.mode = 'respond'; s.clockMs = new Date(2026, 9, 21, 9, 0).getTime();
     // Variant start: the notification has just arrived. Each defect waits for the supplier to accept or reject it;
     // its tasks stay hidden until it is accepted.
     const D = {
@@ -39,8 +41,58 @@
     s.thread = [{ kind: 'msg', who: 'Mark Chen', org: 'buyer', scope: 'N', text: 'Containment confirmed — 38 units on hold at DC-02, line stock replaced.', at: '10/21' }];
     s.history = s.history.slice(0, 2);
     s.headerFiles = defaultHeaderFiles();
+    Object.assign(s.qn, { severity: 'Major', dueHint: 'In 10 days', refLabel: 'PO / Line', refMain: 'PO 5001 / Line 1', inspNote: 'Characteristic 5 failed · 10/20/2026', inspLink: true,
+      summaryExtra: 'Remaining 38 units held at Detroit DC-02.',
+      nd: { group: 'Performance › Noise', code: 'N-03 Sound level above limit', qty: '2', uom: 'EA', part: 'APX-MF-XR3 (supplier) / EX-4471', batch: 'B-2610-17' } });
     return orderTasks(normalizeFiles(s));
   }
+  // Variant notifications, built from the 1042 seed so every rule and label behaves the same.
+  function variant(cfg) {
+    const s = seed(); s.mode = cfg.mode; s.clockMs = cfg.clockMs;
+    Object.assign(s.qn, cfg.qn); s.qn.item = Object.assign({}, s.qn.item, cfg.item); s.qn.refs = Object.assign({}, s.qn.refs, cfg.refs);
+    const blank = { response: cfg.mode === 'auto' ? 'accepted' : 'pending', reason: '', note: '', files: [], respondedAt: null, buyer: null, buyerAt: null, dispute: '' };
+    s.defects = cfg.defects.map(d => Object.assign({}, blank, d));
+    s.tasks = cfg.tasks.map(t => Object.assign({ status: 'Open', analysis: '', files: [], versions: [], sentBack: null, addedBySupplier: false, code: null, assignee: 'J. Ortiz (Apex)' }, t));
+    s.thread = cfg.thread || []; s.history = cfg.history; s.headerFiles = cfg.headerFiles; s.files = [];
+    return s;
+  }
+  function seedAll() {
+    const ERP = (id, insp, at) => [{ who: 'System (ERP)', text: `Created QN-${id} from inspection ${insp} via API`, at }, { who: 'System', text: 'Emailed Quality Specialists at Apex Exhaust Systems', at }];
+    const hf = (name, size, at) => ({ kind: 'file', name, size, by: 'System (ERP)', org: 'erp', at });
+    const v1031 = variant({ mode: 'auto', clockMs: new Date(2026, 9, 14, 9, 0).getTime(),
+      qn: { id: 'QN-1031', erp: '200001031', title: 'Paint adhesion failure (cross-hatch)', discovery: '10/13/2026', request: '10/14/2026', created: '10/14/2026', due: '10/30/2026', dueIn: 'Overdue 3 days',
+        description: 'Cross-hatch tape test (ASTM D3359) on 6 sampled brackets rated 2B–3B against a 4B minimum. Coating lifts at the edges of the cut grid.',
+        additional: '120 brackets held at Detroit DC-02; line fed from the previous lot.', severity: 'Major', dueHint: 'Overdue 3 days', refLabel: 'ASN / Line', refMain: 'ASN-77412 / Line 1',
+        inspNote: 'Characteristic 2 failed · 10/13/2026', inspLink: false, summaryExtra: 'Tasks opened with the notification.',
+        nd: { group: 'Appearance › Coating', code: 'C-07 Paint adhesion below rating', qty: '6', uom: 'EA', part: 'APX-BK-212 (supplier) / BK-0212', batch: 'B-2610-09' } },
+      item: { name: 'Mounting Bracket BK-212', id: 'BK-0212', spn: 'APX-BK-212', mpn: 'BK212-PC', batch: 'B-2610-09', lot: 'L-88371', complaintQty: '120 EA' },
+      refs: { po: 'PO 4902 / Line 1', asn: 'ASN-77412 / Line 1', inspection: 'QI-014', inspectedOn: '10/13/2026' },
+      defects: [{ id: 'D1', title: 'Cross-hatch adhesion rated 2B–3B (min 4B)', detail: '6 of 6 sampled brackets below 4B', qty: '6 EA', found: '10/13/2026', assigned: 'Apex Exhaust Systems', ref: 'ERP 0010 · APX-D-7804',
+        characteristic: 'C2 · Paint adhesion (ASTM D3359 B)', spec: '≥ 4B', measured: '2B–3B on 6 of 6 sampled brackets', affected: '6 EA failed · 120 EA on hold', batch: 'Batch B-2610-09 · Lot L-88371',
+        where: 'Incoming inspection QI-014, Detroit DC-02', code: 'Appearance › Coating › C-07 Paint adhesion below rating', severity: 'Major', requested: 'Root cause and corrective action',
+        desc: 'Tape pulled off 15–35% of the cut grid on all six samples. Flaking starts at the cut edges, which points to poor pretreatment before powder coat.',
+        evidence: ['Cross-hatch-D3359-photos.zip'], short: '2B–3B measured vs ≥ 4B spec · 6 of 6 units' }],
+      tasks: [{ id: 'T1', scope: 'N', type: 'Generic', title: 'Containment: sort and hold coated stock', assignee: 'K. Brandt (Apex)', due: '10/17/2026' },
+        { id: 'T2', scope: 'D1', type: 'Root Cause', title: 'Identify cause of poor paint adhesion', due: '10/24/2026' },
+        { id: 'T3', scope: 'D1', type: 'Corrective', title: 'Fix pretreatment and re-qualify coating', assignee: 'K. Brandt (Apex)', due: '10/30/2026' }],
+      history: ERP('1031', 'QI-014', '10/14/2026 8:15 AM'), headerFiles: [hf('Inspection-QI-014-report.pdf', '980 KB', '10/14/2026')] });
+    const v1028 = variant({ mode: 'notif', clockMs: new Date(2026, 9, 27, 9, 0).getTime(),
+      qn: { id: 'QN-1028', erp: '200001028', title: 'Gasket hardness below 70 Shore A', discovery: '10/26/2026', request: '10/27/2026', created: '10/27/2026', due: '11/20/2026', dueIn: 'Due in 18 days',
+        description: 'Durometer readings on 10 sampled gaskets averaged 64 Shore A against a 70 ± 5 Shore A spec.',
+        additional: 'Gaskets still in use on the line; extra torque check added at assembly.', severity: 'Minor', dueHint: 'In 18 days', refLabel: 'PO / Line', refMain: 'PO 4877 / Line 4',
+        inspNote: 'Hardness check failed · 10/26/2026', inspLink: false, summaryExtra: 'No defects recorded — the tasks apply to the whole notification.',
+        nd: { group: 'Material › Elastomer', code: 'M-04 Hardness out of tolerance', qty: '10', uom: 'EA', part: 'APX-GS-58 (supplier) / GS-0058', batch: 'B-2610-21' } },
+      item: { name: 'Exhaust Gasket GS-58', id: 'GS-0058', spn: 'APX-GS-58', mpn: 'GS58-EPDM', batch: 'B-2610-21', lot: 'L-88455', complaintQty: '500 EA' },
+      refs: { po: 'PO 4877 / Line 4', asn: 'ASN-77901 / Line 1', inspection: 'QI-019', inspectedOn: '10/26/2026' },
+      defects: [],
+      tasks: [{ id: 'T1', scope: 'N', type: 'Generic', title: 'Containment: check hardness on stock at DC-02', assignee: 'K. Brandt (Apex)', due: '10/31/2026' },
+        { id: 'T2', scope: 'N', type: 'Root Cause', title: 'Identify cause of low gasket hardness', due: '11/10/2026' },
+        { id: 'T3', scope: 'N', type: 'Corrective', title: 'Adjust cure cycle and re-qualify', assignee: 'K. Brandt (Apex)', due: '11/20/2026' }],
+      history: ERP('1028', 'QI-019', '10/27/2026 7:40 AM'), headerFiles: [hf('Inspection-QI-019-report.pdf', '760 KB', '10/27/2026'), hf('Durometer-readings-GS58.xlsx', '36 KB', '10/27/2026')] });
+    return { v: 2, '1042': seed(), '1031': v1031, '1028': v1028 };
+  }
+  const BUILT = ['1042', '1031', '1028'];
+  const qid = () => S.qn.id.replace(/^QN-/, '');
   // Task attachments are records here ({ name, size, by, org, at }) so the supplier can manage their own uploads.
   function normalizeFiles(s) {
     const sizes = { 'Containment-log-DC02.xlsx': '48 KB', 'Fixture-calibration-ST3.pdf': '1.2 MB', 'Torque-log-B2610.xlsx': '84 KB', 'Density-test-photos.zip': '6.4 MB' };
@@ -48,8 +100,8 @@
       .map(f => Object.assign({ kind: 'file' }, f, { status: 'done' })); // an upload interrupted by a reload counts as finished
     return s;
   }
-  function load() { try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && s.v === 1) { if (!s.headerFiles) s.headerFiles = defaultHeaderFiles(); return orderTasks(normalizeFiles(s)); } } catch (e) { /* reseed */ } return seed(); }
-  function save() { localStorage.setItem(KEY, JSON.stringify(S)); }
+  function load() { try { const a = JSON.parse(localStorage.getItem(KEY)); if (a && a.v === 2 && BUILT.every(k => a[k])) { BUILT.forEach(k => { normalizeFiles(a[k]); if (k === '1042') orderTasks(a[k]); }); return a; } } catch (e) { /* reseed */ } return seedAll(); }
+  function save() { localStorage.setItem(KEY, JSON.stringify(ALL)); }
 
   // ---------- clock + helpers ----------
   const pad = n => String(n).padStart(2, '0');
@@ -69,6 +121,7 @@
   const tn = t => { const same = S.tasks.filter(x => x.scope === t.scope); return `Task ${t.scope === 'N' ? 'N1' : t.scope}.${same.indexOf(t) + 1}`; };
   // Display order inside a defect (sets the number): corrective, preventive, then root cause (Figma 324:236).
   function orderTasks(s) {
+    if (s.mode && s.mode !== 'respond') return s;
     const ORDER = { T1: 1, T3: 2, T4: 3, T2: 4, T5: 5 }, rank = t => ORDER[t.id] || 100 + Number(t.id.slice(1));
     s.tasks.sort((x, y) => rank(x) - rank(y)); return s;
   }
@@ -86,7 +139,10 @@
   const defect = id => S.defects.find(d => d.id === id);
   // A defect's tasks exist for the supplier only once it is accepted. Notification-level tasks (containment)
   // apply as soon as any defect is accepted.
-  const visibleTasks = () => S.tasks.filter(t => t.scope === 'N' ? accepted().length > 0 : (defect(t.scope) || {}).response === 'accepted');
+  // 1031 and 1028 need no Agree / Disagree: their tasks are open from the start.
+  const responds = () => S.mode === 'respond';
+  const notifTasksOn = () => !responds() || accepted().length > 0;
+  const visibleTasks = () => S.tasks.filter(t => t.scope === 'N' ? notifTasksOn() : (defect(t.scope) || {}).response === 'accepted');
   const addressed = t => ['In Buyer Review', 'Closed'].includes(t.status);
   const canSubmit = () => !S.qn.submitted && !S.qn.closed && !pending().length && visibleTasks().every(addressed);
   const canClose = () => S.qn.submitted && !S.qn.closed && rejected().every(d => d.buyer === 'accepted') && visibleTasks().every(t => t.status === 'Closed');
@@ -94,7 +150,7 @@
     if (S.qn.closed) return 'Closed';
     if (S.qn.submitted) return 'In Buyer Review';
     if (pending().some(d => d.dispute) || visibleTasks().some(t => t.status === 'Action Required')) return 'Action Required';
-    if (S.defects.every(d => d.response === 'pending')) return 'Open';
+    if (responds() ? S.defects.every(d => d.response === 'pending') : visibleTasks().every(t => t.status === 'Open')) return 'Open';
     return 'In Progress';
   }
   const closedCount = () => visibleTasks().filter(t => t.status === 'Closed').length;
@@ -139,8 +195,8 @@
   const footer = () => `<footer class="footer">${icon('footer-logo', 'Coupa')}<div>Business Spend Management  •  English  •  Accessibility  •  Coupa Cares</div></footer>`;
   function viewAs(role) {
     return `<div class="viewas" aria-label="Switch between supplier and buyer">
-      <button type="button" class="${role === 'supplier' ? 'is-active' : ''}" data-href="#/supplier/QN-1042">Supplier</button>
-      <button type="button" class="${role === 'buyer' ? 'is-active' : ''}" data-href="#/buyer/QN-1042">Buyer</button>
+      <button type="button" class="${role === 'supplier' ? 'is-active' : ''}" data-href="#/supplier${route().id ? '/' + route().id : ''}">Supplier</button>
+      <button type="button" class="${role === 'buyer' ? 'is-active' : ''}" data-href="#/buyer${route().id ? '/' + route().id : ''}">Buyer</button>
       <button type="button" data-act="reset" title="Reset the demo to its starting state">↺ Reset</button></div>`;
   }
 
@@ -148,8 +204,10 @@
   // 01 / 01a–d / 04b — list with view tabs
   // ======================================================================
   function rows() {
-    const live = { id: '1042', live: true, title: S.qn.title, supplier: S.qn.supplier, customer: S.qn.customer, item: S.qn.item.name, po: '5001 / 1', defects: S.defects.length, tasks: visibleTasks().length,
-      status: qnStatus(), withBuyer: !S.qn.closed /* 1042 stays in the buyer's Needs My Review until it's closed (Figma v4, step 1) */, withSupplier: supplierTurn(), due: S.qn.due, reviewer: S.qn.reviewer };
+    const liveRow = s => { const prev = S; S = s; try { return liveOf(); } finally { S = prev; } };
+    const liveOf = () => ({ id: qid(), live: true, title: S.qn.title, supplier: S.qn.supplier, customer: S.qn.customer, item: S.qn.item.name, po: '5001 / 1', defects: S.defects.length, tasks: visibleTasks().length,
+      status: qnStatus(), withBuyer: !S.qn.closed && (qid() === '1042' /* stays in Needs My Review until closed (Figma v4, step 1) */ || S.qn.submitted || visibleTasks().some(t => t.status === 'In Buyer Review')),
+      withSupplier: supplierTurn(), due: S.qn.due, reviewer: S.qn.reviewer, overdue: qid() === '1031' && !S.qn.closed });
     // List-only fields: request date, reference document (PO or ASN line) and priority.
     const LIST = {
       '1042': { request: S.qn.request, ref: 'PO 5001 / 1', priority: 'Major' },
@@ -160,7 +218,8 @@
       '1024': { request: '10/12/2026', ref: 'ASN-77208 / 1', priority: 'Critical' },
       '1019': { request: '09/30/2026', ref: 'PO 4801 / 2', priority: 'Minor' }
     };
-    return [live, ...S.others.map(o => Object.assign({}, o, { id: o.id.replace(/^QN-/, ''), tasks: o.total }))].map(r => Object.assign(r, LIST[r.id] || {}));
+    const others = ALL['1042'].others.map(o => { const id = o.id.replace(/^QN-/, ''); return BUILT.includes(id) ? liveRow(ALL[id]) : Object.assign({}, o, { id, tasks: o.total }); });
+    return [liveRow(ALL['1042']), ...others.filter(r => r.id !== '1042')].map(r => Object.assign(r, LIST[r.id] || {}));
   }
   const VIEWS = {
     buyer: [['open', 'All Open', r => r.status !== 'Closed'], ['review', 'Needs My Review', r => r.withBuyer], ['overdue', 'Overdue', r => r.overdue && r.status !== 'Closed'], ['ar', 'Action Required', r => r.status === 'Action Required'], ['closed', 'Closed', r => r.status === 'Closed']],
@@ -272,11 +331,11 @@
     return collapsible('summary', 'Summary', meta, `<div class="summary-body"><div class="facts">
       ${buyer ? f('Supplier', L(q.supplier, 'Supplier 360 is out of scope for this prototype.'), q.site) : f('Customer', L(q.customer, 'Customer profile is out of scope for this prototype.'), 'Ship-to ' + i.warehouse)}
       ${f('Item', esc(i.name), `${i.id} · Batch ${i.batch}`)}
-      ${f('PO / Line', L('PO 5001 / Line 1', 'Purchase orders are out of scope for this prototype.'), 'Complaint qty ' + i.complaintQty)}
-      ${f('Inspection', `<a href="${INSPECTION_URL[role]}" target="_blank" rel="noopener">${q.refs.inspection}</a>`, `Characteristic 5 failed · ${q.refs.inspectedOn}`, { crit: true })}
-      ${f('Due', q.due, q.closed ? 'Closed ' + date(q.closedAt) : 'In 10 days')}
+      ${f(q.refLabel, L(q.refMain, `${q.refMain.startsWith('ASN') ? 'Advance ship notices' : 'Purchase orders'} are out of scope for this prototype.`), 'Complaint qty ' + i.complaintQty)}
+      ${f('Inspection', q.inspLink ? `<a href="${INSPECTION_URL[role]}" target="_blank" rel="noopener">${q.refs.inspection}</a>` : L(q.refs.inspection, 'Only inspection QI-001 is built in the inspection prototype.'), q.inspNote, { crit: true })}
+      ${f('Due', q.due, q.closed ? 'Closed ' + date(q.closedAt) : q.dueHint, { crit: !q.closed && /^Overdue/.test(q.dueHint) })}
       ${buyer ? f('Reviewer', L(q.reviewer, 'Reviewer reassignment is out of scope here — see the full prototype.'), 'Requested by ' + q.requestedBy) : f('Customer contact', L(q.reviewer, q.contactEmail), q.contactEmail)}
-    </div><div style="color:var(--t2)">${esc(q.description)} Remaining 38 units held at Detroit DC-02.</div>
+    </div><div style="color:var(--t2)">${esc(q.description)} ${esc(q.summaryExtra)}</div>
     ${q.submitted ? `<div class="cap muted">Supplier resolution summary: “${esc(q.resolutionSummary)}”</div>` : ''}</div>`);
   }
 
@@ -390,16 +449,16 @@
 
   // Right-side task drawer: the task's detail or editor in the body, its actions pinned to the footer.
   function notifDrawer(role) {
-    const q = S.qn, i = q.item, d1 = S.defects[0];
+    const q = S.qn, nd = q.nd;
     const f = (lab, v) => `<div class="sd-f"><div class="fact__label">${esc(lab)}</div><div class="semi">${esc(v)}</div></div>`;
-    const body = `<section class="dsec"><div class="sd-grid">${f('Group', 'Performance › Noise')}${f('Code', 'N-03 Sound level above limit')}
-        ${f('Requested by', q.requestedBy)}${f('Defect Quantity', '2')}${f('Defect Quantity UoM', 'EA')}${f('Period', `${q.discovery} – ${q.due}`)}
-        ${f('Additional QN Info', q.additional)}${f('Completed On', q.closed ? date(q.closedAt) : '—')}${f('Part Number', `${i.spn} (supplier) / ${i.id}`)}${f('Batch Number', i.batch)}</div>
+    const body = `<section class="dsec"><div class="sd-grid">${f('Group', nd.group)}${f('Code', nd.code)}
+        ${f('Requested by', q.requestedBy)}${f('Defect Quantity', nd.qty)}${f('Defect Quantity UoM', nd.uom)}${f('Period', `${q.discovery} – ${q.due}`)}
+        ${f('Additional QN Info', q.additional)}${f('Completed On', q.closed ? date(q.closedAt) : '—')}${f('Part Number', nd.part)}${f('Batch Number', nd.batch)}</div>
         <div style="color:var(--t2)">${esc(q.description)}</div><div class="dfiles">${S.headerFiles.filter(x => x.kind !== 'url').map(x => fileBtn(x.name)).join('')}</div></section>`;
     return `<div class="scrim" data-act="close-drawer"></div>
     <aside class="drawer qn-drawer${UI.drawerShown === 'N' ? ' is-static' : ''}" role="dialog" aria-modal="true" aria-label="Notification">
       <div class="drawer__head"><div class="drawer__title"><h3>Notification</h3><button class="drawer__close" type="button" data-act="close-drawer" aria-label="Close">${icon('close-outline')}</button></div>
-        <div class="qn-drawer__task">${esc(q.title)}</div><div class="cap muted">${esc(d1.severity)} · found ${esc(q.discovery)} · ${esc(q.refs.inspection)}</div></div>
+        <div class="qn-drawer__task">${esc(q.title)}</div><div class="cap muted">${esc(q.severity)} · found ${esc(q.discovery)} · ${esc(q.refs.inspection)}</div></div>
       <div class="drawer__body">${body}</div>
       <div class="drawer__foot"><div class="editor__actions"><span class="spacer"></span>${btn('Close', 'close-drawer', { kind: 'outline' })}</div></div></aside>`;
   }
@@ -441,6 +500,7 @@
         <span class="sl-task__title">${esc(t.title)}<span class="sl-sub">${tn(t)} · ${esc(t.type)}</span></span>
         <span class="sl-col">${esc(who(t.assignee, role))}</span><span class="sl-col">Due ${day(t.due)}</span><span class="sl-st">${status(t.status)}</span><span class="sl-chev">${icon('chevron-down')}</span></div>`;
     const right = d => {
+      if (!responds()) return ''; // 1031: no Agree / Disagree — the defect's tasks are already open
       const [l, k] = defectStatus(d, role);
       if (!buyer && d.response === 'pending' && !locked) return btn('Disagree', 'reject-defect', { kind: 'outline', size: 'sm', data: { id: d.id } }) + btn('Agree', 'accept-defect', { size: 'sm', data: { id: d.id } });
       if (buyer && d.response === 'rejected' && !d.buyer && !S.qn.closed) return btn('Dispute', 'dispute-defect', { kind: 'outline', size: 'sm', data: { id: d.id } }) + btn('Accept disagreement', 'accept-rejection', { size: 'sm', data: { id: d.id } });
@@ -455,7 +515,7 @@
         <div class="sl-defect__act">${right(d)}</div></div>${ts.map(taskRow).join('')}`;
     };
     // Notification-level tasks appear once the supplier agrees with any defect; defect tasks only after Agree on that defect.
-    const general = accepted().length ? S.tasks.filter(t => t.scope === 'N') : [];
+    const general = notifTasksOn() ? S.tasks.filter(t => t.scope === 'N') : [];
     const vt = visibleTasks(), done = vt.filter(addressed).length;
     const prog = `<span class="sl-prog"><span>${done} of ${vt.length} completed</span><span class="progress"><i style="width:${vt.length ? Math.round(100 * done / vt.length) : 0}%"></i></span></span>`;
     return `<section class="card sl"><div class="sl__head"><h3>Notification Details</h3><span class="spacer"></span>${prog}</div>
@@ -474,10 +534,10 @@
     let foot;
     if (!buyer && d.response === 'pending' && !locked) foot = `<span class="spacer"></span>${btn('Disagree', 'reject-defect', { kind: 'outline', data: { id: d.id } })}${btn('Agree', 'accept-defect', { data: { id: d.id } })}`;
     else if (buyer && d.response === 'rejected' && !d.buyer && !S.qn.closed) foot = `<span class="spacer"></span>${btn('Dispute', 'dispute-defect', { kind: 'outline', data: { id: d.id } })}${btn('Accept disagreement', 'accept-rejection', { data: { id: d.id } })}`;
-    else foot = `<span class="spacer"></span>${!buyer && !locked && d.response !== 'pending' && d.buyer !== 'accepted' && !S.tasks.some(t => t.scope === d.id && t.status !== 'Open') ? btn('Change response', 'change-response', { kind: 'text', data: { id: d.id } }) : ''}${btn('Close', 'close-drawer', { kind: 'outline' })}`;
+    else foot = `<span class="spacer"></span>${responds() && !buyer && !locked && d.response !== 'pending' && d.buyer !== 'accepted' && !S.tasks.some(t => t.scope === d.id && t.status !== 'Open') ? btn('Change response', 'change-response', { kind: 'text', data: { id: d.id } }) : ''}${btn('Close', 'close-drawer', { kind: 'outline' })}`;
     return `<div class="scrim" data-act="close-drawer"></div>
     <aside class="drawer qn-drawer${UI.drawerShown === d.id ? ' is-static' : ''}" role="dialog" aria-modal="true" aria-label="${defName(d.id)}">
-      <div class="drawer__head"><div class="drawer__title"><h3>${defName(d.id)}</h3>${chip(l, k, { md: true })}<button class="drawer__close" type="button" data-act="close-drawer" aria-label="Close">${icon('close-outline')}</button></div>
+      <div class="drawer__head"><div class="drawer__title"><h3>${defName(d.id)}</h3>${responds() ? chip(l, k, { md: true }) : ''}<button class="drawer__close" type="button" data-act="close-drawer" aria-label="Close">${icon('close-outline')}</button></div>
         <div class="qn-drawer__task">${esc(d.title)}</div><div class="cap muted">${esc(d.severity)} · found ${esc(d.found)} · ${esc(S.qn.refs.inspection)}</div></div>
       <div class="drawer__body">${body}</div>
       <div class="drawer__foot"><div class="editor__actions">${foot}</div></div></aside>`;
@@ -575,7 +635,7 @@
     const buyer = role === 'buyer', q = S.qn;
     return `<div class="page">${buyer ? buyerHeader() : cspHeader()}${subnav(role)}
       <main class="body">
-        <div class="page-heading"><h1>Quality Notification #1042 · ${esc(q.title)}</h1>${status(qnStatus(), true)}</div>
+        <div class="page-heading"><h1>Quality Notification #${qid()} · ${esc(q.title)}</h1>${status(qnStatus(), true)}</div>
         ${banner(role)}${facts(role)}${defectsList(role)}${attLibrary(role)}${sections(role, ['hist'])}
       </main>${actionBar(role)}${footer()}</div>${drawer(role)}`;
   }
@@ -595,8 +655,8 @@
     } else if (m.type === 'submitQN') {
       const vt = visibleTasks();
       title = 'Submit notification to Acme Motors';
-      body = `<div style="color:var(--t2)">Submitting sends your response on 1042 to ${esc(S.qn.reviewer)}.</div>
-        <div class="msum">${S.defects.map(d => { const [l, k] = defectStatus(d, 'supplier'); return `<div class="msum__row"><span class="semi">${defName(d.id)}</span><span>${esc(d.title)}</span><span class="spacer"></span>${chip(l, k)}</div>`; }).join('')}
+      body = `<div style="color:var(--t2)">Submitting sends your response on ${qid()} to ${esc(S.qn.reviewer)}.</div>
+        <div class="msum">${S.defects.map(d => { const [l, k] = defectStatus(d, 'supplier'); return `<div class="msum__row"><span class="semi">${defName(d.id)}</span><span>${esc(d.title)}</span><span class="spacer"></span>${responds() ? chip(l, k) : ''}</div>`; }).join('')}
           <div class="cap muted">${vt.length ? `${vt.length} task${vt.length > 1 ? 's' : ''} addressed — ${vt.filter(t => t.status === 'Closed').length} accepted by Acme, ${vt.filter(t => t.status === 'In Buyer Review').length} in review.` : 'No tasks — you disagreed with every defect.'}</div></div>
         <div class="ctl${UI.errors.summary ? ' has-error' : ''}"><label for="m-summary">${vt.length ? 'Resolution summary' : 'Response summary'} <span class="req">*</span></label><textarea id="m-summary" data-bind="modal.summary" placeholder="${vt.length ? 'Root cause, fix, and how recurrence is prevented…' : 'Why the defects aren’t caused by your parts or process…'}">${esc(m.summary)}</textarea><span class="help">${UI.errors.summary ? 'Add a short summary (at least 10 characters).' : 'Shown to Acme Motors on the notification.'}</span></div>`;
       foot = btn('Cancel', 'modal-cancel', { kind: 'outline' }) + btn('Submit Notification', 'submit-qn-confirm');
@@ -615,14 +675,14 @@
       foot = btn('Cancel', 'modal-cancel', { kind: 'outline' }) + btn('Send dispute', 'dispute-defect-confirm');
     } else if (m.type === 'deleteLib') {
       title = m.kind === 'url' ? 'Remove link?' : 'Delete attachment?';
-      body = `<div style="color:var(--t2)"><span class="strong" style="color:var(--t1)">${esc(m.name)}</span> will be removed from 1042 for both Acme Motors and Apex. This can’t be undone.</div>`;
+      body = `<div style="color:var(--t2)"><span class="strong" style="color:var(--t1)">${esc(m.name)}</span> will be removed from ${qid()} for both Acme Motors and Apex. This can’t be undone.</div>`;
       foot = btn('Cancel', 'modal-cancel', { kind: 'outline' }) + btn(m.kind === 'url' ? 'Remove' : 'Delete', 'lib-delete-confirm', { kind: 'critical' });
     } else if (m.type === 'deleteFile') {
       title = m.kind === 'url' ? 'Remove link?' : 'Delete attachment?';
       body = `<div style="color:var(--t2)"><span class="strong" style="color:var(--t1)">${esc(m.name)}</span> will be removed from ${m.id}. Acme Motors will no longer see it. This can’t be undone.</div>`;
       foot = btn('Cancel', 'modal-cancel', { kind: 'outline' }) + btn(m.kind === 'url' ? 'Remove' : 'Delete', 'delete-file-confirm', { kind: 'critical' });
     } else {
-      title = 'Close 1042';
+      title = `Close ${qid()}`;
       body = `<div style="color:var(--t2)">Closing records the resolution and sends the result back to your ERP.</div>
         <div class="ctl${UI.errors.reason ? ' has-error' : ''}"><label for="m-reason">Resolution reason <span class="req">*</span></label><select id="m-reason" data-bind="modal.reason"><option value="">Select a reason</option>${window.QN_RESOLUTION_REASONS.map(r => `<option${r === m.reason ? ' selected' : ''}>${esc(r)}</option>`).join('')}</select>${UI.errors.reason ? '<span class="help">Select a resolution reason.</span>' : ''}</div>`;
       foot = btn('Cancel', 'modal-cancel', { kind: 'outline' }) + btn('Close Notification', 'close-qn-confirm');
@@ -645,6 +705,7 @@
   function render() {
     const r = route();
     if (!['buyer', 'supplier'].includes(r.role)) { location.hash = '#/supplier'; return; }
+    if (r.id) { const n = r.id.replace(/^QN-/, ''); if (!ALL[n] || n === 'v') { location.hash = '#/' + r.role; return; } S = ALL[n]; }
     const key = r.role + '/' + (r.id || '');
     if (key !== lastRoute) { if (r.id) defaultsFor(r.role); lastRoute = key; }
     const focus = document.activeElement && document.activeElement.id, caret = focus && document.activeElement.selectionStart;
@@ -654,7 +715,7 @@
     const nextBody = document.querySelector('.qn-drawer.is-static .drawer__body'); if (nextBody) nextBody.scrollTop = prevScroll;
     // While a drawer or modal is open the page behind it doesn't scroll.
     document.documentElement.classList.toggle('scroll-locked', !!(r.id && (UI.drawer || UI.modal)));
-    document.title = `${r.id ? '1042 · ' : ''}Defect Notifications (${r.role === 'buyer' ? 'Buyer' : 'Supplier'}) — Defect response, simple`;
+    document.title = `${r.id ? qid() + ' · ' : ''}Defect Notifications (${r.role === 'buyer' ? 'Buyer' : 'Supplier'}) — Defect response, simple`;
     if (focus) { const el = document.getElementById(focus); if (el) { el.focus(); try { if (caret != null) el.setSelectionRange(caret, caret); } catch (e) { /* select */ } } }
   }
   const commit = () => { save(); render(); };
@@ -691,7 +752,7 @@
 
   const A = {
     toast: d => toast(d.msg),
-    reset() { localStorage.removeItem(KEY); S = seed(); UI = freshUI(); lastRoute = ''; save(); go('#/supplier'); toast('Demo reset to its starting state.'); },
+    reset() { localStorage.removeItem(KEY); ALL = seedAll(); S = ALL['1042']; UI = freshUI(); lastRoute = ''; save(); go('#/supplier'); toast('Demo reset to its starting state.'); },
     'lib-tab': d => { UI.libTab = d.k; UI.libSel = null; UI.libUrl = false; render(); },
     'lib-select': d => { UI.libSel = UI.libSel === d.k ? null : d.k; render(); },
     'lib-url': () => { UI.libUrl = !UI.libUrl; UI.libUrlErr = null; render(); if (UI.libUrl) document.getElementById('lib-url')?.focus(); },
@@ -712,7 +773,7 @@
       log(role === 'buyer' ? S.qn.reviewer : 'J. Ortiz (Apex)', `${kind === 'url' ? 'Removed link' : 'Deleted attachment'} ${name}`, 'N');
       if (UI.libSel === k) UI.libSel = null; UI.modal = null; commit(); toast(`${name} ${kind === 'url' ? 'removed' : 'deleted'}.`);
     },
-    'open-qn': d => d.id === '1042' ? go(`#/${route().role}/QN-1042`) : toast('Only 1042 is built in this prototype.'),
+    'open-qn': d => BUILT.includes(d.id) ? go(`#/${route().role}/QN-${d.id}`) : toast('Only 1042, 1031 and 1028 are built in this prototype.'),
     'open-task'(d) {
       const t = task(d.id); if (!t) return;
       UI.drawer = t.id; UI.errors = {};
@@ -746,9 +807,9 @@
     'close-qn': () => { UI.errors = {}; UI.modal = { type: 'closeQN', reason: '' }; render(); },
     'close-qn-confirm'() {
       if (!UI.modal.reason) { UI.errors = { reason: true }; render(); return; }
-      S.qn.closed = true; S.qn.resolutionReason = UI.modal.reason; S.qn.closedAt = log(S.qn.reviewer, `Closed 1042 — ${UI.modal.reason}`, 'N');
+      S.qn.closed = true; S.qn.resolutionReason = UI.modal.reason; S.qn.closedAt = log(S.qn.reviewer, `Closed ${qid()} — ${UI.modal.reason}`, 'N');
       S.history.push({ who: 'System', text: 'Sent closure and task results to ERP (API callout)', at: S.qn.closedAt });
-      UI.modal = null; commit(); toast('1042 closed.');
+      UI.modal = null; commit(); toast(`${qid()} closed.`);
     },
     // supplier
     'edit-task': d => A['open-task'](d),
@@ -807,8 +868,8 @@
     'submit-qn': () => { if (!canSubmit()) return; UI.errors = {}; UI.modal = { type: 'submitQN', summary: '' }; render(); document.getElementById('m-summary')?.focus(); },
     'submit-qn-confirm'() {
       const m = UI.modal; if (m.summary.trim().length < 10) { UI.errors = { summary: true }; render(); return; }
-      S.qn.submitted = true; S.qn.resolutionSummary = m.summary.trim(); S.qn.submittedAt = log('J. Ortiz (Apex)', 'Submitted 1042 for final review', 'N');
-      UI.modal = null; commit(); toast('1042 submitted to Acme Motors.');
+      S.qn.submitted = true; S.qn.resolutionSummary = m.summary.trim(); S.qn.submittedAt = log('J. Ortiz (Apex)', `Submitted ${qid()} for final review`, 'N');
+      UI.modal = null; commit(); toast(`${qid()} submitted to Acme Motors.`);
     },
     // defect responses (supplier) and decisions on rejections (buyer)
     'open-notif'() { UI.drawer = 'N'; UI.editing = null; UI.draft = null; UI.errors = {}; render(); },
@@ -873,6 +934,6 @@
   document.addEventListener('keydown', ev => { if (ev.key === 'Enter' && ev.target.id === 'lib-url') { ev.preventDefault(); A['lib-add-url'](); return; } if (ev.key === 'Enter' && ev.target.dataset && ev.target.dataset.bindUrl) { ev.preventDefault(); A['add-url']({ id: ev.target.dataset.bindUrl }); return; } });
   document.addEventListener('keydown', ev => { if (ev.key === 'Escape') { if (UI.modal) A['modal-cancel'](); else if (UI.drawer) A['close-drawer'](); } });
   window.addEventListener('hashchange', render);
-  window.addEventListener('storage', e => { if (e.key === KEY) { S = load(); render(); } });
+  window.addEventListener('storage', e => { if (e.key === KEY) { ALL = load(); S = ALL[(route().id || 'QN-1042').replace(/^QN-/, '')] || ALL['1042']; render(); } });
   render();
 })();

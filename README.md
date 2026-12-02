@@ -98,6 +98,10 @@ A lighter version of the defect-response variant, with the same rules (`http://l
   **Notification**, opens an info-only drawer (Figma 343:86068): group, code, requested by, defect quantity and UoM,
   period, additional info, completed on, part and batch number, description and header files. The old Notification
   details card is gone. Tasks are named by scope: **Task D1.2** = Defect 1, task 2; notification tasks are **Task N1.x**.
+- **Three built notifications.** **1042** — the supplier agrees or disagrees with each defect, as below. **1031** —
+  one defect, but no Agree / Disagree: its tasks (and the notification's containment task) are open from the start.
+  **1028** — no defects, only the Notification row with three notification-level tasks (Task N1.1–N1.3). Each keeps its
+  own state (`qn-proto-defect-simple-v2`); open them from the list ID links.
 - **One Defects list.** Each defect is a single row: its title, what failed in one line, and **Disagree / Agree** on the
   right. When the supplier agrees with a defect, its tasks appear indented under it. Each task row shows the task, assignee, due
   date and status, and the whole row opens the task drawer. A disagreed row shows only "Disagreed — reason". The
