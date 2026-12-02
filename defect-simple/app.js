@@ -558,31 +558,37 @@
       ...d.files.map(n => ({ kind: 'file', name: n, size: '', by: 'J. Ortiz', org: 'supplier', at: d.respondedAt || '', own: true }))
     ] }));
   }
+  // Tasks tab: each open task's attachments and links (uploads still in progress are left out).
+  function libTaskFiles() {
+    return visibleTasks().map(t => ({ t, files: t.files.map((f, i) => ({ f, i })).filter(x => !x.f.status || x.f.status === 'done') })).filter(x => x.files.length);
+  }
   function libFile(key) {
     if (!key) return null;
     const p = key.split(':');
     if (p[0] === 'h') return S.headerFiles[Number(p[1])] || null;
+    if (p[0] === 't') { const t = task(p[1]); return t ? t.files[Number(p[2])] || null : null; }
     const g = libDefectFiles().find(x => x.d.id === p[1]); return g ? g.files[Number(p[2])] || null : null;
   }
   function attLibrary(role) {
     const open = !!UI.sections.att, tab = UI.libTab || 'header', locked = S.qn.closed;
-    const hf = S.headerFiles, df = libDefectFiles(), all = [...hf, ...df.flatMap(x => x.files)];
+    const hf = S.headerFiles, df = libDefectFiles(), tf = libTaskFiles(), all = [...hf, ...df.flatMap(x => x.files), ...tf.flatMap(x => x.files.map(y => y.f))];
     const nF = all.filter(f => f.kind !== 'url').length, nU = all.filter(f => f.kind === 'url').length;
     const fileIco = f => f.kind === 'url' ? icon('link-outline') : icon(/\.docx?$/i.test(f.name) ? 'file-word-outline' : fileIcon(f.name));
-    const canDelete = f => !locked && f.org === ME[role].org;
+    const canDelete = (f, key) => !locked && f.org === ME[role].org && (!key || !key.startsWith('t:') || canManageFiles(task(key.split(':')[1])));
     const row = (f, key) => `<div class="lib-row${UI.libSel === key ? ' is-sel' : ''}" data-act="lib-select" data-k="${key}" role="button" tabindex="0">
         <span class="lib-row__name">${fileIco(f)}<span>${esc(f.name)}</span></span>
         <span class="lib-row__act">${f.kind === 'url'
           ? `<a class="lib-ic" href="${esc(f.url)}" target="_blank" rel="noopener" title="Open link" aria-label="Open ${esc(f.name)}">${icon('open-external-outline', 'Open')}</a>`
           : `<button class="lib-ic" type="button" data-toast="Downloading ${esc(f.name)} is out of scope for this prototype." title="Download" aria-label="Download ${esc(f.name)}">${icon('download-outline', 'Download')}</button>`}
-          ${canDelete(f) ? `<button class="lib-ic" type="button" data-act="lib-delete" data-k="${key}" title="Delete" aria-label="Delete ${esc(f.name)}">${icon('trash-outline', 'Delete')}</button>` : ''}</span></div>`;
-    const tabs = [['header', 'Header', hf.length], ['defects', 'Defects', df.reduce((n, x) => n + x.files.length, 0)]]
+          ${canDelete(f, key) ? `<button class="lib-ic" type="button" data-act="lib-delete" data-k="${key}" title="Delete" aria-label="Delete ${esc(f.name)}">${icon('trash-outline', 'Delete')}</button>` : ''}</span></div>`;
+    const tabs = [['header', 'Header', hf.length], ['defects', 'Defects', df.reduce((n, x) => n + x.files.length, 0)], ['tasks', 'Tasks', tf.reduce((n, x) => n + x.files.length, 0)]]
       .map(([k, l, n]) => `<button class="lib-tab${tab === k ? ' is-active' : ''}" type="button" data-act="lib-tab" data-k="${k}">${l}<span class="lib-badge">${n}</span></button>`).join('');
     const add = locked ? '' : `<div class="lib-add">Add <label class="link" for="lib-up">File</label><input type="file" id="lib-up" data-lib-upload="1" multiple hidden><span>|</span><button class="link" type="button" data-act="lib-url">URL</button></div>
       ${UI.libUrl ? `<div class="lib-url ctl${UI.libUrlErr ? ' has-error' : ''}"><div class="cui-url"><div class="cui-input">${sicon('globe')}<input type="url" id="lib-url" data-bind="libUrlVal" value="${esc(UI.libUrlVal || '')}" placeholder="https://" aria-label="Link URL"></div>${btn('Add link', 'lib-add-url', { kind: 'outline' })}</div>${UI.libUrlErr ? `<span class="cui-field__help">${esc(UI.libUrlErr)}</span>` : ''}</div>` : ''}`;
     const list = tab === 'header'
       ? (hf.map((f, i) => row(f, 'h:' + i)).join('') || '<div class="lib-empty">No header attachments yet.</div>') + add
-      : df.map(x => `<div class="lib-group">${defName(x.d.id)} · ${esc(x.d.title)}</div>${x.files.map((f, i) => row(f, `d:${x.d.id}:${i}`)).join('') || '<div class="lib-empty">No files.</div>'}`).join('');
+      : tab === 'defects' ? df.map(x => `<div class="lib-group">${defName(x.d.id)} · ${esc(x.d.title)}</div>${x.files.map((f, i) => row(f, `d:${x.d.id}:${i}`)).join('') || '<div class="lib-empty">No files.</div>'}`).join('') || '<div class="lib-empty">No defects on this notification.</div>'
+      : tf.map(x => `<div class="lib-group">${tn(x.t)} · ${esc(x.t.title)}</div>${x.files.map(y => row(y.f, `t:${x.t.id}:${y.i}`)).join('')}`).join('') || '<div class="lib-empty">No task attachments yet. Files and links added to a task show here.</div>';
     const sel = libFile(UI.libSel);
     const preview = sel
       ? `<div class="lib-prev lib-prev--file"><div class="lib-prev__title">${esc(sel.name)}</div><div class="lib-prev__sub">${sel.kind === 'url' ? 'Link' : esc(sel.size || 'File')} · added by ${esc(who(sel.by, role))}${sel.at ? ' · ' + esc(sel.at) : ''}</div>
@@ -773,6 +779,7 @@
     'lib-delete-confirm'() {
       const { k, name, kind } = UI.modal, p = k.split(':'), role = route().role;
       if (p[0] === 'h') S.headerFiles.splice(Number(p[1]), 1);
+      else if (p[0] === 't') task(p[1]).files.splice(Number(p[2]), 1);
       else { const d = defect(p[1]); const i = Number(p[2]) - d.evidence.length; if (i >= 0) d.files.splice(i, 1); }
       log(role === 'buyer' ? S.qn.reviewer : 'J. Ortiz (Apex)', `${kind === 'url' ? 'Removed link' : 'Deleted attachment'} ${name}`, 'N');
       if (UI.libSel === k) UI.libSel = null; UI.modal = null; commit(); toast(`${name} ${kind === 'url' ? 'removed' : 'deleted'}.`);
