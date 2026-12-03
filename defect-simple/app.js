@@ -488,7 +488,7 @@
     return `<div class="scrim" data-act="close-drawer"></div>
     <aside class="drawer qn-drawer${UI.drawerShown === t.id ? ' is-static' : ''}" role="dialog" aria-modal="true" aria-label="${tn(t)} · ${t.type}">
       <div class="drawer__head"><div class="drawer__title"><h3>${tn(t)} · ${t.type}</h3>${status(t.status, true)}<button class="drawer__close" type="button" data-act="close-drawer" aria-label="Close">${icon('close-outline')}</button></div>
-        <div class="qn-drawer__task">${esc(t.title)}${t.addedBySupplier && buyer ? ' <span class="cap muted">(added by supplier)</span>' : ''}</div>
+        <div class="qn-drawer__task">${esc(t.title)}${t.addedByBuyer && !buyer ? ' <span class="cap muted">(added by Acme Motors)</span>' : ''}</div>
         <div class="cap muted">${esc(t.scope === 'N' ? 'Notification' : defName(d.id) + ' · ' + d.title)} · <span class="${cls ? 'crit' : ''}">${esc(meta)}</span></div></div>
       <div class="drawer__body">${body}</div>
       <div class="drawer__foot"><div class="editor__actions">${foot}</div></div>
@@ -501,8 +501,8 @@
     const taskRow = t => `<div class="sl-task${UI.drawer === t.id ? ' is-selected' : ''}" id="task-${t.id}" data-act="open-task" data-id="${t.id}" role="button">
         <span class="sl-task__title"><span class="sl-task__name">${esc(t.title)}</span><span class="sl-sub">${tn(t)} · ${esc(t.type)}</span></span>
         <span class="sl-col">${esc(who(t.assignee, role))}</span><span class="sl-col">Due ${day(t.due)}</span><span class="sl-st">${status(t.status)}</span><span class="sl-chev">${icon('chevron-down')}</span></div>`;
-    // "+ Add task" (Figma 324:404): supplier only, on the Notification and on each agreed defect, until submitted.
-    const addTask = scope => !buyer && !locked ? `<button class="link sl-add" type="button" data-act="add-rca" data-scope="${scope}">+ Add task</button>` : '';
+    // "+ Add task" (Figma 324:404): the buyer adds tasks for Apex — on the Notification and on each agreed defect, until closed.
+    const addTask = scope => buyer && !S.qn.closed ? `<button class="link sl-add" type="button" data-act="add-rca" data-scope="${scope}">+ Add task</button>` : '';
     const right = d => {
       if (!responds()) return ''; // 1031: no Agree / Disagree — the defect's tasks are already open
       const [l, k] = defectStatus(d, role);
@@ -875,9 +875,11 @@
       if (Object.keys(e).length) { UI.errors = e; render(); return; }
       const [yy, mm, dd] = m.due.split('-');
       const id = 'T' + (Math.max(...S.tasks.map(t => Number(t.id.slice(1)))) + 1);
-      S.tasks.push({ id, type: 'Root Cause', scope: m.scope, title: m.title.trim(), addedBySupplier: true, assignee: 'J. Ortiz (Apex)', due: `${mm}/${dd}/${yy}`, status: 'Open', code: null, analysis: '', files: [], versions: [] });
-      log('J. Ortiz (Apex)', `Added ${tn(task(id))} · Root Cause on ${m.scope === 'N' ? 'the notification' : defName(m.scope)}`, id);
-      UI.modal = null; save(); A['edit-task']({ id }); toast(`${tn(task(id))} added — fill it in and submit when ready.`);
+      S.tasks.push({ id, type: 'Root Cause', scope: m.scope, title: m.title.trim(), addedByBuyer: true, assignee: 'J. Ortiz (Apex)', due: `${mm}/${dd}/${yy}`, status: 'Open', code: null, analysis: '', files: [], versions: [] });
+      log(S.qn.reviewer, `Added ${tn(task(id))} · Root Cause on ${m.scope === 'N' ? 'the notification' : defName(m.scope)}`, id);
+      // A new task goes to Apex; if the notification was already submitted it comes back to them.
+      const reopened = S.qn.submitted; if (reopened) S.qn.submitted = false;
+      UI.modal = null; commit(); toast(`${tn(task(id))} added for Apex${reopened ? ' — the notification is back with them to complete it' : ''}.`);
     },
     'submit-qn': () => { if (!canSubmit()) return; UI.errors = {}; UI.modal = { type: 'submitQN', summary: '' }; render(); document.getElementById('m-summary')?.focus(); },
     'submit-qn-confirm'() {

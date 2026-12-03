@@ -105,8 +105,9 @@ A lighter version of the defect-response variant, with the same rules (`http://l
 - **One Defects list.** Each defect is a single row: its title, what failed in one line, and **Disagree / Agree** on the
   right. When the supplier agrees with a defect, its tasks appear indented under it. Each task row shows the task, assignee, due
   date and status, and the whole row opens the task drawer. A disagreed row shows only "Disagreed — reason". The
-  Notification row has no Agree / Disagree, so its tasks (containment) are open from the start and it always offers
-  **+ Add task**; an agreed defect gets **+ Add task** too.
+  Notification row has no Agree / Disagree, so its tasks (containment) are open from the start. **+ Add task** is the
+  buyer's: on the Notification and on each agreed defect, until closed. A task added after submit sends the
+  notification back to Apex.
 - **Defect details in the drawer.** Clicking a defect title opens the measured value, spec, quantity, batch, defect
   code, description, evidence and any disagreement or dispute. The decision buttons are in the drawer footer.
 - **Short copy.** Banners are one line ("Agree or disagree with 2 defects"), and the sticky bar shows one short hint
