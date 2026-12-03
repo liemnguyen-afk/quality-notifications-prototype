@@ -384,12 +384,16 @@
       <div class="tactions"><span class="spacer"></span>${btn('Comment', 'comment', { kind: 'outline', data: { id: t.id } })}</div></div>`;
   }
 
+  // Read-only response (buyer view, or after submit): labelled with who answered and when it was submitted.
   function response(t) {
     const v = t.versions[0], prev = t.versions.find(x => x.outcome && /^Sent back/.test(x.outcome));
-    return `${t.type !== 'Generic' ? `<div class="code-path"><span class="lbl">${t.type === 'Root Cause' ? 'Root cause code' : 'Catalog code'}</span>${t.code ? `${chip(t.type)}›${chip(t.code.group)}›${chip(t.code.code, 'primary')}` : '<span class="muted">Not selected yet</span>'}</div>` : ''}
-      <div class="prewrap">${t.analysis ? esc(t.analysis) : '<span class="muted">No response yet.</span>'}</div>
-      ${prev && prev !== v ? `<div class="cap muted">${esc(prev.v)} ${esc(prev.outcome.replace(/^Sent back by [^:]+/, 'sent back ' + day(prev.at)))}</div>` : ''}`;
+    const by = who(t.assignee, route().role === 'buyer' ? 'buyer' : 'supplier');
+    const when = v ? histAt(v.at) : '';
+    return `<div class="resp"><div class="resp__head"><span class="fact__label">${esc(verb(t))} from ${esc(by)}</span>${v ? `<span class="resp__at">Submitted ${when} · ${esc(v.v)}</span>` : ''}</div>
+      <div class="prewrap resp__text">${t.analysis ? esc(t.analysis) : '<span class="muted">No response yet.</span>'}</div>
+      ${prev && prev !== v ? `<div class="cap muted">${esc(prev.v)} ${esc(prev.outcome.replace(/^Sent back by [^:]+/, 'sent back ' + day(prev.at)))}</div>` : ''}</div>`;
   }
+
 
   // Task-level attachments. The supplier uploads and deletes their own files on any task that is still open;
   // closed tasks, a submitted/closed notification, and files from Acme or the ERP are read-only.
