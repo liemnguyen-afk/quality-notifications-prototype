@@ -130,3 +130,5 @@ body { background: var(--s1); }
 .id-link--name { font-weight: 400; }
 /* Summary: the second row starts with Complaint Qty */
 .facts > .fact--row2 { grid-column-start: 1; }
+/* Notification drawer: description sits right under the subtitle */
+.nd-desc { margin: 4px 0 6px; font-size: 14px; line-height: 20px; color: var(--t2); }

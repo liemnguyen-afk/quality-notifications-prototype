@@ -478,11 +478,11 @@
         ${f('Defect Quantity', nd.qty)}${f('Defect Quantity UoM', nd.uom)}
         ${f('Requested by', q.requestedBy)}${f('Due Date', q.due)}
         ${f('Additional Task Info', q.additional)}${f('Completed On', q.closed ? date(q.closedAt) : '—')}${f('Part Number', nd.part)}${f('Batch Number', nd.batch)}</div>
-        <div style="color:var(--t2)">${esc(q.description)}</div><div class="dfiles">${S.headerFiles.filter(x => x.kind !== 'url').map(x => fileBtn(x.name)).join('')}</div></section>`;
+        <div class="dfiles">${S.headerFiles.filter(x => x.kind !== 'url').map(x => fileBtn(x.name)).join('')}</div></section>`;
     return `<div class="scrim" data-act="close-drawer"></div>
     <aside class="drawer qn-drawer${UI.drawerShown === 'N' ? ' is-static' : ''}" role="dialog" aria-modal="true" aria-label="Notification">
       <div class="drawer__head"><div class="drawer__title"><h3>Notification</h3><button class="drawer__close" type="button" data-act="close-drawer" aria-label="Close">${icon('close-outline')}</button></div>
-        <div class="qn-drawer__task">${esc(q.title)}</div><div class="cap muted">${esc(q.severity)} · found ${esc(q.discovery)} · ${esc(q.refs.inspection)}</div></div>
+        <div class="qn-drawer__task">${esc(q.title)}</div><div class="nd-desc">${esc(q.description)}</div><div class="cap muted">${esc(q.severity)} Defect · found ${esc(q.discovery)} · ${esc(q.refs.inspection)}</div></div>
       <div class="drawer__body">${body}</div>
       <div class="drawer__foot"><div class="editor__actions"><span class="spacer"></span>${btn('Close', 'close-drawer', { kind: 'outline' })}</div></div></aside>`;
   }
@@ -564,7 +564,7 @@
     return `<div class="scrim" data-act="close-drawer"></div>
     <aside class="drawer qn-drawer${UI.drawerShown === d.id ? ' is-static' : ''}" role="dialog" aria-modal="true" aria-label="${defName(d.id)}">
       <div class="drawer__head"><div class="drawer__title"><h3>${defName(d.id)}</h3>${responds() ? chip(l, k, { md: true }) : ''}<button class="drawer__close" type="button" data-act="close-drawer" aria-label="Close">${icon('close-outline')}</button></div>
-        <div class="qn-drawer__task">${esc(d.title)}</div><div class="cap muted">${esc(d.severity)} · found ${esc(d.found)} · ${esc(S.qn.refs.inspection)}</div></div>
+        <div class="qn-drawer__task">${esc(d.title)}</div><div class="cap muted">${esc(d.severity)} Defect · found ${esc(d.found)} · ${esc(S.qn.refs.inspection)}</div></div>
       <div class="drawer__body">${body}</div>
       <div class="drawer__foot"><div class="editor__actions">${foot}</div></div></aside>`;
   }
