@@ -330,32 +330,32 @@
 
   function facts(role) {
     const q = S.qn, i = q.item, buyer = role === 'buyer';
-    const f = (label, value, sub, o = {}) => `<div><div class="fact__label">${label}</div><div class="fact__value">${value}</div>${sub ? `<div class="fact__sub${o.crit ? ' crit' : ''}">${esc(sub)}</div>` : ''}</div>`;
+    const f = (label, value, sub, o = {}) => `<div${o.row2 ? ' class="fact--row2"' : ''}><div class="fact__label">${label}</div><div class="fact__value">${value}</div>${sub ? `<div class="fact__sub${o.crit ? ' crit' : ''}">${esc(sub)}</div>` : ''}</div>`;
     const L = (t, msg) => `<a href="#" data-toast="${esc(msg)}">${esc(t)}</a>`;
     const meta = `${buyer ? q.supplier : q.customer} · ${i.name} · Due ${q.due}`;
     const refL = L(q.refMain, `${q.refMain.startsWith('ASN') ? 'Advance ship notices' : 'Purchase orders'} are out of scope for this prototype.`);
     const insp = q.inspLink ? `<a href="${INSPECTION_URL[role]}" target="_blank" rel="noopener">${q.refs.inspection}</a>` : L(q.refs.inspection, 'Only inspection QI-001 is built in the inspection prototype.');
-    const due = f('Due', q.due, q.closed ? 'Closed ' + date(q.closedAt) : q.dueHint, { crit: !q.closed && /^Overdue/.test(q.dueHint) });
-    // Summary (both sides): the other party and their contact side by side, then Item, PO / Line, Inspection, Due;
-    // Complaint Qty and Assigned to (the buyer-side assignee) on a second row.
+    const due = f('Due date', q.due, q.closed ? 'Closed ' + date(q.closedAt) : q.dueHint, { crit: !q.closed && /^Overdue/.test(q.dueHint) });
+    // Summary (both sides): the other party and their contact side by side, then Item, Reference, Inspection ID;
+    // Complaint Qty, Assigned to (the buyer-side assignee) and Due date on a second row.
     return collapsible('summary', 'Summary', meta, `<div class="summary-body"><div class="facts">
       ${buyer ? `${f('Supplier', L(q.supplier, 'Supplier 360 is out of scope for this prototype.'))}
         ${f('Supplier contact', L('J. Ortiz', 'j.ortiz@apexexhaust.com'), 'j.ortiz@apexexhaust.com')}
         ${f('Item', esc(i.name))}
-        ${f(q.refLabel, refL)}
-        ${f('Inspection', insp)}
-        ${due}
-        ${f('Complaint Qty', esc(i.complaintQty))}
-        ${f('Assigned to', L(q.assignedTo || q.reviewer, 'Reassigning is out of scope here — see the full prototype.'), 'Requested by ' + q.requestedBy)}`
+        ${f('Reference', refL)}
+        ${f('Inspection ID', insp)}
+        ${f('Complaint Qty', esc(i.complaintQty), '', { row2: true })}
+        ${f('Assigned to', L(q.assignedTo || q.reviewer, 'Reassigning is out of scope here — see the full prototype.'), 'Requested by ' + q.requestedBy)}
+        ${due}`
       : `${f('Customer', L(q.customer, 'Customer profile is out of scope for this prototype.'))}
         ${f('Customer contact', L(q.reviewer, q.contactEmail), q.contactEmail)}
         ${f('Item', esc(i.name))}
-        ${f(q.refLabel, refL)}
-        ${f('Inspection', insp)}
-        ${due}
-        ${f('Complaint Qty', esc(i.complaintQty))}
-        ${f('Assigned to', esc(q.assignedTo || q.reviewer))}`}
-    </div><div style="color:var(--t2)">${esc(q.description)} ${esc(q.summaryExtra)}</div>
+        ${f('Reference', refL)}
+        ${f('Inspection ID', insp)}
+        ${f('Complaint Qty', esc(i.complaintQty), '', { row2: true })}
+        ${f('Assigned to', esc(q.assignedTo || q.reviewer))}
+        ${due}`}
+    </div>
     ${q.submitted ? `<div class="cap muted">Supplier resolution summary: “${esc(q.resolutionSummary)}”</div>` : ''}</div>`);
   }
 

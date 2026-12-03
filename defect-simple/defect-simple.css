@@ -128,3 +128,5 @@ body { background: var(--s1); }
 .hist__text b { font-weight: 700; }
 /* Supplier and catalog item names in the list: link blue, regular weight */
 .id-link--name { font-weight: 400; }
+/* Summary: the second row starts with Complaint Qty */
+.facts > .fact--row2 { grid-column-start: 1; }
