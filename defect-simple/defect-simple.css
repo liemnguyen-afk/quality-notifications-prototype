@@ -141,3 +141,6 @@ body { background: var(--s1); }
 .summary-body .facts { grid-template-columns: repeat(5, minmax(0, 1fr)); }
 /* Add task: description starts 3 lines deep; drag the corner handle to expand */
 .modal #m-desc { height: 82px; min-height: 82px; resize: vertical; }
+/* Task rows sit on light grey so they read as children of the Notification / defect rows */
+.sl-task { background: #f5f7fa; }
+.sl-task:hover, .sl-task.is-selected { background: #e9eef5; }
