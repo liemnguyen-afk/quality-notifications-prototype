@@ -915,7 +915,8 @@
       log(actor(roleNow()).log, `${kind === 'url' ? 'Removed link' : 'Deleted attachment'} ${name} from ${tn(t)}`, id);
       UI.modal = null; commit(); toast(`${name} ${kind === 'url' ? 'removed' : 'deleted'}.`);
     },
-    'add-rca': d => { UI.errors = {}; const [qm, qd, qy] = S.qn.due.split('/'); UI.modal = { type: 'addTask', scope: d.scope || (accepted()[0] || { id: 'N' }).id, title: '', desc: '', due: `${qy}-${qm}-${qd}` }; render(); document.getElementById('m-title')?.focus(); },
+    'add-rca': d => { UI.errors = {}; // Due by defaults to today (the demo's clock).
+      const now = new Date(S.clockMs); UI.modal = { type: 'addTask', scope: d.scope || (accepted()[0] || { id: 'N' }).id, title: '', desc: '', due: `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}` }; render(); document.getElementById('m-title')?.focus(); },
     'add-rca-confirm'() {
       const m = UI.modal, e = {}; if (!m.title.trim()) e.title = true; if (!(m.desc || '').trim()) e.desc = true; if (!m.due) e.due = true;
       if (Object.keys(e).length) { UI.errors = e; render(); return; }
