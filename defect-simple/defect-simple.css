@@ -157,3 +157,5 @@ body { background: var(--s1); }
 .sl-dadd { grid-column: 3; grid-row: 1; justify-content: flex-end; }
 .sl-thead, .sl-task { grid-template-columns: 56px minmax(0, 1fr) 120px 160px 120px 136px 96px; }
 .sl-task .sl-chev { justify-self: end; }
+/* Buyer header icons: size by height so the narrow help (?) glyph matches bell and cart */
+.coupa-header__actions .pill img { width: auto; height: 18px; }
