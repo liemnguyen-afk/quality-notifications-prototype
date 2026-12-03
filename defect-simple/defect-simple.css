@@ -37,10 +37,10 @@ body { background: var(--s1); }
 .id-link:hover { text-decoration: underline; }
 
 /* ---------- Attachments library (Figma 247:84005) ---------- */
-.lib { padding: 24px 32px; border-color: #ebf0f4; border-radius: var(--r-xs); } /* same 8px radius as Summary / History */
-.lib .collapser { padding: 0; gap: 10px; }
+.lib { padding: 24px; border-color: var(--b2); border-radius: var(--r-xs); } /* same border, padding and radius as Summary / History */
+.lib .collapser { padding: 0; gap: 16px; }
 .lib .collapser:hover { background: none; }
-.lib .collapser h3 { margin: 0; font-size: 24px; line-height: 36px; font-weight: 700; color: #2f2f2f; }
+.lib .collapser h3 { margin: 0; font-size: 24px; line-height: 32px; font-weight: 700; color: var(--t1); }
 .lib .collapser .chev img { width: 18px; transform: none; } /* same size as the other section chevrons */
 .lib .collapser.is-open .chev img { transform: rotate(180deg); }
 .lib__sum { margin-top: 20px; display: flex; align-items: center; gap: 4px; font-size: 14px; line-height: 20px; font-weight: 600; color: var(--t1); }
