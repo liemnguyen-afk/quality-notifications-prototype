@@ -475,8 +475,9 @@
     const q = S.qn, nd = q.nd;
     const f = (lab, v) => `<div class="sd-f"><div class="fact__label">${esc(lab)}</div><div class="semi">${esc(v)}</div></div>`;
     const body = `<section class="dsec"><div class="sd-grid">${f('Group', nd.group)}${f('Code', nd.code)}
-        ${f('Requested by', q.requestedBy)}${f('Defect Quantity', nd.qty)}${f('Defect Quantity UoM', nd.uom)}${f('Period', `${q.discovery} – ${q.due}`)}
-        ${f('Additional QN Info', q.additional)}${f('Completed On', q.closed ? date(q.closedAt) : '—')}${f('Part Number', nd.part)}${f('Batch Number', nd.batch)}</div>
+        ${f('Defect Quantity', nd.qty)}${f('Defect Quantity UoM', nd.uom)}
+        ${f('Requested by', q.requestedBy)}${f('Due Date', q.due)}
+        ${f('Additional Task Info', q.additional)}${f('Completed On', q.closed ? date(q.closedAt) : '—')}${f('Part Number', nd.part)}${f('Batch Number', nd.batch)}</div>
         <div style="color:var(--t2)">${esc(q.description)}</div><div class="dfiles">${S.headerFiles.filter(x => x.kind !== 'url').map(x => fileBtn(x.name)).join('')}</div></section>`;
     return `<div class="scrim" data-act="close-drawer"></div>
     <aside class="drawer qn-drawer${UI.drawerShown === 'N' ? ' is-static' : ''}" role="dialog" aria-modal="true" aria-label="Notification">
