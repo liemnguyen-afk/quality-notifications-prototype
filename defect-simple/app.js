@@ -111,7 +111,8 @@
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const icon = (n, alt = '') => `<img src="../assets/icons/${n}.svg" alt="${esc(alt)}">`;
   const chip = (label, kind = 'default', o = {}) => `<span class="chip chip--${kind} chip--o${o.md ? ' chip--md' : ''}">${esc(label)}${o.x ? `<button class="x" type="button" data-act="${o.x.act}" data-i="${o.x.i}" aria-label="Remove ${esc(label)}">×</button>` : ''}</span>`;
-  const status = (st, md) => chip(st, KIND[st], { md });
+  // 'Open' is shown as 'Not Started' (the stored status stays 'Open').
+  const status = (st, md) => chip(st === 'Open' ? 'Not Started' : st, KIND[st], { md });
   function btn(label, act, o = {}) {
     const data = Object.entries(o.data || {}).map(([k, v]) => ` data-${k}="${esc(v)}"`).join('');
     return `<button class="btn btn--${o.kind || 'primary'}${o.size ? ' btn--' + o.size : ''}" type="button" data-act="${act}"${data}${o.disabled ? ' disabled' : ''}>${esc(label)}</button>`;
@@ -234,7 +235,7 @@
     const q = UI.q[role].trim().toLowerCase();
     const shown = all.filter(view[2]).filter(r => !q || [r.id, r.title, r.supplier, r.item, r.ref, r.priority].join(' ').toLowerCase().includes(q));
     // The list shows three statuses; the tabs and the notification page keep the detailed ones.
-    const listStatus = st => st === 'Closed' ? ['Completed', 'positive'] : st === 'Open' ? ['Open', 'info'] : ['In-Progress', 'primary'];
+    const listStatus = st => st === 'Closed' ? ['Completed', 'positive'] : st === 'Open' ? ['Not Started', 'info'] : ['In-Progress', 'primary'];
     const PRIORITY = { Critical: 'critical', Major: 'warning', Minor: 'default' };
     // Table structure follows the Clarity data table in Figma (247:77239): titled card, search + filter on the right,
     // rows-per-page footer (no row selection, no Actions column).
