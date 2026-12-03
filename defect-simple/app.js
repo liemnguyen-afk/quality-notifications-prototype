@@ -377,13 +377,16 @@
   // closed tasks, a submitted/closed notification, and files from Acme or the ERP are read-only.
   // Mirrors Clarity UI CuiFileUploadField (variant="card", multiple, maxSize, supportedFormats, readonly)
   // and CuiUrlField — Figma: 222-Clarity "File Upload" / "File-item" / "Text Field".
-  const canManageFiles = t => !S.qn.submitted && !S.qn.closed && t.status !== 'Closed';
+  // Both sides can add and remove their own task attachments: the supplier until they submit, the buyer until closed.
+  const roleNow = () => route().role === 'buyer' ? 'buyer' : 'supplier';
+  const canManageFiles = (t, role = roleNow()) => !S.qn.closed && t.status !== 'Closed' && (role === 'buyer' || !S.qn.submitted);
+  const actor = role => role === 'buyer' ? { name: S.qn.reviewer, org: 'buyer', log: S.qn.reviewer } : { name: 'J. Ortiz', org: 'supplier', log: 'J. Ortiz (Apex)' };
   const MAX_SIZE = 25 * 1048576;
   const FORMATS = ['.pdf', '.xlsx', '.xls', '.csv', '.docx', '.jpg', '.jpeg', '.png', '.zip'];
   const sicon = (n, alt = '') => `<img src="icons/${n}.svg" alt="${esc(alt)}">`;
   const itemIcon = f => f.kind === 'url' ? icon('link-outline') : /\.(xlsx?|csv)$/i.test(f.name) ? sicon('file-xls') : icon(fileIcon(f.name));
   function fileItem(t, f, i, role, manage) {
-    const mine = f.org === 'supplier', canDelete = manage && mine && f.status !== 'uploading';
+    const mine = f.org === ME[role].org, canDelete = manage && mine && f.status !== 'uploading';
     let status;
     if (f.status === 'uploading') status = `<span class="cui-file__status">Loading file… ${f.pct || 0}%</span><div class="cui-file__bar"><i style="width:${f.pct || 0}%"></i></div>`;
     else status = `<span class="cui-file__status">${icon('check-outline')}${f.kind === 'url' ? 'URL added' : 'File loaded'} · ${f.kind === 'url' ? '' : esc(f.size) + ' · '}${f.org === ME[role].org ? 'you' : esc(f.by)} · ${esc(f.at)}</span>`;
@@ -405,7 +408,7 @@
       <button class="att-sum__chev${open ? ' is-open' : ''}" type="button" data-act="toggle-att" data-id="${t.id}" aria-label="${open ? 'Collapse' : 'Expand'} attachments">${icon('chevron-down')}</button></div>`;
   }
   function attachments(t, role) {
-    const manage = role === 'supplier' && canManageFiles(t);
+    const manage = canManageFiles(t, role);
     const err = UI.fileErr[t.id], urlErr = UI.urlErr[t.id];
     const open = !!(UI.attOpen[t.id] || err || t.files.some(f => f.status === 'uploading'));
     // The body is always rendered and its height animated, so toggling never re-draws the drawer.
@@ -436,7 +439,7 @@
       </div>
       ${err ? `<section class="alert alert--critical alert--standard alert--small" role="alert"><span class="alert__icon">!</span><div class="alert__text"><span class="strong">${esc(err)}</span></div><button class="link" type="button" data-act="dismiss-file-err" data-id="${t.id}" aria-label="Dismiss">✕</button></section>` : ''}
       ${list ? `<div class="cui-fu__list">${list}</div>` : ''}
-      <div class="cui-field__help">Files and links are shared with Acme Motors as soon as they’re added. You can delete what you added until the task is closed.</div>`);
+      <div class="cui-field__help">Files and links are shared with ${role === 'buyer' ? 'Apex' : 'Acme Motors'} as soon as they’re added. You can delete what you added until the task is closed.</div>`);
   }
 
   function editor(t) {
@@ -690,7 +693,7 @@
       foot = btn('Cancel', 'modal-cancel', { kind: 'outline' }) + btn(m.kind === 'url' ? 'Remove' : 'Delete', 'lib-delete-confirm', { kind: 'critical' });
     } else if (m.type === 'deleteFile') {
       title = m.kind === 'url' ? 'Remove link?' : 'Delete attachment?';
-      body = `<div style="color:var(--t2)"><span class="strong" style="color:var(--t1)">${esc(m.name)}</span> will be removed from ${m.id}. Acme Motors will no longer see it. This can’t be undone.</div>`;
+      body = `<div style="color:var(--t2)"><span class="strong" style="color:var(--t1)">${esc(m.name)}</span> will be removed from ${tn(task(m.id))}. ${roleNow() === 'buyer' ? 'Apex' : 'Acme Motors'} will no longer see it. This can’t be undone.</div>`;
       foot = btn('Cancel', 'modal-cancel', { kind: 'outline' }) + btn(m.kind === 'url' ? 'Remove' : 'Delete', 'delete-file-confirm', { kind: 'critical' });
     } else {
       title = `Close ${qid()}`;
@@ -739,21 +742,21 @@
   const fmtSize = b => b >= 1048576 ? (b / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(b / 1024)) + ' KB';
   // CuiFileUploadField behaviour: validate format + size, then show each file "Loading file…" until it completes.
   function uploadFiles(tid, picked) {
-    const t = task(tid); if (!t || !canManageFiles(t) || !picked.length) return;
+    const t = task(tid), me = actor(roleNow()); if (!t || !canManageFiles(t) || !picked.length) return;
     UI.attOpen[tid] = true;
     const ext = n => (n.match(/\.[^.]+$/) || [''])[0].toLowerCase();
     const badFormat = picked.filter(f => !FORMATS.includes(ext(f.name))), tooBig = picked.filter(f => FORMATS.includes(ext(f.name)) && f.size > MAX_SIZE);
     const ok = picked.filter(f => !badFormat.includes(f) && !tooBig.includes(f));
     UI.fileErr[tid] = [badFormat.length ? `Format not permitted: ${badFormat.map(f => f.name).join(', ')}` : '', tooBig.length ? `Larger than 25 MB: ${tooBig.map(f => f.name).join(', ')}` : ''].filter(Boolean).join(' · ') || null;
-    const added = ok.map(f => { const rec = { kind: 'file', name: f.name, size: fmtSize(f.size), by: 'J. Ortiz', org: 'supplier', at: '', status: 'uploading', pct: 0 }; t.files.push(rec); return rec; });
+    const added = ok.map(f => { const rec = { kind: 'file', name: f.name, size: fmtSize(f.size), by: me.name, org: me.org, at: '', status: 'uploading', pct: 0 }; t.files.push(rec); return rec; });
     render();
     added.forEach((rec, n) => {
       let pct = 0;
       const step = () => {
         pct = Math.min(100, pct + 20 + Math.round(Math.random() * 15)); rec.pct = pct;
         if (pct < 100) { render(); setTimeout(step, 140 + n * 40); return; }
-        rec.status = 'done'; delete rec.pct; rec.at = log('J. Ortiz (Apex)', `Uploaded attachment ${rec.name} to ${tid}`, tid).slice(0, 10);
-        if (added.every(r => r.status === 'done')) { commit(); toast(added.length > 1 ? `${added.length} files uploaded to ${tid}.` : `${rec.name} uploaded to ${tid}.`); } else render();
+        rec.status = 'done'; delete rec.pct; rec.at = log(me.log, `Uploaded attachment ${rec.name} to ${tn(t)}`, tid).slice(0, 10);
+        if (added.every(r => r.status === 'done')) { commit(); toast(added.length > 1 ? `${added.length} files uploaded to ${tn(t)}.` : `${rec.name} uploaded to ${tn(t)}.`); } else render();
       };
       setTimeout(step, 120);
     });
@@ -858,15 +861,16 @@
       if (!raw) { UI.urlErr[d.id] = 'Enter a URL.'; render(); return; }
       if (!validUrl(v)) { UI.urlErr[d.id] = 'Invalid URL'; render(); return; }
       if (t.files.some(f => f.kind === 'url' && f.url === v)) { UI.urlErr[d.id] = 'This link is already attached.'; render(); return; }
-      const at = log('J. Ortiz (Apex)', `Added link ${v} to ${tn(t)}`, t.id);
-      t.files.push({ kind: 'url', name: v.replace(/^https?:\/\//, ''), url: v, by: 'J. Ortiz', org: 'supplier', at: at.slice(0, 10), status: 'done' });
+      if (!canManageFiles(t)) return; const me = actor(roleNow());
+      const at = log(me.log, `Added link ${v} to ${tn(t)}`, t.id);
+      t.files.push({ kind: 'url', name: v.replace(/^https?:\/\//, ''), url: v, by: me.name, org: me.org, at: at.slice(0, 10), status: 'done' });
       UI.url[d.id] = ''; UI.urlErr[d.id] = null; UI.attOpen[d.id] = true; commit(); toast(`Link added to ${tn(t)}.`);
     },
     'delete-file': d => { const f = task(d.id).files[Number(d.i)]; UI.modal = { type: 'deleteFile', id: d.id, i: Number(d.i), name: f.name, kind: f.kind }; render(); },
     'delete-file-confirm'() {
       const { id, i, name, kind } = UI.modal, t = task(id);
       if (t.files[i] && t.files[i].name === name) t.files.splice(i, 1);
-      log('J. Ortiz (Apex)', `${kind === 'url' ? 'Removed link' : 'Deleted attachment'} ${name} from ${id}`, id);
+      log(actor(roleNow()).log, `${kind === 'url' ? 'Removed link' : 'Deleted attachment'} ${name} from ${tn(t)}`, id);
       UI.modal = null; commit(); toast(`${name} ${kind === 'url' ? 'removed' : 'deleted'}.`);
     },
     'add-rca': d => { UI.errors = {}; const [qm, qd, qy] = S.qn.due.split('/'); UI.modal = { type: 'addTask', scope: d.scope || (accepted()[0] || { id: 'N' }).id, title: '', due: `${qy}-${qm}-${qd}` }; render(); document.getElementById('m-title')?.focus(); },
