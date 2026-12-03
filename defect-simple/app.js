@@ -331,12 +331,12 @@
     const L = (t, msg) => `<a href="#" data-toast="${esc(msg)}">${esc(t)}</a>`;
     const meta = `${buyer ? q.supplier : q.customer} · ${i.name} · Due ${q.due}`;
     return collapsible('summary', 'Summary', meta, `<div class="summary-body"><div class="facts">
-      ${buyer ? f('Supplier', L(q.supplier, 'Supplier 360 is out of scope for this prototype.'), q.site) : f('Customer', L(q.customer, 'Customer profile is out of scope for this prototype.'), 'Ship-to ' + i.warehouse)}
+      ${buyer ? f('Supplier', L(q.supplier, 'Supplier 360 is out of scope for this prototype.'), q.site) : f('Customer', L(q.customer, 'Customer profile is out of scope for this prototype.'), 'Ship-to ' + i.warehouse) + f('Customer contact', L(q.reviewer, q.contactEmail), q.contactEmail)}
       ${f('Item', esc(i.name), `${i.id} · Batch ${i.batch}`)}
       ${f(q.refLabel, L(q.refMain, `${q.refMain.startsWith('ASN') ? 'Advance ship notices' : 'Purchase orders'} are out of scope for this prototype.`), 'Complaint qty ' + i.complaintQty)}
       ${f('Inspection', q.inspLink ? `<a href="${INSPECTION_URL[role]}" target="_blank" rel="noopener">${q.refs.inspection}</a>` : L(q.refs.inspection, 'Only inspection QI-001 is built in the inspection prototype.'), q.inspNote, { crit: true })}
       ${f('Due', q.due, q.closed ? 'Closed ' + date(q.closedAt) : q.dueHint, { crit: !q.closed && /^Overdue/.test(q.dueHint) })}
-      ${buyer ? f('Reviewer', L(q.reviewer, 'Reviewer reassignment is out of scope here — see the full prototype.'), 'Requested by ' + q.requestedBy) : f('Customer contact', L(q.reviewer, q.contactEmail), q.contactEmail)}
+      ${buyer ? f('Reviewer', L(q.reviewer, 'Reviewer reassignment is out of scope here — see the full prototype.'), 'Requested by ' + q.requestedBy) : ''}
     </div><div style="color:var(--t2)">${esc(q.description)} ${esc(q.summaryExtra)}</div>
     ${q.submitted ? `<div class="cap muted">Supplier resolution summary: “${esc(q.resolutionSummary)}”</div>` : ''}</div>`);
   }
