@@ -159,3 +159,7 @@ body { background: var(--s1); }
 .sl-task .sl-chev { justify-self: end; }
 /* Buyer header icons: size by height so the narrow help (?) glyph matches bell and cart */
 .coupa-header__actions .pill img { width: auto; height: 18px; }
+/* Task rows: whole-row hover fill so the row reads as one click target */
+.sl-task { margin: 0 -12px; padding-left: 12px; padding-right: 12px; transition: background-color .12s ease; }
+.sl-task:hover, .sl-task.is-selected { background: var(--s4); }
+.sl-task:last-child { border-bottom-left-radius: 16px; border-bottom-right-radius: 16px; }
