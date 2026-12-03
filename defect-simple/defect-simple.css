@@ -149,3 +149,11 @@ body { background: var(--s1); }
 .sl-num { color: var(--t1); }
 .sl-task .sl-col { color: var(--t1); }
 .sl-task__title { font-weight: 400; }
+/* "+ Add task" at the far right of the Notification / defect row; status chip in the column to its left.
+   Status starts 276px from the card edge on both parent rows and task tables, so they stay aligned. */
+.sl-defect { grid-template-columns: minmax(0, 1fr) 140px 96px; }
+.sl-dst { grid-column: 2; grid-row: 1; }
+.sl-dst--btns { grid-column: 2 / span 2; justify-self: end; }
+.sl-dadd { grid-column: 3; grid-row: 1; justify-content: flex-end; }
+.sl-thead, .sl-task { grid-template-columns: 56px minmax(0, 1fr) 120px 160px 120px 136px 96px; }
+.sl-task .sl-chev { justify-self: end; }
