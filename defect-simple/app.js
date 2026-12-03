@@ -535,8 +535,8 @@
     const shortDate = d => d.replace(/^(\d\d\/\d\d\/)\d\d(\d\d)$/, '$1$2');
     const taskRow = t => `<div class="sl-task${UI.drawer === t.id ? ' is-selected' : ''}" id="task-${t.id}" data-act="open-task" data-id="${t.id}" role="button" title="${esc(tn(t) + ' · ' + t.type)}">
         <span class="sl-num">${tn(t).split('.').pop()}</span><span class="sl-task__title"><span class="sl-task__name">${esc(t.title)}</span></span>
-        <span class="sl-col">${esc(who(t.assignee, role))}</span><span class="sl-col">${shortDate(t.due)}</span><span class="sl-st">${status(t.status)}</span><span class="sl-chev">${icon('chevron-down')}</span></div>`;
-    const taskTable = list => list.length ? `<div class="sl-panel"><div class="sl-thead"><span>ID</span><span>Task</span><span>Assigned to</span><span>Due date</span><span>Status</span><span></span></div>${list.map(taskRow).join('')}</div>` : '';
+        <span class="sl-col">${esc(t.type)}</span><span class="sl-col">${esc(who(t.assignee, role))}</span><span class="sl-col">${shortDate(t.due)}</span><span class="sl-st">${status(t.status)}</span><span class="sl-chev">${icon('chevron-down')}</span></div>`;
+    const taskTable = list => list.length ? `<div class="sl-panel"><div class="sl-thead"><span>ID</span><span>Task</span><span>Type</span><span>Assigned to</span><span>Due date</span><span>Status</span><span></span></div>${list.map(taskRow).join('')}</div>` : '';
     // "+ Add task" (Figma 324:404): the buyer adds tasks for Apex — on the Notification and on each agreed defect, until closed.
     const addTask = scope => buyer && !S.qn.closed ? `<button class="link sl-add" type="button" data-act="add-rca" data-scope="${scope}">+ Add task</button>` : '';
     const right = d => {
