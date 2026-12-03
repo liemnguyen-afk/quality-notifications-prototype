@@ -139,3 +139,5 @@ body { background: var(--s1); }
 .resp__text { font-size: 14px; line-height: 20px; color: var(--t1); }
 /* Summary: five fields per row, filling the card width */
 .summary-body .facts { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+/* Add task: description starts 3 lines deep; drag the corner handle to expand */
+.modal #m-desc { height: 82px; min-height: 82px; resize: vertical; }

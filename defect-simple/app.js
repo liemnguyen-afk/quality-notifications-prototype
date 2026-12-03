@@ -502,7 +502,7 @@
     const sec = (cls, html) => `<section class="dsec ${cls}">${html}</section>`;
     // Task details first, formatted like the Notification drawer (two columns, label over value).
     const q = S.qn, fi = (lab, v) => `<div class="sd-f"><div class="fact__label">${esc(lab)}</div><div class="semi">${esc(v)}</div></div>`;
-    const info = `<div class="sd-grid">${fi('Group', q.nd.group)}${fi('Description', t.scope === 'N' ? q.description : d.desc)}
+    const info = `<div class="sd-grid">${fi('Group', q.nd.group)}${fi('Description', t.desc || (t.scope === 'N' ? q.description : d.desc))}
         ${fi('Notification Code', q.nd.code)}${fi('Task Title', t.title)}
         ${buyer ? fi('Requested by', t.addedByBuyer ? q.reviewer : q.requestedBy) : fi('Assigned to', who(t.assignee, role))}${fi('Due Date', t.due)}
         ${fi('Additional Task Info', q.additional)}</div>`;
@@ -702,7 +702,8 @@
     if (m.type === 'addTask') {
       // The row's "+ Add task" sets the scope, so the title names it and there is no "Applies to" picker.
       title = `Add task for ${m.scope === 'N' ? 'Notification' : defName(m.scope)}`;
-      body = `<div class="ctl${UI.errors.title ? ' has-error' : ''}"><label for="m-title">Task description <span class="req">*</span></label><input type="text" id="m-title" data-bind="modal.title" value="${esc(m.title)}" placeholder="e.g. Shell weld seam porosity">${UI.errors.title ? '<span class="help">Describe the task.</span>' : ''}</div>
+      body = `<div class="ctl${UI.errors.title ? ' has-error' : ''}"><label for="m-title">Task title <span class="req">*</span></label><input type="text" id="m-title" data-bind="modal.title" value="${esc(m.title)}" placeholder="e.g. Audit packing density on the next 3 lots">${UI.errors.title ? '<span class="help">Add a task title.</span>' : ''}</div>
+        <div class="ctl${UI.errors.desc ? ' has-error' : ''}"><label for="m-desc">Task description <span class="req">*</span></label><textarea id="m-desc" rows="3" data-bind="modal.desc" placeholder="Provide task details">${esc(m.desc || '')}</textarea>${UI.errors.desc ? '<span class="help">Describe the task.</span>' : ''}</div>
         <div class="ctl${UI.errors.due ? ' has-error' : ''}"><label for="m-due">Due by <span class="req">*</span></label><input type="date" id="m-due" data-bind="modal.due" value="${esc(m.due)}">${UI.errors.due ? '<span class="help">Pick a due date.</span>' : ''}</div>`;
       foot = btn('Cancel', 'modal-cancel', { kind: 'outline' }) + btn('Add task', 'add-rca-confirm');
     } else if (m.type === 'submitQN') {
@@ -914,13 +915,13 @@
       log(actor(roleNow()).log, `${kind === 'url' ? 'Removed link' : 'Deleted attachment'} ${name} from ${tn(t)}`, id);
       UI.modal = null; commit(); toast(`${name} ${kind === 'url' ? 'removed' : 'deleted'}.`);
     },
-    'add-rca': d => { UI.errors = {}; const [qm, qd, qy] = S.qn.due.split('/'); UI.modal = { type: 'addTask', scope: d.scope || (accepted()[0] || { id: 'N' }).id, title: '', due: `${qy}-${qm}-${qd}` }; render(); document.getElementById('m-title')?.focus(); },
+    'add-rca': d => { UI.errors = {}; const [qm, qd, qy] = S.qn.due.split('/'); UI.modal = { type: 'addTask', scope: d.scope || (accepted()[0] || { id: 'N' }).id, title: '', desc: '', due: `${qy}-${qm}-${qd}` }; render(); document.getElementById('m-title')?.focus(); },
     'add-rca-confirm'() {
-      const m = UI.modal, e = {}; if (!m.title.trim()) e.title = true; if (!m.due) e.due = true;
+      const m = UI.modal, e = {}; if (!m.title.trim()) e.title = true; if (!(m.desc || '').trim()) e.desc = true; if (!m.due) e.due = true;
       if (Object.keys(e).length) { UI.errors = e; render(); return; }
       const [yy, mm, dd] = m.due.split('-');
       const id = 'T' + (Math.max(...S.tasks.map(t => Number(t.id.slice(1)))) + 1);
-      S.tasks.push({ id, type: 'Root Cause', scope: m.scope, title: m.title.trim(), addedByBuyer: true, assignee: 'J. Ortiz (Apex)', due: `${mm}/${dd}/${yy}`, status: 'Open', code: null, analysis: '', files: [], versions: [] });
+      S.tasks.push({ id, type: 'Root Cause', scope: m.scope, title: m.title.trim(), desc: m.desc.trim(), addedByBuyer: true, assignee: 'J. Ortiz (Apex)', due: `${mm}/${dd}/${yy}`, status: 'Open', code: null, analysis: '', files: [], versions: [] });
       log(S.qn.reviewer, `Added ${tn(task(id))} · Root Cause on ${m.scope === 'N' ? 'the notification' : defName(m.scope)}`, id);
       // A new task goes to Apex; if the notification was already submitted it comes back to them.
       const reopened = S.qn.submitted; if (reopened) S.qn.submitted = false;
