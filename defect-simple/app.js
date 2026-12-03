@@ -496,7 +496,13 @@
     const [meta, cls] = t.status === 'Action Required' ? [`${who(t.assignee, role)} · Due ${t.due} · Sent back`, 'crit'] : taskMeta(t, role);
     // Three separated sections: the response (or editor fields), comments, then attachments & links.
     const sec = (cls, html) => `<section class="dsec ${cls}">${html}</section>`;
-    const body = sec('dsec--main', editing ? editor(t) : response(t)) + sec('dsec--comments', comments(t, editing ? 'supplier' : role)) + sec('dsec--att', attachments(t, editing ? 'supplier' : role));
+    // Task details first, formatted like the Notification drawer (two columns, label over value).
+    const q = S.qn, fi = (lab, v) => `<div class="sd-f"><div class="fact__label">${esc(lab)}</div><div class="semi">${esc(v)}</div></div>`;
+    const info = `<div class="sd-grid">${fi('Group', q.nd.group)}${fi('Description', t.scope === 'N' ? q.description : d.desc)}
+        ${fi('Notification Code', q.nd.code)}${fi('Task Title', t.title)}
+        ${buyer ? fi('Requested by', t.addedByBuyer ? q.reviewer : q.requestedBy) : fi('Assigned to', who(t.assignee, role))}${fi('Due Date', t.due)}
+        ${fi('Additional Task Info', q.additional)}</div>`;
+    const body = sec('dsec--info', info) + sec('dsec--main', editing ? editor(t) : response(t)) + sec('dsec--comments', comments(t, editing ? 'supplier' : role)) + sec('dsec--att', attachments(t, editing ? 'supplier' : role));
     let foot;
     if (editing) foot = `<span class="cap muted spacer">Submitting sends ${tn(t)} ${t.status === 'Action Required' ? 'back ' : ''}to Acme Motors for review.${UI.draft.savedAt ? ' Draft saved ' + UI.draft.savedAt + '.' : ''}</span>
       ${btn('Cancel', 'close-drawer', { kind: 'text' })}${btn('Save draft', 'save-draft', { kind: 'outline' })}${btn('Submit for review', 'submit-task')}`;
