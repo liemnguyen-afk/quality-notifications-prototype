@@ -866,7 +866,8 @@
     'save-draft'() {
       const t = task(UI.editing); apply(t);
       if (t.status === 'Open') { t.status = 'In Progress'; log('J. Ortiz (Apex)', `Started ${tn(t)} · ${t.type}`, t.id); } else tick();
-      UI.draft.savedAt = fmt(new Date(S.clockMs)).slice(11); commit(); toast('Draft saved — not visible to Acme Motors until you submit.');
+      // Saving closes the drawer; reopening the task picks the draft back up.
+      UI.drawer = null; UI.editing = null; UI.draft = null; commit(); toast(`Draft saved for ${tn(t)} — not visible to Acme Motors until you submit.`);
     },
     'submit-task'() {
       const t = task(UI.editing), d = UI.draft, e = {};
