@@ -128,7 +128,7 @@
   }
   // Defect IDs read as words in the UI: D1 → "Defect 1". Task IDs (T1…) stay short.
   const defName = id => String(id).replace(/^D(\d+)$/, 'Defect $1');
-  const defText = s => String(s).replace(/\bD(\d+)\b/g, 'Defect $1');
+  const defText = s => String(s).replace(/\bD(\d+)\b(?!\.\d)/g, 'Defect $1'); // leaves task names (D1.3) alone
   const who = (n, role) => role === 'supplier' ? n.replace(' (Apex)', '') : n;
   const verb = t => ({ 'Root Cause': 'Root cause analysis', 'Corrective': 'Corrective action', 'Preventive': 'Preventive action', 'Generic': 'Response' }[t.type]);
   const fileIcon = n => /\.pdf$/i.test(n) ? 'file-pdf-outline' : /\.(jpe?g|png)$/i.test(n) ? 'image-outline' : 'page-blank';
@@ -620,6 +620,15 @@
         <div class="lib-grid"><div class="lib-list">${list}</div>${preview}</div></div></div></div></section>`;
   }
 
+  // History entries (as in the Coupa history log): name, "on MM/DD/YYYY at hh:mm AM" on the right, and the change with
+  // its key terms in bold — tasks, defects, IDs, file names, links and the reason after a dash.
+  function histAt(at) { const m = String(at).match(/^(\d\d\/\d\d\/\d{4}) (\d{1,2}):(\d\d) ([AP]M)$/); return m ? `on ${m[1]} at ${m[2].padStart(2, '0')}:${m[3]} ${m[4]}` : esc(at); }
+  function histText(text) {
+    let t = esc(defText(text));
+    const [main, ...rest] = t.split(' — ');
+    let out = main.replace(/(Task [DN]\d+\.\d+|Defect \d+|QN-\d+|QI-\d+|\b\d{4}\b(?= )|[\w.-]+\.(?:pdf|xlsx?|csv|docx?|jpe?g|png|zip)\b|https?:\/\/\S+|Apex Exhaust Systems|ERP)/g, '<b>$1</b>');
+    return out + (rest.length ? ` — <b>${rest.join(' — ')}</b>` : '');
+  }
   function sections(role, only) {
     const q = S.qn, i = q.item, r = q.refs;
     const files = [...S.files, ...S.tasks.flatMap(t => t.files.map(f => ({ name: f.name, scope: t.id })))];
@@ -635,7 +644,7 @@
       ['att', 'Attachments', `${files.length} files — notification, defects and tasks`,
         files.map(f => `<div class="file">${icon(fileIcon(f.name))}<a href="#" data-toast="File preview is out of scope for this prototype.">${esc(f.name)}</a><span class="spacer"></span>${chip(f.scope === 'Notification' ? 'Notification' : defName(f.scope))}</div>`).join('')],
       ['hist', 'History', `${S.history.length} events · last update ${S.history[S.history.length - 1].at} by ${who(S.history[S.history.length - 1].who, role)}`,
-        `<table><tbody>${S.history.slice().reverse().map(h => `<tr><td class="cap muted" style="width:170px">${h.at}</td><td class="semi" style="width:170px">${esc(who(h.who, role))}</td><td>${esc(defText(h.text))}</td></tr>`).join('')}</tbody></table>`]
+        `<div class="hist">${S.history.slice().reverse().map(h => `<div class="hist__row"><div class="hist__head"><span class="hist__who">${esc(who(h.who, role))}</span><span class="hist__at">${histAt(h.at)}</span></div><div class="hist__text">${histText(h.text)}</div></div>`).join('')}</div>`]
     ];
     return list.filter(([k]) => !only || only.includes(k)).map(([k, title, meta, content]) => collapsible(k, title, meta, content)).join('');
   }

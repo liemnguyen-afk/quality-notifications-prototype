@@ -118,3 +118,11 @@ body { background: var(--s1); }
 .sl-dadd { grid-column: 2; display: flex; justify-content: flex-end; }
 .sl-dst { grid-column: 3 / span 2; display: flex; align-items: center; gap: 8px; justify-self: start; }
 .sl-dst--btns { justify-self: end; }
+/* History log: name + timestamp, then the change with key terms in bold, rows split by a divider */
+.hist__row { padding: 12px 0 14px; border-bottom: 1px solid var(--b2); }
+.hist__row:first-child { padding-top: 0; }
+.hist__head { display: flex; align-items: baseline; gap: 16px; }
+.hist__who { flex: 1; font-size: 20px; line-height: 28px; font-weight: 300; color: var(--t1); }
+.hist__at { font-size: 12px; line-height: 16px; color: var(--t3); white-space: nowrap; }
+.hist__text { margin-top: 6px; font-size: 14px; line-height: 20px; color: var(--t1); }
+.hist__text b { font-weight: 700; }
