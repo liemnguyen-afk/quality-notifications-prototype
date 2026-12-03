@@ -41,7 +41,7 @@ body { background: var(--s1); }
 .lib .collapser { padding: 0; gap: 10px; }
 .lib .collapser:hover { background: none; }
 .lib .collapser h3 { margin: 0; font-size: 24px; line-height: 36px; font-weight: 700; color: #2f2f2f; }
-.lib .collapser .chev img { width: 24px; transform: none; }
+.lib .collapser .chev img { width: 18px; transform: none; } /* same size as the other section chevrons */
 .lib .collapser.is-open .chev img { transform: rotate(180deg); }
 .lib__sum { margin-top: 20px; display: flex; align-items: center; gap: 4px; font-size: 14px; line-height: 20px; font-weight: 600; color: var(--t1); }
 .lib__sum .link { font-size: 14px; font-weight: 600; color: #0971f1; }
