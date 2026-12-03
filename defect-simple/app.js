@@ -227,6 +227,9 @@
     buyer: [['open', 'All Open', r => r.status !== 'Closed'], ['review', 'Needs My Review', r => r.withBuyer], ['overdue', 'Overdue', r => r.overdue && r.status !== 'Closed'], ['ar', 'Action Required', r => r.status === 'Action Required'], ['closed', 'Closed', r => r.status === 'Closed']],
     supplier: [['open', 'All Open', r => r.status !== 'Closed'], ['mine', 'Needs My Action', r => r.withSupplier], ['overdue', 'Overdue', r => r.overdue && r.status !== 'Closed'], ['ar', 'Action Required', r => r.status === 'Action Required'], ['closed', 'Closed', r => r.status === 'Closed']]
   };
+  // Items in the catalog link to the item record; external items (not in the catalog) are plain text.
+  const EXTERNAL_ITEMS = ['1031', '1024', '1019'];
+  const itemCell = r => EXTERNAL_ITEMS.includes(r.id) ? esc(r.item) : `<a class="id-link id-link--name" href="#" data-toast="Item records are out of scope for this prototype.">${esc(r.item)}</a>`;
   function listPage(role, v) {
     const buyer = role === 'buyer', all = rows(), views = VIEWS[role];
     // The list opens on the view that needs this side: Needs My Review (buyer) / Needs My Action (supplier).
@@ -240,7 +243,7 @@
     // Table structure follows the Clarity data table in Figma (247:77239): titled card, search + filter on the right,
     // rows-per-page footer (no row selection, no Actions column).
     const body = shown.map(r => `<tr class="row-link" data-act="open-qn" data-id="${r.id}">
-        <td><a class="id-link" href="#/${role}/QN-${r.id}" data-act="open-qn" data-id="${r.id}">${r.id}</a></td><td>${esc(r.title)}</td><td>${esc(r.item)}</td><td>${esc(r.supplier)}</td>
+        <td><a class="id-link" href="#/${role}/QN-${r.id}" data-act="open-qn" data-id="${r.id}">${r.id}</a></td><td>${esc(r.title)}</td><td>${itemCell(r)}</td><td><a class="id-link id-link--name" href="#" data-toast="Supplier 360 is out of scope for this prototype.">${esc(r.supplier)}</a></td>
         <td>${chip(r.priority, PRIORITY[r.priority])}</td><td>${r.request}</td><td>${r.due}</td><td>${chip(...listStatus(r.status))}</td>
         <td><a class="id-link" href="#" data-toast="${r.ref.startsWith('ASN') ? 'Advance ship notices' : 'Purchase orders'} are out of scope for this prototype.">${esc(r.ref)}</a></td>
         <td class="dt2-num">${r.defects}</td><td class="dt2-num">${r.tasks}</td></tr>`).join('');

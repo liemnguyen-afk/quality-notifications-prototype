@@ -126,3 +126,5 @@ body { background: var(--s1); }
 .hist__at { font-size: 12px; line-height: 16px; color: var(--t3); white-space: nowrap; }
 .hist__text { margin-top: 6px; font-size: 14px; line-height: 20px; color: var(--t1); }
 .hist__text b { font-weight: 700; }
+/* Supplier and catalog item names in the list: link blue, regular weight */
+.id-link--name { font-weight: 400; }
