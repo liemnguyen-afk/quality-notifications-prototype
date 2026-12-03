@@ -110,5 +110,5 @@ body { background: var(--s1); }
 /* Task titles open the drawer, so they read as links */
 .sl-task__name { display: block; color: var(--link); }
 .sl-task:hover .sl-task__name { text-decoration: underline; }
-/* Section headers (Summary, History…) stay white on hover */
-.collapser:hover { background: var(--s1); }
+/* Section headers (Summary, History…): no hover fill */
+.collapser:hover { background: transparent; }
