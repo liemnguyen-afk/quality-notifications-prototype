@@ -137,3 +137,5 @@ body { background: var(--s1); }
 .resp__head .fact__label { flex: 1; }
 .resp__at { font-size: 12px; line-height: 16px; color: var(--t3); white-space: nowrap; }
 .resp__text { font-size: 14px; line-height: 20px; color: var(--t1); }
+/* Summary: five fields per row, filling the card width */
+.summary-body .facts { grid-template-columns: repeat(5, minmax(0, 1fr)); }
