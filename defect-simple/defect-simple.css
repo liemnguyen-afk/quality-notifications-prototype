@@ -163,3 +163,32 @@ body { background: var(--s1); }
 .sl-task { margin: 0 -12px; padding-left: 12px; padding-right: 12px; transition: background-color .12s ease; }
 .sl-task:hover, .sl-task.is-selected { background: var(--s4); }
 .sl-task:last-child { border-bottom-left-radius: 16px; border-bottom-right-radius: 16px; }
+/* ===== Clarity alignment (values read from 222-Clarity Ai-DLS-C2L instances used in the Figma E2E sections) ===== */
+/* Button — Medium: 32px, radius 10, 16px sides, 14/20 semibold · Small: 28px, radius 8, 12px sides, 12/16 semibold */
+.btn { height: 32px; padding: 0 16px; border-radius: 10px; font-size: 14px; line-height: 20px; font-weight: 600; }
+.btn--sm { height: 28px; padding: 0 12px; border-radius: 8px; font-size: 12px; line-height: 16px; }
+.btn--primary { background: #0059d6; color: #fcfcfd; }
+.btn--outline { background: #ffffff; border-color: #e1e8ef; color: #0059d6; }      /* Primary / Outline */
+.btn--outline:hover { background: #f5f7fa; }
+.btn--critical { background: #ca073e; border-color: #ca073e; color: #fcfcfd; }  /* Critical / Contained */
+.btn--text { color: #0059d6; }                                                   /* Primary / Text */
+/* Chip — Outlined: pill, 1px kind border, tinted fill, regular #1b1f28 text; Small 24px 12/16, Medium 32px 14/20 */
+.chip--o { color: #1b1f28; font-weight: 400; border-width: 1px; border-style: solid; }
+.chip--o.chip--info { background: #daf6ff; border-color: #007ac5; }
+.chip--o.chip--primary { background: #e0efff; border-color: #0971f1; }
+.chip--o.chip--warning { background: #ffe5c8; border-color: #ff9900; }
+.chip--o.chip--critical { background: #ffe0e7; border-color: #e70848; }
+.chip--o.chip--positive { background: #d6fff3; border-color: #008571; }
+.chip--o.chip--default { background: #ebf0f4; border-color: #4f6077; }
+.chip { line-height: 16px; }
+.chip--md { line-height: 20px; }
+/* Alert — Outlined Large: 16px padding, 8px gap, radius 4; Warning/Critical descriptions 12 semibold, Info/Positive 14 regular */
+.alert--lg { padding: 16px; gap: 8px; border-radius: 4px; }
+.alert--lg.alert--warning .alert__desc, .alert--lg.alert--critical .alert__desc { font-size: 12px; line-height: 16px; font-weight: 600; }
+.alert--lg.alert--info .alert__desc, .alert--lg.alert--positive .alert__desc { font-size: 14px; line-height: 20px; font-weight: 400; }
+/* Fields (Select / Text / Text Area / Date) — 40px controls, radius 10, #e1e8ef border; label 12 semibold #1b1f28; value 14 semibold */
+.ctl label { color: #1b1f28; }
+.ctl select, .ctl input[type=text], .ctl input[type=date], .ctl input[type=url], .ctl textarea { border-radius: 10px; border-color: #e1e8ef; }
+.ctl select, .ctl input[type=text], .ctl input[type=date] { height: 40px; padding: 0 16px; font-size: 14px; font-weight: 600; color: #1b1f28; }
+.ctl textarea { border-radius: 10px; font-size: 14px; color: #1b1f28; }
+.modal .ctl select { padding-right: 40px; }
