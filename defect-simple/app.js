@@ -381,7 +381,7 @@
       <div class="ctl${err ? ' has-error' : ''}"><label for="reply-${t.id}">Reply to ${role === 'buyer' ? 'Apex' : 'Acme Motors'}</label>
         <textarea id="reply-${t.id}" data-bind-reply="${t.id}" placeholder="Add a comment for ${role === 'buyer' ? who(t.assignee, 'supplier') : S.qn.reviewer}…">${esc(UI.reply[t.id] || '')}</textarea>
         ${err ? `<span class="err">${esc(err)}</span>` : ''}</div>
-      <div class="tactions"><span class="spacer"></span>${btn('Comment', 'comment', { kind: 'soft', size: 'sm', data: { id: t.id } })}</div></div>`;
+      <div class="tactions"><span class="spacer"></span>${btn('Comment', 'comment', { kind: 'outline', data: { id: t.id } })}</div></div>`;
   }
 
   function response(t) {
@@ -504,7 +504,7 @@
         ${fi('Additional Task Info', q.additional)}</div>`;
     const body = sec('dsec--info', info) + sec('dsec--main', editing ? editor(t) : response(t)) + sec('dsec--comments', comments(t, editing ? 'supplier' : role)) + sec('dsec--att', attachments(t, editing ? 'supplier' : role));
     let foot;
-    if (editing) foot = `<span class="cap muted spacer">Submitting sends ${tn(t)} ${t.status === 'Action Required' ? 'back ' : ''}to Acme Motors for review.${UI.draft.savedAt ? ' Draft saved ' + UI.draft.savedAt + '.' : ''}</span>
+    if (editing) foot = `<span class="cap muted spacer">${UI.draft.savedAt ? 'Draft saved ' + UI.draft.savedAt + '.' : ''}</span>
       ${btn('Cancel', 'close-drawer', { kind: 'text' })}${btn('Save draft', 'save-draft', { kind: 'outline' })}${btn('Submit for review', 'submit-task')}`;
     else if (buyer && t.status === 'In Buyer Review') foot = `<span class="cap muted spacer">Accept closes ${tn(t)}. Send back returns it to Apex with your comment as the reason.</span>
       ${btn('Send back', 'send-back', { kind: 'outline', data: { id: t.id } })}${btn('Accept', 'accept', { data: { id: t.id } })}`;
