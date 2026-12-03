@@ -830,7 +830,7 @@
     'open-qn': d => BUILT.includes(d.id) ? go(`#/${route().role}/QN-${d.id}`) : toast('Only 1042, 1031 and 1028 are built in this prototype.'),
     'open-task'(d) {
       const t = task(d.id); if (!t) return;
-      UI.drawer = t.id; UI.errors = {};
+      UI.drawer = t.id; UI.errors = {}; UI.sessionCmt = {};
       if (route().role === 'supplier' && editable(t)) { if (UI.editing !== t.id) startEdit(t); } else { UI.editing = null; UI.draft = null; }
       render(); const b = document.querySelector('.qn-drawer .drawer__body'); if (b) b.scrollTop = 0;
     },
@@ -842,7 +842,7 @@
       root.querySelector('.collapser').classList.toggle('is-open', open); root.querySelector('.collapser').setAttribute('aria-expanded', String(open));
       root.querySelector('.att-collapse').classList.toggle('is-open', open); root.querySelector('.att-collapse').setAttribute('aria-hidden', String(!open));
     },
-    comment(d) { const r = route().role; if (!postComment(d.id, r)) { UI.errors['reply-' + d.id] = 'Type a comment first.'; render(); return; } delete UI.errors['reply-' + d.id]; commit(); toast('Comment added.'); },
+    comment(d) { const r = route().role, text = postComment(d.id, r); if (text) (UI.sessionCmt || (UI.sessionCmt = {}))[d.id] = text; if (!text) { UI.errors['reply-' + d.id] = 'Type a comment first.'; render(); return; } delete UI.errors['reply-' + d.id]; commit(); toast('Comment added.'); },
     // buyer
     accept(d) {
       const t = task(d.id); postComment(t.id, 'buyer');
@@ -851,7 +851,8 @@
       UI.drawer = null; commit(); toast(`${tn(t)} accepted.${canClose() ? ' Ready to close.' : ''}`);
     },
     'send-back'(d) {
-      const t = task(d.id); const reason = postComment(t.id, 'buyer');
+      // The reason is what's in the reply box, or else the comment the buyer already posted while this drawer was open.
+      const t = task(d.id); const reason = postComment(t.id, 'buyer') || (UI.sessionCmt || {})[t.id];
       if (!reason) { UI.errors['reply-' + t.id] = 'Add a comment — it becomes the reason the supplier sees.'; render(); document.getElementById('reply-' + t.id)?.focus(); return; }
       delete UI.errors['reply-' + t.id];
       t.status = 'Action Required'; t.sentBack = reason; S.qn.submitted = false; if (t.versions[0]) t.versions[0].outcome = `Sent back by ${S.qn.reviewer}: “${reason}”`;
