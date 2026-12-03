@@ -531,9 +531,12 @@
   function tasksCard() { return ''; }
   function defectsList(role) {
     const buyer = role === 'buyer', locked = S.qn.submitted || S.qn.closed;
-    const taskRow = t => `<div class="sl-task${UI.drawer === t.id ? ' is-selected' : ''}" id="task-${t.id}" data-act="open-task" data-id="${t.id}" role="button">
-        <span class="sl-task__title"><span class="sl-task__name">${esc(t.title)}</span><span class="sl-sub">${tn(t)} · ${esc(t.type)}</span></span>
-        <span class="sl-col">${esc(who(t.assignee, role))}</span><span class="sl-col">Due ${day(t.due)}</span><span class="sl-st">${status(t.status)}</span><span class="sl-chev">${icon('chevron-down')}</span></div>`;
+    // Tasks sit in an inset grey table under their parent (Notification or defect): ID, Task, Assigned to, Due date, Status.
+    const shortDate = d => d.replace(/^(\d\d\/\d\d\/)\d\d(\d\d)$/, '$1$2');
+    const taskRow = t => `<div class="sl-task${UI.drawer === t.id ? ' is-selected' : ''}" id="task-${t.id}" data-act="open-task" data-id="${t.id}" role="button" title="${esc(tn(t) + ' · ' + t.type)}">
+        <span class="sl-num">${tn(t).split('.').pop()}</span><span class="sl-task__title"><span class="sl-task__name">${esc(t.title)}</span></span>
+        <span class="sl-col">${esc(who(t.assignee, role))}</span><span class="sl-col">${shortDate(t.due)}</span><span class="sl-st">${status(t.status)}</span><span class="sl-chev">${icon('chevron-down')}</span></div>`;
+    const taskTable = list => list.length ? `<div class="sl-panel"><div class="sl-thead"><span>ID</span><span>Task</span><span>Assigned to</span><span>Due date</span><span>Status</span><span></span></div>${list.map(taskRow).join('')}</div>` : '';
     // "+ Add task" (Figma 324:404): the buyer adds tasks for Apex — on the Notification and on each agreed defect, until closed.
     const addTask = scope => buyer && !S.qn.closed ? `<button class="link sl-add" type="button" data-act="add-rca" data-scope="${scope}">+ Add task</button>` : '';
     const right = d => {
@@ -549,14 +552,14 @@
       const ts = d.response === 'accepted' ? S.tasks.filter(t => t.scope === d.id) : [];
       return `<div class="sl-defect" id="defect-${d.id}">
         <div class="sl-defect__main"><button class="sl-defect__title" type="button" data-act="open-defect" data-id="${d.id}">${defName(d.id)} · ${esc(d.title)}</button><div class="sl-sub">${meta(d)}</div></div>
-        <div class="sl-dadd">${d.response === 'accepted' ? addTask(d.id) : ''}</div>${(() => { const r = right(d); return `<div class="sl-dst${/class="btn/.test(r) ? ' sl-dst--btns' : ''}">${r}</div>`; })()}</div>${ts.map(taskRow).join('')}`;
+        <div class="sl-dadd">${d.response === 'accepted' ? addTask(d.id) : ''}</div>${(() => { const r = right(d); return `<div class="sl-dst${/class="btn/.test(r) ? ' sl-dst--btns' : ''}">${r}</div>`; })()}</div>${taskTable(ts)}`;
     };
     // Notification-level tasks appear once the supplier agrees with any defect; defect tasks only after Agree on that defect.
     const general = visibleTasks().filter(t => t.scope === 'N');
     const vt = visibleTasks(), done = vt.filter(addressed).length;
     const prog = `<span class="sl-prog"><span>${done} of ${vt.length} completed</span><span class="progress"><i style="width:${vt.length ? Math.round(100 * done / vt.length) : 0}%"></i></span></span>`;
     return `<section class="card sl"><div class="sl__head"><h3>Notification Details</h3><span class="spacer"></span>${prog}</div>
-      <div class="sl-defect sl-defect--notif" id="notif-row"><div class="sl-defect__main"><button class="sl-defect__title" type="button" data-act="open-notif">Notification</button><div class="sl-sub">${esc(S.qn.title)}</div></div><div class="sl-dadd">${addTask('N')}</div><div class="sl-dst"></div></div>${general.map(taskRow).join('')}
+      <div class="sl-defect sl-defect--notif" id="notif-row"><div class="sl-defect__main"><button class="sl-defect__title" type="button" data-act="open-notif">Notification</button><div class="sl-sub">${esc(S.qn.title)}</div></div><div class="sl-dadd">${addTask('N')}</div><div class="sl-dst"></div></div>${taskTable(general)}
       ${S.defects.map(row).join('')}</section>`;
   }
 
