@@ -510,12 +510,10 @@
     let foot;
     if (editing) foot = `<span class="cap muted spacer">${UI.draft.savedAt ? 'Draft saved ' + UI.draft.savedAt + '.' : ''}</span>
       ${btn('Cancel', 'close-drawer', { kind: 'text' })}${btn('Save draft', 'save-draft', { kind: 'outline' })}${btn('Submit for review', 'submit-task')}`;
-    else if (buyer && t.status === 'In Buyer Review') foot = `<span class="cap muted spacer">Accept closes ${tn(t)}. Send back returns it to Apex with your comment as the reason.</span>
+    else if (buyer && t.status === 'In Buyer Review') foot = `<span class="spacer"></span>
       ${btn('Send back', 'send-back', { kind: 'outline', data: { id: t.id } })}${btn('Accept', 'accept', { data: { id: t.id } })}`;
     else {
-      const note = t.status === 'Closed' ? 'Accepted — this task is closed.' : t.status === 'In Buyer Review' ? 'Acme Motors is reviewing this task.'
-        : buyer ? 'Waiting on the supplier — nothing to review yet.' : 'Locked — the notification has been submitted.';
-      foot = `<span class="cap muted spacer">${esc(note)}</span>${btn('Close', 'close-drawer', { kind: 'outline' })}`;
+      foot = `<span class="spacer"></span>${btn('Close', 'close-drawer', { kind: 'outline' })}`; // no help text next to the buttons
     }
     return `<div class="scrim" data-act="close-drawer"></div>
     <aside class="drawer qn-drawer${UI.drawerShown === t.id ? ' is-static' : ''}" role="dialog" aria-modal="true" aria-label="${tn(t)} · ${t.type}">
