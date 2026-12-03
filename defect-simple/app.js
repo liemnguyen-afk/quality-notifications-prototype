@@ -208,7 +208,7 @@
   function rows() {
     const liveRow = s => { const prev = S; S = s; try { return liveOf(); } finally { S = prev; } };
     const liveOf = () => ({ id: qid(), live: true, title: S.qn.title, supplier: S.qn.supplier, customer: S.qn.customer, item: S.qn.item.name, po: '5001 / 1', defects: S.defects.length, tasks: visibleTasks().length,
-      status: qnStatus(), withBuyer: !S.qn.closed && (qid() === '1042' /* stays in Needs My Review until closed (Figma v4, step 1) */ || S.qn.submitted || visibleTasks().some(t => t.status === 'In Buyer Review')),
+      status: qnStatus(), withBuyer: !S.qn.closed, // 1042, 1031 and 1028 stay in the buyer's Needs My Review until closed
       withSupplier: supplierTurn(), due: S.qn.due, reviewer: S.qn.reviewer, overdue: qid() === '1031' && !S.qn.closed });
     // List-only fields: request date, reference document (PO or ASN line) and priority.
     const LIST = {

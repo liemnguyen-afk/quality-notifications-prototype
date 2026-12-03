@@ -101,7 +101,8 @@ A lighter version of the defect-response variant, with the same rules (`http://l
 - **Three built notifications.** **1042** — the supplier agrees or disagrees with each defect, as below. **1031** —
   one defect, but no Agree / Disagree: its tasks (and the notification's containment task) are open from the start.
   **1028** — no defects, only the Notification row with three notification-level tasks (Task N1.1–N1.3). Each keeps its
-  own state (`qn-proto-defect-simple-v2`); open them from the list ID links.
+  own state (`qn-proto-defect-simple-v2`); open them from the list ID links. All three sit in the buyer's
+  Needs My Review until closed; on 1031 and 1028 the buyer can add tasks, review, send back and close.
 - **One Defects list.** Each defect is a single row: its title, what failed in one line, and **Disagree / Agree** on the
   right. When the supplier agrees with a defect, its tasks appear indented under it. Each task row shows the task, assignee, due
   date and status, and the whole row opens the task drawer. A disagreed row shows only "Disagreed — reason". The
