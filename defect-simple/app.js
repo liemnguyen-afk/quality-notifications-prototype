@@ -242,7 +242,7 @@
     const PRIORITY = { Critical: 'critical', Major: 'warning', Minor: 'default' };
     // Table structure follows the Clarity data table in Figma (247:77239): titled card, search + filter on the right,
     // rows-per-page footer (no row selection, no Actions column).
-    const body = shown.map(r => `<tr class="row-link" data-act="open-qn" data-id="${r.id}">
+    const body = shown.map(r => `<tr data-id="${r.id}">
         <td><a class="id-link" href="#/${role}/QN-${r.id}" data-act="open-qn" data-id="${r.id}">${r.id}</a></td><td>${esc(r.title)}</td><td>${itemCell(r)}</td><td><a class="id-link id-link--name" href="#" data-toast="Supplier 360 is out of scope for this prototype.">${esc(r.supplier)}</a></td>
         <td>${chip(r.priority, PRIORITY[r.priority])}</td><td>${r.request}</td><td>${r.due}</td><td>${chip(...listStatus(r.status))}</td>
         <td><a class="id-link" href="#" data-toast="${r.ref.startsWith('ASN') ? 'Advance ship notices' : 'Purchase orders'} are out of scope for this prototype.">${esc(r.ref)}</a></td>
