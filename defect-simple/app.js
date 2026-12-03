@@ -506,7 +506,10 @@
         ${fi('Notification Code', q.nd.code)}${fi('Task Title', t.title)}
         ${buyer ? fi('Requested by', t.addedByBuyer ? q.reviewer : q.requestedBy) : fi('Assigned to', who(t.assignee, role))}${fi('Due Date', t.due)}
         ${fi('Additional Task Info', q.additional)}</div>`;
-    const body = sec('dsec--info', info) + sec('dsec--main', editing ? editor(t) : response(t)) + sec('dsec--comments', comments(t, editing ? 'supplier' : role)) + sec('dsec--att', attachments(t, editing ? 'supplier' : role));
+    // The supplier sees Comments only once Acme Motors has commented on this task.
+    const buyerCommented = S.thread.some(m => m.kind === 'msg' && m.scope === t.id && m.org === 'buyer');
+    const showComments = buyer || buyerCommented;
+    const body = sec('dsec--info', info) + sec('dsec--main', editing ? editor(t) : response(t)) + (showComments ? sec('dsec--comments', comments(t, editing ? 'supplier' : role)) : '') + sec('dsec--att', attachments(t, editing ? 'supplier' : role));
     let foot;
     if (editing) foot = `<span class="cap muted spacer">${UI.draft.savedAt ? 'Draft saved ' + UI.draft.savedAt + '.' : ''}</span>
       ${btn('Cancel', 'close-drawer', { kind: 'text' })}${btn('Save draft', 'save-draft', { kind: 'outline' })}${btn('Submit for review', 'submit-task')}`;
