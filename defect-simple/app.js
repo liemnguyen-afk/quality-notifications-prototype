@@ -557,7 +557,7 @@
     // Notification-level tasks appear once the supplier agrees with any defect; defect tasks only after Agree on that defect.
     const general = visibleTasks().filter(t => t.scope === 'N');
     const vt = visibleTasks(), done = vt.filter(addressed).length;
-    const prog = `<span class="sl-prog"><span>${done} of ${vt.length} completed</span><span class="progress"><i style="width:${vt.length ? Math.round(100 * done / vt.length) : 0}%"></i></span></span>`;
+    const prog = `<span class="sl-prog"><span>${done} of ${vt.length} ${vt.length === 1 ? 'task' : 'tasks'} completed</span><span class="progress"><i style="width:${vt.length ? Math.round(100 * done / vt.length) : 0}%"></i></span></span>`;
     return `<section class="card sl"><div class="sl__head"><h3>Notification Details</h3><span class="spacer"></span>${prog}</div>
       <div class="sl-defect sl-defect--notif" id="notif-row"><div class="sl-defect__main"><button class="sl-defect__title" type="button" data-act="open-notif">Notification</button><div class="sl-sub">${esc(S.qn.title)}</div></div><div class="sl-dadd">${addTask('N')}</div><div class="sl-dst"></div></div>${taskTable(general)}
       ${S.defects.map(row).join('')}</section>`;
