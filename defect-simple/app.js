@@ -255,7 +255,7 @@
           <div class="dt2__tools">
             <label class="dt2-search">${icon('global-search')}<input id="q-${role}" data-bind="q.${role}" value="${esc(UI.q[role])}" placeholder="Search" aria-label="Search ID, supplier, item, reference"></label>
             <button class="dt2-iconbtn" type="button" data-toast="Filters are out of scope for this prototype." aria-label="Filter" title="Filter">${sicon('filter-list')}</button></div>
-          <div class="dt2-grid"><table><thead><tr><th>ID</th><th>Description</th><th>Item</th><th>Supplier</th><th>Defect Priority</th><th>Request Date</th><th>Due Date</th><th>Status</th><th>Reference</th><th class="dt2-num">Defects</th><th class="dt2-num">Tasks</th></tr></thead>
+          <div class="dt2-grid"><table><thead><tr><th>ID</th><th>Description</th><th>Item</th><th>Supplier</th><th>Priority</th><th>Request Date</th><th>Due Date</th><th>Status</th><th>Reference</th><th class="dt2-num">Defects</th><th class="dt2-num">Tasks</th></tr></thead>
             <tbody>${body || `<tr><td colspan="11" class="empty">No notifications in this view.</td></tr>`}</tbody></table></div>
           <div class="dt2-foot"><span class="dt2-rpp">Rows per page: <b>10${sicon('arrow-dropdown')}</b></span><span>${shown.length ? 1 : 0}-${shown.length} of ${shown.length}</span>
             <span class="dt2-nav"><button class="cui-icon-btn" type="button" disabled aria-label="Previous page">${sicon('chev-left')}</button><button class="cui-icon-btn" type="button" disabled aria-label="Next page">${sicon('chev-right')}</button></span></div>
