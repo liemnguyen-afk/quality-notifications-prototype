@@ -336,6 +336,9 @@
     const meta = `${buyer ? q.supplier : q.customer} · ${i.name} · Due ${q.due}`;
     const refL = L(q.refMain, `${q.refMain.startsWith('ASN') ? 'Advance ship notices' : 'Purchase orders'} are out of scope for this prototype.`);
     const insp = q.inspLink ? `<a href="${INSPECTION_URL[role]}" target="_blank" rel="noopener">${q.refs.inspection}</a>` : L(q.refs.inspection, 'Only inspection QI-001 is built in the inspection prototype.');
+    // Priority matches the list's Priority column (Critical / Major / Minor).
+    const PRI = { '1042': 'Major', '1031': 'Major', '1028': 'Minor' }, priority = PRI[qid()] || 'Major';
+    const pri = f('Priority', chip(priority, { Critical: 'critical', Major: 'warning', Minor: 'default' }[priority]));
     const due = f('Due date', q.due, q.closed ? 'Closed ' + date(q.closedAt) : q.dueHint, { crit: !q.closed && /^Overdue/.test(q.dueHint) });
     // Summary (both sides): the other party and their contact side by side, then Item, Reference, Inspection ID;
     // Complaint Qty, Assigned to (the buyer-side assignee) and Due date on a second row.
@@ -347,7 +350,8 @@
         ${f('Inspection ID', insp)}
         ${f('Complaint Qty', esc(i.complaintQty), '', { row2: true })}
         ${f('Assigned to', L(q.assignedTo || q.reviewer, 'Reassigning is out of scope here — see the full prototype.'), 'Requested by ' + q.requestedBy)}
-        ${due}`
+        ${due}
+        ${pri}`
       : `${f('Customer', L(q.customer, 'Customer profile is out of scope for this prototype.'))}
         ${f('Customer contact', L(q.reviewer, q.contactEmail), q.contactEmail)}
         ${f('Item', esc(i.name))}
@@ -355,7 +359,8 @@
         ${f('Inspection ID', insp)}
         ${f('Complaint Qty', esc(i.complaintQty), '', { row2: true })}
         ${f('Assigned to', esc(q.assignedTo || q.reviewer))}
-        ${due}`}
+        ${due}
+        ${pri}`}
     </div>
     ${q.submitted ? `<div class="cap muted">Supplier resolution summary: “${esc(q.resolutionSummary)}”</div>` : ''}</div>`);
   }
