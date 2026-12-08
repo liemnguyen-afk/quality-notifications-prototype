@@ -664,7 +664,7 @@
     const reply = S.qn.closed ? '' : `<div class="ctl${err ? ' has-error' : ''}" style="margin-top:16px"><label for="reply-N">Add a comment</label>
         <textarea id="reply-N" rows="3" data-bind-reply="N" placeholder="Comment for ${role === 'buyer' ? 'Apex' : 'Acme Motors'}…">${esc(UI.reply.N || '')}</textarea>${err ? `<span class="help">${esc(err)}</span>` : ''}</div>
       <div class="tactions" style="margin-top:12px"><span class="spacer"></span>${btn('Comment', 'comment', { kind: 'outline', data: { id: 'N' } })}</div>`;
-    return collapsible('comments', `Comments${ms.length ? ` (${ms.length})` : ''}`, '', list + reply);
+    return collapsible('comments', 'Comments', '', list + reply);
   }
   function sections(role, only) {
     const q = S.qn, i = q.item, r = q.refs;
