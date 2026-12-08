@@ -192,3 +192,8 @@ body { background: var(--s1); }
 .ctl select, .ctl input[type=text], .ctl input[type=date] { height: 40px; padding: 0 16px; font-size: 14px; font-weight: 600; color: #1b1f28; }
 .ctl textarea { border-radius: 10px; font-size: 14px; color: #1b1f28; }
 .modal .ctl select { padding-right: 40px; }
+/* CSP customer selector under the sub-nav (right-aligned) */
+.cust-bar { display: flex; align-items: center; justify-content: flex-end; gap: 12px; padding: 16px 20px 0; background: var(--s1); }
+.cust-bar label { font-size: 14px; line-height: 20px; color: #1b1f28; }
+.cust-select { position: relative; }
+.cust-select select { appearance: none; -webkit-appearance: none; width: 240px; height: 32px; padding: 0 36px 0 10px; border: 1px solid #e1e8ef; border-radius: 4px; background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 16 16'%3E%3Cpath d='M3.5 6l4.5 4.5L12.5 6' fill='none' stroke='%231d2433' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right 10px center / 16px; font: inherit; font-size: 14px; color: #1b1f28; }

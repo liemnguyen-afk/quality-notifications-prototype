@@ -187,12 +187,13 @@
     const links = ['Home', 'Profile', 'Orders', 'Service/Time Sheets', 'ASN', 'Invoices', 'Catalogs', 'Business Performance', 'Sourcing', 'Add-ons', 'Quality', 'Setup'];
     return `<header class="csp-header"><div class="csp-header__bar">
         <span class="logo">${icon('csp-logo', 'Coupa')}</span><span class="portal">Supplier Portal</span><span class="spacer"></span>
-        <span class="cap muted">Customer:</span><button class="link" type="button" data-toast="Customer switching is out of scope — this demo is Acme Motors.">Acme Motors</button>
         <button class="semi" type="button" data-toast="Notifications are out of scope for this prototype.">Notifications · 3</button>
         <span class="avatar" title="J. Ortiz, Quality Specialist">JO</span></div>
       <nav class="csp-nav">${links.map(l => l === 'Quality' ? `<button class="is-active" type="button" data-href="#/supplier">Quality</button>`
         : `<button type="button" data-toast="${esc(l)} is out of scope for this prototype.">${esc(l)}</button>`).join('')}</nav></header>`;
   }
+  // CSP: "Select customer" sits under the sub-nav on every supplier screen (as in the Coupa Supplier Portal).
+  const custBar = () => `<div class="cust-bar"><label for="cust-select">Select customer</label><div class="cust-select"><select id="cust-select" data-customer="1">${['Acme Motors', 'Northwind Trucks'].map(c => `<option${c === 'Acme Motors' ? ' selected' : ''}>${c}</option>`).join('')}</select></div></div>`;
   const subnav = role => `<div class="subnav"><button type="button" data-ext="${INSPECTIONS_LIST_URL[role]}">Inspections</button><button class="is-active" type="button" data-href="#/${role}">Defect Notifications</button></div>`;
   const footer = () => `<footer class="footer">${icon('footer-logo', 'Coupa')}<div>Business Spend Management  •  English  •  Accessibility  •  Coupa Cares</div></footer>`;
   function viewAs(role) {
@@ -247,7 +248,7 @@
         <td>${chip(r.priority, PRIORITY[r.priority])}</td><td>${r.request}</td><td>${r.due}</td><td>${chip(...listStatus(r.status))}</td>
         <td><a class="id-link" href="#" data-toast="${r.ref.startsWith('ASN') ? 'Advance ship notices' : 'Purchase orders'} are out of scope for this prototype.">${esc(r.ref)}</a></td>
         <td class="dt2-num">${r.defects}</td><td class="dt2-num">${r.tasks}</td></tr>`).join('');
-    return `<div class="page">${buyer ? buyerHeader() : cspHeader()}${subnav(role)}
+    return `<div class="page">${buyer ? buyerHeader() : cspHeader()}${subnav(role)}${buyer ? '' : custBar()}
       <main class="body"><h1>Defect Notifications</h1>
         <div class="view-tabs" role="tablist">${views.map(([k, l, f]) => `<button type="button" role="tab" aria-selected="${k === view[0]}" class="view-tab${k === view[0] ? ' is-active' : ''}" data-href="#/${role}?v=${k}">${l}<span class="badge">${all.filter(f).length}</span></button>`).join('')}</div>
         <section class="dt2">
@@ -688,7 +689,7 @@
 
   function detailPage(role) {
     const buyer = role === 'buyer', q = S.qn;
-    return `<div class="page">${buyer ? buyerHeader() : cspHeader()}${subnav(role)}
+    return `<div class="page">${buyer ? buyerHeader() : cspHeader()}${subnav(role)}${buyer ? '' : custBar()}
       <main class="body">
         <div class="page-heading"><h1>Quality Notification #${qid()} · ${esc(q.title)}</h1>${status(qnStatus(), true)}</div>
         ${banner(role)}${facts(role)}${defectsList(role)}${attLibrary(role)}${sections(role, ['hist'])}
@@ -984,6 +985,7 @@
     setPath(b, el.value); if (b.startsWith('q.')) render();
   });
   document.addEventListener('change', ev => {
+    if (ev.target.dataset && ev.target.dataset.customer) { const sel = ev.target; if (sel.value !== 'Acme Motors') { toast(`Only Acme Motors is built in this prototype — ${sel.value} is out of scope.`); sel.value = 'Acme Motors'; } return; }
     const el = ev.target;
     if (el.dataset.upload) { uploadFiles(el.dataset.upload, [...el.files]); return; }
     if (el.dataset.libUpload) { const role = route().role, picked = [...el.files]; if (!picked.length) return;
