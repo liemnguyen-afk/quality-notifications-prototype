@@ -655,6 +655,17 @@
     let out = main.replace(/(Task [DN]\d+\.\d+|Defect \d+|QN-\d+|QI-\d+|\b\d{4}\b(?= )|[\w.-]+\.(?:pdf|xlsx?|csv|docx?|jpe?g|png|zip)\b|https?:\/\/\S+|Apex Exhaust Systems|ERP)/g, '<b>$1</b>');
     return out + (rest.length ? ` — <b>${rest.join(' — ')}</b>` : '');
   }
+  // Notification-level Comments, collapsed by default, above History: messages in the History-log layout + a reply box.
+  function notifComments(role) {
+    const ms = S.thread.filter(m => m.kind === 'msg' && m.scope === 'N');
+    const name = m => role === 'buyer' ? (m.org === 'supplier' ? `${m.who} · Apex` : m.who) : (m.org === 'supplier' ? `${m.who} (you)` : `${m.who} · Acme Motors`);
+    const err = UI.errors['reply-N'];
+    const list = ms.length ? `<div class="hist">${ms.slice().reverse().map(m => `<div class="hist__row"><div class="hist__head"><span class="hist__who">${esc(name(m))}</span><span class="hist__at">on ${esc(m.at)}</span></div><div class="hist__text">${esc(m.text)}</div></div>`).join('')}</div>` : '<div class="cap muted">No comments yet.</div>';
+    const reply = S.qn.closed ? '' : `<div class="ctl${err ? ' has-error' : ''}" style="margin-top:16px"><label for="reply-N">Add a comment</label>
+        <textarea id="reply-N" rows="3" data-bind-reply="N" placeholder="Comment for ${role === 'buyer' ? 'Apex' : 'Acme Motors'}…">${esc(UI.reply.N || '')}</textarea>${err ? `<span class="help">${esc(err)}</span>` : ''}</div>
+      <div class="tactions" style="margin-top:12px"><span class="spacer"></span>${btn('Comment', 'comment', { kind: 'outline', data: { id: 'N' } })}</div>`;
+    return collapsible('comments', `Comments${ms.length ? ` (${ms.length})` : ''}`, '', list + reply);
+  }
   function sections(role, only) {
     const q = S.qn, i = q.item, r = q.refs;
     const files = [...S.files, ...S.tasks.flatMap(t => t.files.map(f => ({ name: f.name, scope: t.id })))];
@@ -697,7 +708,7 @@
     return `<div class="page">${buyer ? buyerHeader() : cspHeader()}${subnav(role)}${buyer ? '' : custBar()}
       <main class="body">
         <div class="page-heading"><h1>Quality Notification #${qid()} · ${esc(q.title)}</h1>${status(qnStatus(), true)}</div>
-        ${banner(role)}${facts(role)}${defectsList(role)}${attLibrary(role)}${sections(role, ['hist'])}
+        ${banner(role)}${facts(role)}${defectsList(role)}${attLibrary(role)}${notifComments(role)}${sections(role, ['hist'])}
       </main>${actionBar(role)}${footer()}</div>${drawer(role)}`;
   }
 
