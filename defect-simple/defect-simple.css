@@ -221,7 +221,7 @@ body { background: var(--s1); }
 .sl-caret:hover { background: var(--s3); }
 .sl-caret img { width: 20px; height: 20px; transform: rotate(-90deg); transition: transform .15s ease; }
 .sl-caret.is-open img { transform: none; }
-.sl-child { padding: 16px 16px 24px; border-bottom: 1px solid var(--b2); }
+.sl-child { padding: 16px 24px 24px 60px; border-bottom: 1px solid var(--b2); } /* left edge = Type column */
 .sl-child.is-collapsed { display: none; }
 .sl-child .sl-panel { margin: 0; }
 .sl-empty { padding: 16px 0; font-size: 14px; color: var(--t3); }
