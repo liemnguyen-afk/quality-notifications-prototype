@@ -348,7 +348,7 @@
         ${f('Item', esc(i.name))}
         ${f('Reference', refL)}
         ${f('Inspection ID', insp)}
-        ${f('Complaint Qty', esc(i.complaintQty), '', { row2: true })}
+        ${f('Complaint Qty', esc(String(i.complaintQty).replace(/\s*[A-Za-z]+$/, '')), '', { row2: true })}
         ${f('Assigned to', L(q.assignedTo || q.reviewer, 'Reassigning is out of scope here — see the full prototype.'), 'Requested by ' + q.requestedBy)}
         ${due}
         ${pri}`
@@ -357,7 +357,7 @@
         ${f('Item', esc(i.name))}
         ${f('Reference', refL)}
         ${f('Inspection ID', insp)}
-        ${f('Complaint Qty', esc(i.complaintQty), '', { row2: true })}
+        ${f('Complaint Qty', esc(String(i.complaintQty).replace(/\s*[A-Za-z]+$/, '')), '', { row2: true })}
         ${f('Assigned to', esc(q.assignedTo || q.reviewer))}
         ${due}
         ${pri}`}
