@@ -208,3 +208,29 @@ body { background: var(--s1); }
 .sl-menu button { text-align: left; padding: 8px 12px; border-radius: 6px; font-size: 14px; line-height: 20px; color: #1b1f28; }
 .sl-menu button:hover { background: #f5f7fa; }
 .sl-nomatch { padding: 0 24px 16px; font-size: 14px; color: var(--t3); }
+/* ===== Notification Details as a parent table (Figma 1024:6053) ===== */
+.sl-table { border-top: 1px solid var(--b2); }
+.sl-phead, .sl-prow { display: grid; grid-template-columns: 32px minmax(0, 1.2fr) minmax(0, 1.2fr) 180px minmax(200px, auto); gap: 16px; align-items: center; padding: 0 24px 0 12px; }
+.sl-phead { height: 52px; font-size: 14px; line-height: 20px; font-weight: 700; color: #1b1f28; border-bottom: 1px solid var(--b2); }
+.sl-prow { min-height: 52px; padding-top: 8px; padding-bottom: 8px; border-bottom: 1px solid var(--b2); }
+.sl-pact { justify-self: end; display: flex; align-items: center; gap: 8px; }
+.sl-pdesc { font-size: 14px; line-height: 20px; color: #1b1f28; }
+.sl-pdesc .crit { color: var(--alert-critical); }
+.sl-ptype .sl-defect__title { font-size: 16px; line-height: 24px; }
+.sl-caret { width: 28px; height: 28px; display: grid; place-items: center; border-radius: 6px; }
+.sl-caret:hover { background: var(--s3); }
+.sl-caret img { width: 20px; height: 20px; transform: rotate(-90deg); transition: transform .15s ease; }
+.sl-caret.is-open img { transform: none; }
+.sl-child { padding: 16px 16px 24px; border-bottom: 1px solid var(--b2); }
+.sl-child.is-collapsed { display: none; }
+.sl-child .sl-panel { margin: 0; }
+.sl-empty { padding: 16px 0; font-size: 14px; color: var(--t3); }
+/* pagination footer */
+.sl-foot { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 16px; padding: 16px 24px; font-size: 14px; color: #3b4758; }
+.sl-foot__count { display: flex; align-items: center; gap: 8px; }
+.sl-refresh { width: 28px; height: 28px; border-radius: 8px; }
+.sl-pages { display: flex; align-items: center; gap: 8px; }
+.sl-pagebox { min-width: 40px; height: 40px; display: grid; place-items: center; border: 1px solid #e1e8ef; border-radius: 10px; color: #1b1f28; }
+.sl-rpp { justify-self: end; display: flex; align-items: center; gap: 8px; }
+.sl-rppbox { height: 40px; min-width: 88px; padding: 0 12px; display: inline-flex; align-items: center; justify-content: space-between; gap: 8px; border: 1px solid #e1e8ef; border-radius: 10px; color: #1b1f28; }
+.sl-rppbox img { width: 18px; }

@@ -536,46 +536,57 @@
 
   function tasksCard() { return ''; }
   function defectsList(role) {
+    // Notification Details (Figma 1024:6053): Clarity-style parent table — Type · Description · Status · Action — where
+    // one parent at a time expands its grey child table of tasks; toolbar on top, pagination at the bottom.
     const buyer = role === 'buyer', locked = S.qn.submitted || S.qn.closed;
-    // Tasks sit in an inset grey table under their parent (Notification or defect): ID, Task, Assigned to, Due date, Status.
     const shortDate = d => d.replace(/^(\d\d\/\d\d\/)\d\d(\d\d)$/, '$1$2');
+    const tq = (UI.q.task || '').trim().toLowerCase();
+    const matches = t => !tq || [t.title, t.type, who(t.assignee, role), tn(t)].join(' ').toLowerCase().includes(tq);
     const taskRow = t => `<div class="sl-task${UI.drawer === t.id ? ' is-selected' : ''}" id="task-${t.id}" data-act="open-task" data-id="${t.id}" role="button" title="${esc(tn(t) + ' · ' + t.type)}">
         <span class="sl-num">${tn(t).split('.').pop()}</span><span class="sl-task__title"><span class="sl-task__name">${esc(t.title)}</span></span>
         <span class="sl-col">${esc(t.type)}</span><span class="sl-col">${esc(who(t.assignee, role))}</span><span class="sl-col">${shortDate(t.due)}</span><span class="sl-st">${status(t.status)}</span><span class="sl-chev">${icon('chevron-down')}</span></div>`;
-    // Toolbar (Clarity Data Table "Filter bar"): Search tasks, Filter, 3-dot more actions.
-    const tq = (UI.q.task || '').trim().toLowerCase();
-    const matches = t => !tq || [t.title, t.type, who(t.assignee, role), tn(t)].join(' ').toLowerCase().includes(tq);
-    const taskTable = list => (list = list.filter(matches)).length ? `<div class="sl-panel"><div class="sl-thead"><span>ID</span><span>Task</span><span>Type</span><span>Assigned to</span><span>Due date</span><span>Status</span><span></span></div>${list.map(taskRow).join('')}</div>` : '';
-    // "+ Add task" (Figma 324:404): the buyer adds tasks for Apex — on the Notification and on each agreed defect, until closed.
+    const expanded = UI.expanded === undefined ? 'N' : UI.expanded;
+    const panel = (key, list, empty) => {
+      const rows = list.filter(matches), open = expanded === key;
+      const body = rows.length ? `<div class="sl-thead"><span>ID</span><span>Task</span><span>Type</span><span>Assigned to</span><span>Due date</span><span>Status</span><span></span></div>${rows.map(taskRow).join('')}`
+        : `<div class="sl-empty">${esc(tq && list.length ? `No tasks match “${UI.q.task}”.` : empty)}</div>`;
+      return `<div class="sl-child${open ? '' : ' is-collapsed'}"${open ? '' : ' aria-hidden="true"'}><div class="sl-panel">${body}</div></div>`;
+    };
     const addTask = scope => buyer && !S.qn.closed ? `<button class="link sl-add" type="button" data-act="add-rca" data-scope="${scope}">+ Add task</button>` : '';
-    const right = d => {
-      if (!responds()) return ''; // 1031: no Agree / Disagree — the defect's tasks are already open
-      const [l, k] = defectStatus(d, role);
-      if (!buyer && d.response === 'pending' && !locked) return btn('Disagree', 'reject-defect', { kind: 'outline', size: 'sm', data: { id: d.id } }) + btn('Agree', 'accept-defect', { size: 'sm', data: { id: d.id } });
-      if (buyer && d.response === 'rejected' && !d.buyer && !S.qn.closed) return btn('Dispute', 'dispute-defect', { kind: 'outline', size: 'sm', data: { id: d.id } }) + btn('Accept disagreement', 'accept-rejection', { size: 'sm', data: { id: d.id } });
-      return chip(l, k);
+    const action = d => {
+      if (responds() && !buyer && d.response === 'pending' && !locked) return btn('Disagree', 'reject-defect', { kind: 'outline', size: 'sm', data: { id: d.id } }) + btn('Agree', 'accept-defect', { size: 'sm', data: { id: d.id } });
+      if (responds() && buyer && d.response === 'rejected' && !d.buyer && !S.qn.closed) return btn('Dispute', 'dispute-defect', { kind: 'outline', size: 'sm', data: { id: d.id } }) + btn('Accept disagreement', 'accept-rejection', { size: 'sm', data: { id: d.id } });
+      return d.response === 'accepted' ? addTask(d.id) : '';
     };
-    const meta = d => d.response === 'rejected' ? `<span class="crit">Disagreed — ${esc(d.reason)}</span>`
+    const desc = d => d.response === 'rejected' ? `<span class="crit">Disagreed — ${esc(d.reason)}</span>`
       : d.dispute && d.response === 'pending' ? `<span class="crit">Disputed: “${esc(d.dispute)}”</span>` : esc(d.short);
-    const row = d => {
+    const caret = key => `<button class="sl-caret${expanded === key ? ' is-open' : ''}" type="button" data-act="toggle-parent" data-k="${key}" aria-expanded="${expanded === key}" aria-label="${expanded === key ? 'Collapse' : 'Expand'} tasks">${sicon('arrow-dropdown')}</button>`;
+    const parent = (key, id, title, titleAct, description, st, act) => `<div class="sl-prow${expanded === key ? ' is-open' : ''}" id="${id}">
+        ${caret(key)}<span class="sl-ptype"><button class="sl-defect__title" type="button" ${titleAct}>${title}</button></span>
+        <span class="sl-pdesc">${description}</span><span class="sl-pst">${st}</span><span class="sl-pact">${act}</span></div>`;
+    const notifTasks = visibleTasks().filter(t => t.scope === 'N');
+    const rows = [parent('N', 'notif-row', 'Notification', 'data-act="open-notif"', esc(S.qn.title), status(qnStatus()), addTask('N'))
+      + panel('N', notifTasks, 'No notification tasks yet.')];
+    for (const d of S.defects) {
+      const [l, k] = defectStatus(d, role);
       const ts = d.response === 'accepted' ? S.tasks.filter(t => t.scope === d.id) : [];
-      return `<div class="sl-defect" id="defect-${d.id}">
-        <div class="sl-defect__main"><button class="sl-defect__title" type="button" data-act="open-defect" data-id="${d.id}">${defName(d.id)} · ${esc(d.title)}</button><div class="sl-sub">${meta(d)}</div></div>
-        <div class="sl-dadd">${d.response === 'accepted' ? addTask(d.id) : ''}</div>${(() => { const r = right(d); return `<div class="sl-dst${/class="btn/.test(r) ? ' sl-dst--btns' : ''}">${r}</div>`; })()}</div>${taskTable(ts)}`;
-    };
-    // Notification-level tasks appear once the supplier agrees with any defect; defect tasks only after Agree on that defect.
-    const general = visibleTasks().filter(t => t.scope === 'N');
-    const vt = visibleTasks(), done = vt.filter(addressed).length;
-    const prog = `<span class="sl-prog"><span>${done} of ${vt.length} ${vt.length === 1 ? 'task' : 'tasks'} completed</span><span class="progress"><i style="width:${vt.length ? Math.round(100 * done / vt.length) : 0}%"></i></span></span>`;
+      const empty = d.response === 'rejected' ? `No tasks — ${buyer ? 'Apex' : 'you'} disagreed with this defect.` : buyer ? 'Tasks open once Apex agrees with this defect.' : 'Agree with this defect to open its tasks.';
+      rows.push(parent(d.id, `defect-${d.id}`, `${defName(d.id)} · ${esc(d.title)}`, `data-act="open-defect" data-id="${d.id}"`, desc(d), responds() ? chip(l, k) : '', action(d)) + panel(d.id, ts, empty));
+    }
     const more = UI.tasksMore ? `<div class="sl-menu" role="menu"><button type="button" role="menuitem" data-act="tasks-menu" data-k="Export tasks (CSV)">Export tasks (CSV)</button><button type="button" role="menuitem" data-act="tasks-menu" data-k="Print">Print</button></div>` : '';
     const tools = `<div class="sl-tools"><label class="dt2-search sl-search">${icon('global-search')}<input id="q-task" data-bind="q.task" value="${esc(UI.q.task || '')}" placeholder="Search tasks" aria-label="Search tasks"></label>
       <button class="btn btn--outline sl-filter" type="button" data-toast="Filters are out of scope for this prototype.">${sicon('filter-list')}Filter</button>
       <div class="sl-more"><button class="dt2-iconbtn" type="button" data-act="tasks-more" aria-haspopup="menu" aria-expanded="${!!UI.tasksMore}" aria-label="More actions" title="More actions">${sicon('more-vert')}</button>${more}</div></div>`;
-    const anyHit = !tq || visibleTasks().some(matches);
-    return `<section class="card sl"><div class="sl__head"><h3>Notification Details</h3><span class="spacer"></span>${prog}</div>${tools}${anyHit ? '' : `<div class="sl-nomatch">No tasks match “${esc(UI.q.task)}”.</div>`}
-      <div class="sl-defect sl-defect--notif" id="notif-row"><div class="sl-defect__main"><button class="sl-defect__title" type="button" data-act="open-notif">Notification</button><div class="sl-sub">${esc(S.qn.title)}</div></div><div class="sl-dadd">${addTask('N')}</div><div class="sl-dst"></div></div>${taskTable(general)}
-      ${S.defects.map(row).join('')}</section>`;
+    const n = rows.length;
+    const pager = `<div class="sl-foot"><span class="sl-foot__count">Showing 1 - ${n} out of ${n}<button class="dt2-iconbtn sl-refresh" type="button" data-toast="Refreshed." aria-label="Refresh" title="Refresh">${sicon('retry')}</button></span>
+      <span class="sl-pages"><button class="cui-icon-btn" type="button" disabled aria-label="First page">${sicon('page-first')}</button><button class="cui-icon-btn" type="button" disabled aria-label="Previous page">${sicon('chev-left')}</button>
+        <span>Page</span><span class="sl-pagebox">1</span><span>of 1</span>
+        <button class="cui-icon-btn" type="button" disabled aria-label="Next page">${sicon('chev-right')}</button><button class="cui-icon-btn" type="button" disabled aria-label="Last page">${sicon('page-last')}</button></span>
+      <span class="sl-rpp">Rows per page: <button class="sl-rppbox" type="button" data-toast="Changing rows per page is out of scope for this prototype.">10${sicon('arrow-dropdown')}</button></span></div>`;
+    return `<section class="card sl"><div class="sl__head"><h3>Notification Details</h3></div>${tools}
+      <div class="sl-table"><div class="sl-phead"><span></span><span>Type</span><span>Description</span><span>Status</span><span class="sl-pact">Action</span></div>${rows.join('')}</div>${pager}</section>`;
   }
+
 
   // Defect details in the drawer, so the page stays a short list.
   function defectDrawer(role) {
@@ -782,7 +793,7 @@
   function defaultsFor(role) {
     // Open the task that needs this side's attention, as frames 02b / 05b show.
     // Nothing opens on arrival; the banner links to the task that needs this side's attention.
-    UI.open = {}; UI.editing = null; UI.draft = null; UI.errors = {}; UI.sections = { summary: true }; UI.drawer = null;
+    UI.open = {}; UI.editing = null; UI.draft = null; UI.errors = {}; UI.sections = { summary: true }; UI.drawer = null; UI.expanded = undefined; // Notification row starts expanded
   }
   let lastRoute = '';
   function render() {
@@ -860,7 +871,7 @@
     'open-qn': d => BUILT.includes(d.id) ? go(`#/${route().role}/QN-${d.id}`) : toast('Only 1042, 1031 and 1028 are built in this prototype.'),
     'open-task'(d) {
       const t = task(d.id); if (!t) return;
-      UI.drawer = t.id; UI.errors = {}; UI.sessionCmt = {};
+      UI.expanded = t.scope; UI.drawer = t.id; UI.errors = {}; UI.sessionCmt = {};
       if (route().role === 'supplier' && editable(t)) { if (UI.editing !== t.id) startEdit(t); } else { UI.editing = null; UI.draft = null; }
       render(); const b = document.querySelector('.qn-drawer .drawer__body'); if (b) b.scrollTop = 0;
     },
@@ -964,13 +975,14 @@
       UI.modal = null; commit(); toast(`${qid()} submitted to Acme Motors.`);
     },
     // defect responses (supplier) and decisions on rejections (buyer)
+    'toggle-parent'(d) { const cur = UI.expanded === undefined ? 'N' : UI.expanded; UI.expanded = cur === d.k ? null : d.k; render(); },
     'tasks-more'() { UI.tasksMore = !UI.tasksMore; render(); },
     'tasks-menu'(d) { UI.tasksMore = false; render(); toast(`${d.k} is out of scope for this prototype.`); },
     'open-notif'() { UI.drawer = 'N'; UI.editing = null; UI.draft = null; UI.errors = {}; render(); },
     'open-defect'(d) { UI.drawer = d.id; UI.editing = null; UI.draft = null; UI.errors = {}; render(); },
     'goto-defect'(d) { const el = document.getElementById('defect-' + d.id); if (el) el.scrollIntoView({ block: 'start', behavior: 'smooth' }); },
     'accept-defect'(d) {
-      const x = defect(d.id); Object.assign(x, { response: 'accepted', reason: '', note: '', files: [], dispute: '', buyer: null });
+      const x = defect(d.id); UI.expanded = x.id; Object.assign(x, { response: 'accepted', reason: '', note: '', files: [], dispute: '', buyer: null });
       x.respondedAt = date(log('J. Ortiz (Apex)', `Agreed with ${defName(x.id)} · ${x.title}`, x.id));
       if (UI.drawer === x.id) UI.drawer = null; commit(); toast(`Agreed with ${defName(x.id)} — ${S.tasks.filter(t => t.scope === x.id).length} task${S.tasks.filter(t => t.scope === x.id).length === 1 ? '' : 's'} opened.`);
     },
