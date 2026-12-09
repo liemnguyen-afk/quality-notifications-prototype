@@ -542,7 +542,10 @@
     const taskRow = t => `<div class="sl-task${UI.drawer === t.id ? ' is-selected' : ''}" id="task-${t.id}" data-act="open-task" data-id="${t.id}" role="button" title="${esc(tn(t) + ' · ' + t.type)}">
         <span class="sl-num">${tn(t).split('.').pop()}</span><span class="sl-task__title"><span class="sl-task__name">${esc(t.title)}</span></span>
         <span class="sl-col">${esc(t.type)}</span><span class="sl-col">${esc(who(t.assignee, role))}</span><span class="sl-col">${shortDate(t.due)}</span><span class="sl-st">${status(t.status)}</span><span class="sl-chev">${icon('chevron-down')}</span></div>`;
-    const taskTable = list => list.length ? `<div class="sl-panel"><div class="sl-thead"><span>ID</span><span>Task</span><span>Type</span><span>Assigned to</span><span>Due date</span><span>Status</span><span></span></div>${list.map(taskRow).join('')}</div>` : '';
+    // Toolbar (Clarity Data Table "Filter bar"): Search tasks, Filter, 3-dot more actions.
+    const tq = (UI.q.task || '').trim().toLowerCase();
+    const matches = t => !tq || [t.title, t.type, who(t.assignee, role), tn(t)].join(' ').toLowerCase().includes(tq);
+    const taskTable = list => (list = list.filter(matches)).length ? `<div class="sl-panel"><div class="sl-thead"><span>ID</span><span>Task</span><span>Type</span><span>Assigned to</span><span>Due date</span><span>Status</span><span></span></div>${list.map(taskRow).join('')}</div>` : '';
     // "+ Add task" (Figma 324:404): the buyer adds tasks for Apex — on the Notification and on each agreed defect, until closed.
     const addTask = scope => buyer && !S.qn.closed ? `<button class="link sl-add" type="button" data-act="add-rca" data-scope="${scope}">+ Add task</button>` : '';
     const right = d => {
@@ -564,7 +567,12 @@
     const general = visibleTasks().filter(t => t.scope === 'N');
     const vt = visibleTasks(), done = vt.filter(addressed).length;
     const prog = `<span class="sl-prog"><span>${done} of ${vt.length} ${vt.length === 1 ? 'task' : 'tasks'} completed</span><span class="progress"><i style="width:${vt.length ? Math.round(100 * done / vt.length) : 0}%"></i></span></span>`;
-    return `<section class="card sl"><div class="sl__head"><h3>Notification Details</h3><span class="spacer"></span>${prog}</div>
+    const more = UI.tasksMore ? `<div class="sl-menu" role="menu"><button type="button" role="menuitem" data-act="tasks-menu" data-k="Export tasks (CSV)">Export tasks (CSV)</button><button type="button" role="menuitem" data-act="tasks-menu" data-k="Print">Print</button></div>` : '';
+    const tools = `<div class="sl-tools"><label class="dt2-search sl-search">${icon('global-search')}<input id="q-task" data-bind="q.task" value="${esc(UI.q.task || '')}" placeholder="Search tasks" aria-label="Search tasks"></label>
+      <button class="btn btn--outline sl-filter" type="button" data-toast="Filters are out of scope for this prototype.">${sicon('filter-list')}Filter</button>
+      <div class="sl-more"><button class="dt2-iconbtn" type="button" data-act="tasks-more" aria-haspopup="menu" aria-expanded="${!!UI.tasksMore}" aria-label="More actions" title="More actions">${sicon('more-vert')}</button>${more}</div></div>`;
+    const anyHit = !tq || visibleTasks().some(matches);
+    return `<section class="card sl"><div class="sl__head"><h3>Notification Details</h3><span class="spacer"></span>${prog}</div>${tools}${anyHit ? '' : `<div class="sl-nomatch">No tasks match “${esc(UI.q.task)}”.</div>`}
       <div class="sl-defect sl-defect--notif" id="notif-row"><div class="sl-defect__main"><button class="sl-defect__title" type="button" data-act="open-notif">Notification</button><div class="sl-sub">${esc(S.qn.title)}</div></div><div class="sl-dadd">${addTask('N')}</div><div class="sl-dst"></div></div>${taskTable(general)}
       ${S.defects.map(row).join('')}</section>`;
   }
@@ -956,6 +964,8 @@
       UI.modal = null; commit(); toast(`${qid()} submitted to Acme Motors.`);
     },
     // defect responses (supplier) and decisions on rejections (buyer)
+    'tasks-more'() { UI.tasksMore = !UI.tasksMore; render(); },
+    'tasks-menu'(d) { UI.tasksMore = false; render(); toast(`${d.k} is out of scope for this prototype.`); },
     'open-notif'() { UI.drawer = 'N'; UI.editing = null; UI.draft = null; UI.errors = {}; render(); },
     'open-defect'(d) { UI.drawer = d.id; UI.editing = null; UI.draft = null; UI.errors = {}; render(); },
     'goto-defect'(d) { const el = document.getElementById('defect-' + d.id); if (el) el.scrollIntoView({ block: 'start', behavior: 'smooth' }); },
