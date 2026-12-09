@@ -234,3 +234,5 @@ body { background: var(--s1); }
 .sl-rpp { justify-self: end; display: flex; align-items: center; gap: 8px; }
 .sl-rppbox { height: 40px; min-width: 88px; padding: 0 12px; display: inline-flex; align-items: center; justify-content: space-between; gap: 8px; border: 1px solid #e1e8ef; border-radius: 10px; color: #1b1f28; }
 .sl-rppbox img { width: 18px; }
+/* Notification Details: Type column links are regular weight */
+.sl-ptype .sl-defect__title { font-weight: 400; }

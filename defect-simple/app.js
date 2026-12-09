@@ -244,7 +244,7 @@
     // Table structure follows the Clarity data table in Figma (247:77239): titled card, search + filter on the right,
     // rows-per-page footer (no row selection, no Actions column).
     const body = shown.map(r => `<tr data-id="${r.id}">
-        <td><a class="id-link" href="#/${role}/QN-${r.id}" data-act="open-qn" data-id="${r.id}">${r.id}</a></td><td>${esc(r.title)}</td><td>${itemCell(r)}</td><td><a class="id-link id-link--name" href="#" data-toast="Supplier 360 is out of scope for this prototype.">${esc(r.supplier)}</a></td>
+        <td><a class="id-link" href="#/${role}/QN-${r.id}" data-act="open-qn" data-id="${r.id}">${r.id}</a></td><td>${esc(r.title)}</td><td>${itemCell(r)}</td>${buyer ? `<td><a class="id-link id-link--name" href="#" data-toast="Supplier 360 is out of scope for this prototype.">${esc(r.supplier)}</a></td>` : ''}
         <td>${chip(r.priority, PRIORITY[r.priority])}</td><td>${r.request}</td><td>${r.due}</td><td>${chip(...listStatus(r.status))}</td>
         <td><a class="id-link" href="#" data-toast="${r.ref.startsWith('ASN') ? 'Advance ship notices' : 'Purchase orders'} are out of scope for this prototype.">${esc(r.ref)}</a></td>
         <td class="dt2-num">${r.defects}</td><td class="dt2-num">${r.tasks}</td></tr>`).join('');
@@ -256,8 +256,8 @@
           <div class="dt2__tools">
             <label class="dt2-search">${icon('global-search')}<input id="q-${role}" data-bind="q.${role}" value="${esc(UI.q[role])}" placeholder="Search" aria-label="Search ID, supplier, item, reference"></label>
             <button class="dt2-iconbtn" type="button" data-toast="Filters are out of scope for this prototype." aria-label="Filter" title="Filter">${sicon('filter-list')}</button></div>
-          <div class="dt2-grid"><table><thead><tr><th>ID</th><th>Description</th><th>Item</th><th>Supplier</th><th>Priority</th><th>Request Date</th><th>Due Date</th><th>Status</th><th>Reference</th><th class="dt2-num">Defects</th><th class="dt2-num">Tasks</th></tr></thead>
-            <tbody>${body || `<tr><td colspan="11" class="empty">No notifications in this view.</td></tr>`}</tbody></table></div>
+          <div class="dt2-grid"><table><thead><tr><th>ID</th><th>Description</th><th>Item</th>${buyer ? '<th>Supplier</th>' : ''}<th>Priority</th><th>Request Date</th><th>Due Date</th><th>Status</th><th>Reference</th><th class="dt2-num">Defects</th><th class="dt2-num">Tasks</th></tr></thead>
+            <tbody>${body || `<tr><td colspan="${buyer ? 11 : 10}" class="empty">No notifications in this view.</td></tr>`}</tbody></table></div>
           <div class="dt2-foot"><span class="dt2-rpp">Rows per page: <b>10${sicon('arrow-dropdown')}</b></span><span>${shown.length ? 1 : 0}-${shown.length} of ${shown.length}</span>
             <span class="dt2-nav"><button class="cui-icon-btn" type="button" disabled aria-label="Previous page">${sicon('chev-left')}</button><button class="cui-icon-btn" type="button" disabled aria-label="Next page">${sicon('chev-right')}</button></span></div>
         </section></main>${footer()}</div>`;
