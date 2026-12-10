@@ -390,7 +390,7 @@
     const name = m => role === 'buyer' ? (m.who === 'Dana Lee' ? 'Dana Lee (you)' : m.org === 'supplier' ? `${m.who} · Apex` : m.who) : (m.org === 'supplier' ? `${m.who} (you)` : `${m.who} · Acme`);
     const ini = w => w.split(' ').map(x => x[0]).join('').replace('.', '').slice(0, 2).toUpperCase();
     const err = UI.errors['reply-' + t.id];
-    return `<div class="tcomments"><div class="cap2" style="color:var(--t2)">Comments on ${tn(t)} (${ms.length})</div>
+    return `<div class="tcomments"><div class="cap2" style="color:var(--t2)">Comments</div>
       ${ms.map(m => `<div class="tcomment"><span class="avatar">${ini(m.who)}</span><div><span class="who">${esc(name(m))}</span><span class="cap muted">${m.at}</span><div class="prewrap">${esc(m.text)}</div></div></div>`).join('')}
       <div class="ctl${err ? ' has-error' : ''}"><label for="reply-${t.id}">Reply to ${role === 'buyer' ? 'Apex' : 'Acme Motors'}</label>
         <textarea id="reply-${t.id}" data-bind-reply="${t.id}" placeholder="Add a comment for ${role === 'buyer' ? who(t.assignee, 'supplier') : S.qn.reviewer}…">${esc(UI.reply[t.id] || '')}</textarea>
@@ -403,7 +403,7 @@
     const v = t.versions[0], prev = t.versions.find(x => x.outcome && /^Sent back/.test(x.outcome));
     const by = who(t.assignee, route().role === 'buyer' ? 'buyer' : 'supplier');
     const when = v ? histAt(v.at) : '';
-    return `<div class="resp"><div class="resp__head"><span class="fact__label">${route().role === 'buyer' ? `${esc(verb(t))} from ${esc(by)}` : 'My Response'}</span>${v ? `<span class="resp__at">Submitted ${when} · ${esc(v.v)}</span>` : ''}</div>
+    return `<div class="resp"><div class="resp__head"><span class="fact__label">${route().role !== 'buyer' ? 'My Response' : v ? `${esc(verb(t))} from ${esc(by)}` : `Response from ${esc(who(t.assignee, 'supplier'))}`}</span>${v ? `<span class="resp__at">Submitted ${when} · ${esc(v.v)}</span>` : ''}</div>
       <div class="prewrap resp__text">${t.analysis ? esc(t.analysis) : '<span class="muted">No response yet.</span>'}</div>
       ${prev && prev !== v ? `<div class="cap muted">${esc(prev.v)} ${esc(prev.outcome.replace(/^Sent back by [^:]+/, 'sent back ' + day(prev.at)))}</div>` : ''}</div>`;
   }
