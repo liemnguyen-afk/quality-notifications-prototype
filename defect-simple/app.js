@@ -290,7 +290,15 @@
   // Defect response labels per side: [label, chip kind]
   function defectStatus(d, role) {
     if (d.response === 'pending') return d.dispute ? (role === 'buyer' ? ['Disputed', 'warning'] : ['Disputed by Acme', 'critical']) : role === 'buyer' ? ['Awaiting Supplier', 'info'] : ['Response Needed', 'critical'];
-    if (d.response === 'accepted') return [role === 'buyer' ? 'Agreed by Supplier' : 'Agreed', 'positive'];
+    if (d.response === 'accepted') {
+      // Once agreed, the defect follows its tasks' progress like the Notification row does.
+      const ts = S.tasks.filter(t => t.scope === d.id);
+      if (ts.length && ts.every(t => t.status === 'Closed')) return ['Completed', 'positive'];
+      if (ts.some(t => t.status === 'Action Required')) return ['Action Required', 'critical'];
+      if (ts.length && ts.every(addressed)) return ['In Buyer Review', 'warning'];
+      if (!ts.length || ts.every(t => t.status === 'Open')) return ['Not Started', 'info'];
+      return ['In Progress', 'primary'];
+    }
     if (d.buyer === 'accepted') return ['Disagreement Accepted', 'default'];
     return [role === 'buyer' ? 'Disagreed by Supplier' : 'Disagreed', 'critical'];
   }
@@ -571,7 +579,7 @@
       const [l, k] = defectStatus(d, role);
       const ts = d.response === 'accepted' ? S.tasks.filter(t => t.scope === d.id) : [];
       const empty = d.response === 'rejected' ? `No tasks — ${buyer ? 'Apex' : 'you'} disagreed with this defect.` : buyer ? 'Tasks open once Apex agrees with this defect.' : 'Agree with this defect to open its tasks.';
-      rows.push(parent(d.id, `defect-${d.id}`, `${defName(d.id)} · ${esc(d.title)}`, `data-act="open-defect" data-id="${d.id}"`, desc(d), responds() ? chip(l, k) : '', action(d)) + panel(d.id, ts, empty));
+      rows.push(parent(d.id, `defect-${d.id}`, `${defName(d.id)} · ${esc(d.title)}`, `data-act="open-defect" data-id="${d.id}"`, desc(d), chip(l, k), action(d)) + panel(d.id, ts, empty));
     }
     const more = UI.tasksMore ? `<div class="sl-menu" role="menu"><button type="button" role="menuitem" data-act="tasks-menu" data-k="Export tasks (CSV)">Export tasks (CSV)</button><button type="button" role="menuitem" data-act="tasks-menu" data-k="Print">Print</button></div>` : '';
     const tools = `<div class="sl-tools"><label class="dt2-search sl-search">${icon('global-search')}<input id="q-task" data-bind="q.task" value="${esc(UI.q.task || '')}" placeholder="Search tasks" aria-label="Search tasks"></label>
@@ -604,7 +612,7 @@
     else foot = `<span class="spacer"></span>${responds() && !buyer && !locked && d.response !== 'pending' && d.buyer !== 'accepted' && !S.tasks.some(t => t.scope === d.id && t.status !== 'Open') ? btn('Change response', 'change-response', { kind: 'text', data: { id: d.id } }) : ''}${btn('Close', 'close-drawer', { kind: 'outline' })}`;
     return `<div class="scrim" data-act="close-drawer"></div>
     <aside class="drawer qn-drawer${UI.drawerShown === d.id ? ' is-static' : ''}" role="dialog" aria-modal="true" aria-label="${defName(d.id)}">
-      <div class="drawer__head"><div class="drawer__title"><h3>${defName(d.id)}</h3>${responds() ? chip(l, k, { md: true }) : ''}<button class="drawer__close" type="button" data-act="close-drawer" aria-label="Close">${icon('close-outline')}</button></div>
+      <div class="drawer__head"><div class="drawer__title"><h3>${defName(d.id)}</h3>${chip(l, k, { md: true })}<button class="drawer__close" type="button" data-act="close-drawer" aria-label="Close">${icon('close-outline')}</button></div>
         <div class="qn-drawer__task">${esc(d.title)}</div><div class="cap muted">${esc(d.severity)} Defect · found ${esc(d.found)} · ${esc(S.qn.refs.inspection)}</div></div>
       <div class="drawer__body">${body}</div>
       <div class="drawer__foot"><div class="editor__actions">${foot}</div></div></aside>`;
@@ -752,7 +760,7 @@
       const vt = visibleTasks();
       title = 'Submit notification to Acme Motors';
       body = `<div style="color:var(--t2)">Submitting sends your response on ${qid()} to ${esc(S.qn.reviewer)}.</div>
-        <div class="msum">${S.defects.map(d => { const [l, k] = defectStatus(d, 'supplier'); return `<div class="msum__row"><span class="semi">${defName(d.id)}</span><span>${esc(d.title)}</span><span class="spacer"></span>${responds() ? chip(l, k) : ''}</div>`; }).join('')}
+        <div class="msum">${S.defects.map(d => { const [l, k] = defectStatus(d, 'supplier'); return `<div class="msum__row"><span class="semi">${defName(d.id)}</span><span>${esc(d.title)}</span><span class="spacer"></span>${chip(l, k)}</div>`; }).join('')}
           <div class="cap muted">${vt.length ? `${vt.length} task${vt.length > 1 ? 's' : ''} addressed — ${vt.filter(t => t.status === 'Closed').length} accepted by Acme, ${vt.filter(t => t.status === 'In Buyer Review').length} in review.` : 'No tasks — you disagreed with every defect.'}</div></div>
         <div class="ctl${UI.errors.summary ? ' has-error' : ''}"><label for="m-summary">${vt.length ? 'Resolution summary' : 'Response summary'} <span class="req">*</span></label><textarea id="m-summary" data-bind="modal.summary" placeholder="${vt.length ? 'Root cause, fix, and how recurrence is prevented…' : 'Why the defects aren’t caused by your parts or process…'}">${esc(m.summary)}</textarea><span class="help">${UI.errors.summary ? 'Add a short summary (at least 10 characters).' : 'Shown to Acme Motors on the notification.'}</span></div>`;
       foot = btn('Cancel', 'modal-cancel', { kind: 'outline' }) + btn('Submit Notification', 'submit-qn-confirm');
