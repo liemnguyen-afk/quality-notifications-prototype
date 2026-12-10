@@ -254,8 +254,9 @@
         <section class="dt2">
           <div class="dt2__head"><h2>${esc(view[1])}</h2></div>
           <div class="dt2__tools">
-            <label class="dt2-search">${icon('global-search')}<input id="q-${role}" data-bind="q.${role}" value="${esc(UI.q[role])}" placeholder="Search" aria-label="Search ID, supplier, item, reference"></label>
-            <button class="dt2-iconbtn" type="button" data-toast="Filters are out of scope for this prototype." aria-label="Filter" title="Filter">${sicon('filter-list')}</button></div>
+            <label class="dt2-search sl-search">${icon('global-search')}<input id="q-${role}" data-bind="q.${role}" value="${esc(UI.q[role])}" placeholder="Search notifications" aria-label="Search ID, supplier, item, reference"></label>
+            <button class="btn btn--outline sl-filter" type="button" data-toast="Filters are out of scope for this prototype.">${sicon('filter-list')}Filter</button>
+            <div class="sl-more"><button class="dt2-iconbtn" type="button" data-act="list-more" aria-haspopup="menu" aria-expanded="${!!UI.listMore}" aria-label="More actions" title="More actions">${sicon('more-vert')}</button>${UI.listMore ? `<div class="sl-menu" role="menu"><button type="button" role="menuitem" data-act="list-menu" data-k="Export notifications (CSV)">Export notifications (CSV)</button><button type="button" role="menuitem" data-act="list-menu" data-k="Print">Print</button></div>` : ''}</div></div>
           <div class="dt2-grid"><table><thead><tr><th>ID</th><th>Description</th><th>Item</th>${buyer ? '<th>Supplier</th>' : ''}<th>Priority</th><th>Request Date</th><th>Due Date</th><th>Status</th><th>Reference</th><th class="dt2-num">Defects</th><th class="dt2-num">Tasks</th></tr></thead>
             <tbody>${body || `<tr><td colspan="${buyer ? 11 : 10}" class="empty">No notifications in this view.</td></tr>`}</tbody></table></div>
           <div class="dt2-foot"><span class="dt2-rpp">Rows per page: <b>10${sicon('arrow-dropdown')}</b></span><span>${shown.length ? 1 : 0}-${shown.length} of ${shown.length}</span>
@@ -984,6 +985,8 @@
     },
     // defect responses (supplier) and decisions on rejections (buyer)
     'toggle-parent'(d) { const cur = UI.expanded === undefined ? 'N' : UI.expanded; UI.expanded = cur === d.k ? null : d.k; render(); },
+    'list-more'() { UI.listMore = !UI.listMore; render(); },
+    'list-menu'(d) { UI.listMore = false; render(); toast(`${d.k} is out of scope for this prototype.`); },
     'tasks-more'() { UI.tasksMore = !UI.tasksMore; render(); },
     'tasks-menu'(d) { UI.tasksMore = false; render(); toast(`${d.k} is out of scope for this prototype.`); },
     'open-notif'() { UI.drawer = 'N'; UI.editing = null; UI.draft = null; UI.errors = {}; render(); },
