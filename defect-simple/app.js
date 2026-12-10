@@ -482,9 +482,9 @@
     // No Catalog type / Group / Code picker in the drawer: the supplier only writes the response.
     const d = UI.draft, e = UI.errors;
     return `${t.status === 'Action Required' ? `<section class="alert alert--critical alert--standard alert--small"><span class="alert__icon">!</span><div class="alert__text"><span class="strong">Sent back by ${esc(S.qn.reviewer)} —</span> “${esc(t.sentBack)}”</div></section>` : ''}
-      <div class="ctl${e.analysis ? ' has-error' : ''}"><label for="f-analysis">${verb(t)} <span class="req">*</span></label>
+      <div class="ctl${e.analysis ? ' has-error' : ''}"><label for="f-analysis">My Response <span class="req">*</span></label>
         <textarea id="f-analysis" data-bind="draft.analysis" maxlength="2000" placeholder="Describe what you found, the evidence, and the affected material…">${esc(d.analysis)}</textarea>
-        <span class="help">${e.analysis ? 'Add your response.' : 'Visible to Acme Motors once you submit.'}</span></div>
+        ${e.analysis ? '<span class="help">Add your response.</span>' : ''}</div>
 `;
   }
 
