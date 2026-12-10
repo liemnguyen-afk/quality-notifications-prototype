@@ -403,7 +403,7 @@
     const v = t.versions[0], prev = t.versions.find(x => x.outcome && /^Sent back/.test(x.outcome));
     const by = who(t.assignee, route().role === 'buyer' ? 'buyer' : 'supplier');
     const when = v ? histAt(v.at) : '';
-    return `<div class="resp"><div class="resp__head"><span class="fact__label">${esc(verb(t))} from ${esc(by)}</span>${v ? `<span class="resp__at">Submitted ${when} · ${esc(v.v)}</span>` : ''}</div>
+    return `<div class="resp"><div class="resp__head"><span class="fact__label">${route().role === 'buyer' ? `${esc(verb(t))} from ${esc(by)}` : 'My Response'}</span>${v ? `<span class="resp__at">Submitted ${when} · ${esc(v.v)}</span>` : ''}</div>
       <div class="prewrap resp__text">${t.analysis ? esc(t.analysis) : '<span class="muted">No response yet.</span>'}</div>
       ${prev && prev !== v ? `<div class="cap muted">${esc(prev.v)} ${esc(prev.outcome.replace(/^Sent back by [^:]+/, 'sent back ' + day(prev.at)))}</div>` : ''}</div>`;
   }
