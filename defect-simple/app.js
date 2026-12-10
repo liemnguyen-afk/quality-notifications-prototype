@@ -550,11 +550,11 @@
     const matches = t => !tq || [t.title, t.type, who(t.assignee, role), tn(t)].join(' ').toLowerCase().includes(tq);
     const taskRow = t => `<div class="sl-task${UI.drawer === t.id ? ' is-selected' : ''}" id="task-${t.id}" data-act="open-task" data-id="${t.id}" role="button" title="${esc(tn(t) + ' · ' + t.type)}">
         <span class="sl-num">${tn(t).split('.').pop()}</span><span class="sl-task__title"><span class="sl-task__name">${esc(t.title)}</span></span>
-        <span class="sl-col">${esc(t.type)}</span><span class="sl-col">${esc(who(t.assignee, role))}</span><span class="sl-col">${shortDate(t.due)}</span><span class="sl-st">${status(t.status)}</span><span class="sl-chev">${icon('chevron-down')}</span></div>`;
+        <span class="sl-col">${esc(t.type)}</span><span class="sl-col">${esc(who(t.assignee, role))}</span><span class="sl-st">${status(t.status)}</span><span class="sl-col">${shortDate(t.due)}</span><span class="sl-chev">${icon('chevron-down')}</span></div>`;
     const expanded = UI.expanded === undefined ? 'N' : UI.expanded;
     const panel = (key, list, empty) => {
       const rows = list.filter(matches), open = expanded === key;
-      const body = rows.length ? `<div class="sl-thead"><span>ID</span><span>Task</span><span>Type</span><span>Assigned to</span><span>Due date</span><span>Status</span><span></span></div>${rows.map(taskRow).join('')}`
+      const body = rows.length ? `<div class="sl-thead"><span>ID</span><span>Task</span><span>Type</span><span>Assigned to</span><span>Status</span><span>Due date</span><span></span></div>${rows.map(taskRow).join('')}`
         : `<div class="sl-empty">${esc(tq && list.length ? `No tasks match “${UI.q.task}”.` : empty)}</div>`;
       return `<div class="sl-child${open ? '' : ' is-collapsed'}"${open ? '' : ' aria-hidden="true"'}><div class="sl-panel">${body}</div></div>`;
     };

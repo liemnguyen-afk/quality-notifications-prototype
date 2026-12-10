@@ -144,7 +144,7 @@ body { background: var(--s1); }
 /* Task table under each parent row (Figma mock): inset light-grey panel, header row, then one row per task.
    Columns end 16px + 12px from the card edge, so the Status column lines up with the parent's status chip. */
 .sl-panel { margin: 0 16px 16px 96px; padding: 0 12px; background: var(--s3); border-radius: 16px; } /* Clarity surface s3 */
-.sl-thead, .sl-task { display: grid; grid-template-columns: 56px minmax(0, 1fr) 120px 160px 120px 136px 24px; gap: 16px; align-items: center; }
+.sl-thead, .sl-task { display: grid; grid-template-columns: 56px minmax(0, 1fr) 120px 160px 136px 120px 24px; gap: 16px; align-items: center; }
 .sl-thead { padding: 14px 0 12px; font-size: 14px; line-height: 20px; font-weight: 700; color: var(--t1); }
 .sl-task { padding: 14px 0; border-top: 1px solid var(--s4); cursor: pointer; font-size: 14px; line-height: 20px; }
 .sl-task:hover .sl-task__name, .sl-task.is-selected .sl-task__name { text-decoration: underline; }
@@ -157,7 +157,7 @@ body { background: var(--s1); }
 .sl-dst { grid-column: 2; grid-row: 1; }
 .sl-dst--btns { grid-column: 2 / span 2; justify-self: end; }
 .sl-dadd { grid-column: 3; grid-row: 1; justify-content: flex-end; }
-.sl-thead, .sl-task { grid-template-columns: 56px minmax(0, 1fr) 120px 160px 120px 136px 96px; }
+.sl-thead, .sl-task { grid-template-columns: 56px minmax(0, 1fr) 120px 160px 136px 120px 96px; }
 .sl-task .sl-chev { justify-self: end; }
 /* Buyer header icons: size by height so the narrow help (?) glyph matches bell and cart */
 .coupa-header__actions .pill img { width: auto; height: 18px; }
