@@ -99,6 +99,8 @@ body { background: var(--s1); }
 /* Notification Details header: "n of n completed" + progress on the far right */
 .sl-prog { display: inline-flex; align-items: center; gap: 12px; font-size: 14px; line-height: 20px; font-weight: 600; color: var(--t2); }
 .sl-prog .progress { width: 160px; margin: 0; }
+.sl-rprog { display: flex; flex-direction: column; gap: 6px; font-size: 13px; line-height: 18px; font-weight: 600; color: var(--t2); width: 160px; }
+.sl-rprog .progress { width: 100%; margin: 0; }
 /* "+ Add task" on the Notification and agreed defect rows */
 .sl-add { font-size: 14px; line-height: 20px; font-weight: 600; white-space: nowrap; }
 /* Add task popup: Due by date field, same look as the text fields */
