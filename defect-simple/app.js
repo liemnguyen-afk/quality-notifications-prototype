@@ -533,10 +533,8 @@
       foot = `<span class="spacer"></span>${btn('Close', 'close-drawer', { kind: 'outline' })}`; // no help text next to the buttons
     }
     return `<div class="scrim" data-act="close-drawer"></div>
-    <aside class="drawer qn-drawer${UI.drawerShown === t.id ? ' is-static' : ''}" role="dialog" aria-modal="true" aria-label="${tn(t)} · ${t.type}">
-      <div class="drawer__head"><div class="drawer__title"><h3>${tn(t)} · ${t.type}</h3>${status(t.status, true)}<button class="drawer__close" type="button" data-act="close-drawer" aria-label="Close">${icon('close-outline')}</button></div>
-        <div class="qn-drawer__task">${esc(t.title)}${t.addedByBuyer && !buyer ? ' <span class="cap muted">(added by Acme Motors)</span>' : ''}</div>
-        <div class="cap muted">${esc(t.scope === 'N' ? 'Notification' : defName(d.id) + ' · ' + d.title)} · <span class="${cls ? 'crit' : ''}">${esc(meta)}</span></div></div>
+    <aside class="drawer qn-drawer${UI.drawerShown === t.id ? ' is-static' : ''}" role="dialog" aria-modal="true" aria-label="${esc(t.title)}">
+      <div class="drawer__head"><div class="drawer__title"><h3>${esc(t.title)}</h3>${status(t.status, true)}<button class="drawer__close" type="button" data-act="close-drawer" aria-label="Close">${icon('close-outline')}</button></div></div>
       <div class="drawer__body">${body}</div>
       <div class="drawer__foot"><div class="editor__actions">${foot}</div></div>
     </aside>`;
