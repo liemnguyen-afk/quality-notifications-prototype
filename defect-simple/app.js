@@ -583,7 +583,9 @@
         <span>Page</span><span class="sl-pagebox">1</span><span>of 1</span>
         <button class="cui-icon-btn" type="button" disabled aria-label="Next page">${sicon('chev-right')}</button><button class="cui-icon-btn" type="button" disabled aria-label="Last page">${sicon('page-last')}</button></span>
       <span class="sl-rpp">Rows per page: <button class="sl-rppbox" type="button" data-toast="Changing rows per page is out of scope for this prototype.">10${sicon('arrow-dropdown')}</button></span></div>`;
-    return `<section class="card sl"><div class="sl__head"><h3>Notification Details</h3></div>${tools}
+    const vt = visibleTasks(), done = vt.filter(addressed).length;
+    const prog = `<span class="sl-prog"><span>${done} of ${vt.length} ${vt.length === 1 ? 'task' : 'tasks'} completed</span><span class="progress"><i style="width:${vt.length ? Math.round(100 * done / vt.length) : 0}%"></i></span></span>`;
+    return `<section class="card sl"><div class="sl__head"><h3>Notification Details</h3><span class="spacer"></span>${prog}</div>${tools}
       <div class="sl-table"><div class="sl-phead"><span></span><span>Type</span><span>Description</span><span>Status</span><span class="sl-pact">Action</span></div>${rows.join('')}</div>${pager}</section>`;
   }
 
