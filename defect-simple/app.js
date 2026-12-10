@@ -534,7 +534,7 @@
     }
     return `<div class="scrim" data-act="close-drawer"></div>
     <aside class="drawer qn-drawer${UI.drawerShown === t.id ? ' is-static' : ''}" role="dialog" aria-modal="true" aria-label="${esc(t.title)}">
-      <div class="drawer__head"><div class="drawer__title"><h3>${esc(t.title)}</h3>${status(t.status, true)}<button class="drawer__close" type="button" data-act="close-drawer" aria-label="Close">${icon('close-outline')}</button></div></div>
+      <div class="drawer__head"><div class="drawer__title"><h3>${esc(t.title)}</h3><button class="drawer__close" type="button" data-act="close-drawer" aria-label="Close">${icon('close-outline')}</button></div></div>
       <div class="drawer__body">${body}</div>
       <div class="drawer__foot"><div class="editor__actions">${foot}</div></div>
     </aside>`;
