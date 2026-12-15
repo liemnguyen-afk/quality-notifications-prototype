@@ -277,3 +277,5 @@ body { background: var(--s1); }
 .dc-item__head { display: flex; gap: 8px; align-items: baseline; }
 .dc-att { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
 .dc-at { color: var(--primary); font-weight: 600; }
+.dc-box.has-error { border-color: #ca073e; box-shadow: 0 0 0 3px rgba(202, 7, 62, .12); }
+.dc-err { font-size: 12px; line-height: 16px; color: #ca073e; }

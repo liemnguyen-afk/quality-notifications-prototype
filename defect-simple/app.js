@@ -397,18 +397,6 @@
     }
   }
 
-  function comments(t, role) {
-    const ms = S.thread.filter(m => m.kind === 'msg' && m.scope === t.id);
-    const name = m => role === 'buyer' ? (m.who === 'Dana Lee' ? 'Dana Lee (you)' : m.org === 'supplier' ? `${m.who} · Apex` : m.who) : (m.org === 'supplier' ? `${m.who} (you)` : `${m.who} · Acme`);
-    const ini = w => w.split(' ').map(x => x[0]).join('').replace('.', '').slice(0, 2).toUpperCase();
-    const err = UI.errors['reply-' + t.id];
-    return `<div class="tcomments"><div class="cap2" style="color:var(--t2)">Comments</div>
-      ${ms.map(m => `<div class="tcomment"><span class="avatar">${ini(m.who)}</span><div><span class="who">${esc(name(m))}</span><span class="cap muted">${m.at}</span><div class="prewrap">${esc(m.text)}</div></div></div>`).join('')}
-      <div class="ctl${err ? ' has-error' : ''}"><label for="reply-${t.id}">Reply to ${role === 'buyer' ? 'Apex' : 'Acme Motors'}</label>
-        <textarea id="reply-${t.id}" data-bind-reply="${t.id}" placeholder="Add a comment for ${role === 'buyer' ? who(t.assignee, 'supplier') : S.qn.reviewer}…">${esc(UI.reply[t.id] || '')}</textarea>
-        ${err ? `<span class="err">${esc(err)}</span>` : ''}</div>
-      <div class="tactions"><span class="spacer"></span>${btn('Comment', 'comment', { kind: 'outline', data: { id: t.id } })}</div></div>`;
-  }
 
   // Read-only response (buyer view, or after submit): labelled with who answered and when it was submitted.
   function response(t) {
@@ -516,11 +504,11 @@
     const text = UI.reply[id] || '';
     const pending = att.files.length || att.urls.length ? `<div class="dc-pending">${att.files.map((n, i) => chip(n, 'default', { x: { act: 'dc-rm-file', i: id + '|' + i } })).join('')}${att.urls.map((u, i) => chip(u, 'default', { x: { act: 'dc-rm-url', i: id + '|' + i } })).join('')}</div>` : '';
     const body = S.qn.closed ? '' : `<label class="dc-label" for="dc-${id}">Enter Comment</label>
-      <div class="dc-box"><textarea id="dc-${id}" rows="3" data-bind-reply="${id}" data-dc="${id}">${esc(text)}</textarea>
+      <div class="dc-box${UI.errors['reply-' + id] ? ' has-error' : ''}"><textarea id="dc-${id}" rows="3" data-bind-reply="${id}" data-dc="${id}">${esc(text)}</textarea>
         <div class="dc-add">Add <button class="link" type="button" data-act="dc-file" data-id="${id}">File</button><span class="dc-sep"></span><button class="link" type="button" data-act="dc-url" data-id="${id}">URL</button>
           <input type="file" id="dcf-${id}" data-dc-files="${id}" multiple hidden></div></div>
       ${urlOpen ? `<div class="dc-urlrow"><input type="url" id="dcu-${id}" placeholder="https://" value="${esc(UI.dcUrlVal?.[id] || '')}" data-dc-urlval="${id}">${btn('Add link', 'dc-url-add', { kind: 'outline', size: 'sm', data: { id } })}</div>` : ''}
-      ${pending}
+      ${pending}${UI.errors['reply-' + id] ? `<div class="dc-err">${esc(UI.errors['reply-' + id])}</div>` : ''}
       <div class="dc-help">Send Comment notification to a user by typing @name (ex. @JohnSmith)</div>
       <div class="tactions"><span class="spacer"></span><button class="btn btn--outline" type="button" data-act="dc-post" data-id="${id}" id="dcb-${id}"${text.trim() ? '' : ' disabled'}>Comment</button></div>`;
     return `<section class="dsec dc"><div class="dc-head"><span class="dc-count" aria-label="${ms.length} comments">${ms.length}</span><h4>Comments</h4><span class="spacer"></span>
@@ -559,10 +547,8 @@
         ${fi('Notification Code', q.nd.code)}${fi('Task Title', t.title)}
         ${buyer ? fi('Requested by', t.addedByBuyer ? q.reviewer : q.requestedBy) : fi('Assigned to', who(t.assignee, role))}${fi('Due Date', t.due)}
         ${fi('Additional Task Info', q.additional)}</div>`;
-    // The supplier sees Comments only once Acme Motors has commented on this task.
-    const buyerCommented = S.thread.some(m => m.kind === 'msg' && m.scope === t.id && m.org === 'buyer');
-    const showComments = buyer || buyerCommented;
-    const body = sec('dsec--info', info) + sec('dsec--main', editing ? editor(t) : response(t)) + (showComments ? sec('dsec--comments', comments(t, editing ? 'supplier' : role)) : '') + sec('dsec--att', attachments(t, editing ? 'supplier' : role));
+    // Comments: the same panel as the Notification and Defect drawers, after the response and attachments (both sides).
+    const body = sec('dsec--info', info) + sec('dsec--main', editing ? editor(t) : response(t)) + sec('dsec--att', attachments(t, editing ? 'supplier' : role)) + drawerComments(t.id, role);
     let foot;
     if (editing) foot = `<span class="cap muted spacer">${UI.draft.savedAt ? 'Draft saved ' + UI.draft.savedAt + '.' : ''}</span>
       ${btn('Cancel', 'close-drawer', { kind: 'text' })}${btn('Save draft', 'save-draft', { kind: 'outline' })}${btn('Submit for review', 'submit-task')}`;
@@ -941,7 +927,7 @@
     'dc-rm-url'(d) { const [id, i] = d.i.split('|'); dcAtt(id).urls.splice(+i, 1); render(); },
     'dc-post'(d) { const role = route().role, text = (UI.reply[d.id] || '').trim(); if (!text) return; const a = dcAtt(d.id);
       S.thread.push({ kind: 'msg', who: ME[role].name, org: ME[role].org, scope: d.id, text, files: a.files.slice(), urls: a.urls.slice(), at: day(tick()) });
-      UI.reply[d.id] = ''; UI.dcAtt[d.id] = { files: [], urls: [] }; const at = (text.match(/@[A-Za-z][\w.]*/g) || []);
+      UI.reply[d.id] = ''; UI.dcAtt[d.id] = { files: [], urls: [] }; (UI.sessionCmt || (UI.sessionCmt = {}))[d.id] = text; delete UI.errors['reply-' + d.id]; const at = (text.match(/@[A-Za-z][\w.]*/g) || []);
       commit(); toast(at.length ? `Comment added — ${at.join(', ')} notified.` : 'Comment added.'); },
     comment(d) { const r = route().role, text = postComment(d.id, r); if (text) (UI.sessionCmt || (UI.sessionCmt = {}))[d.id] = text; if (!text) { UI.errors['reply-' + d.id] = 'Type a comment first.'; render(); return; } delete UI.errors['reply-' + d.id]; commit(); toast('Comment added.'); },
     // buyer
@@ -954,7 +940,7 @@
     'send-back'(d) {
       // The reason is what's in the reply box, or else the comment the buyer already posted while this drawer was open.
       const t = task(d.id); const reason = postComment(t.id, 'buyer') || (UI.sessionCmt || {})[t.id];
-      if (!reason) { UI.errors['reply-' + t.id] = 'Add a comment — it becomes the reason the supplier sees.'; render(); document.getElementById('reply-' + t.id)?.focus(); return; }
+      if (!reason) { UI.errors['reply-' + t.id] = 'Add a comment — it becomes the reason the supplier sees.'; render(); document.getElementById('dc-' + t.id)?.focus(); return; }
       delete UI.errors['reply-' + t.id];
       t.status = 'Action Required'; t.sentBack = reason; S.qn.submitted = false; if (t.versions[0]) t.versions[0].outcome = `Sent back by ${S.qn.reviewer}: “${reason}”`;
       log(S.qn.reviewer, `Sent back ${tn(t)} · ${t.type}`, t.id);
