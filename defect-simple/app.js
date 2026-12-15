@@ -253,7 +253,7 @@
         <td><a class="id-link" href="#" data-toast="${r.ref.startsWith('ASN') ? 'Advance ship notices' : 'Purchase orders'} are out of scope for this prototype.">${esc(r.ref)}</a></td>
         <td class="dt2-num">${r.defects}</td><td class="dt2-num">${r.tasks}</td></tr>`).join('');
     return `<div class="page">${buyer ? buyerHeader() : cspHeader()}${subnav(role)}${buyer ? '' : custBar()}
-      <main class="body"><h1>Defect Notifications</h1>
+      <main class="body"><h1>Defect Notifications</h1>${UI.listBanner && UI.listBanner.role === role ? `<section class="alert alert--positive alert--lg list-banner" role="status"><span class="alert__icon">✓</span><div class="alert__text"><div class="alert__title">Successfully submitted</div><div class="alert__desc">Quality Notification #${UI.listBanner.id} was sent to ${role === 'buyer' ? 'Apex' : 'Acme Motors'} for final review.</div></div></section>` : ''}
         <div class="view-tabs" role="tablist">${views.map(([k, l, f]) => `<button type="button" role="tab" aria-selected="${k === view[0]}" class="view-tab${k === view[0] ? ' is-active' : ''}" data-href="#/${role}?v=${k}">${l}<span class="badge">${all.filter(f).length}</span></button>`).join('')}</div>
         <section class="dt2">
           <div class="dt2__head"><h2>${esc(view[1])}</h2></div>
@@ -821,7 +821,7 @@
     if (!['buyer', 'supplier'].includes(r.role)) { location.hash = '#/supplier'; return; }
     if (r.id) { const n = r.id.replace(/^QN-/, ''); if (!ALL[n] || n === 'v') { location.hash = '#/' + r.role; return; } S = ALL[n]; }
     const key = r.role + '/' + (r.id || '');
-    if (key !== lastRoute) { if (r.id) defaultsFor(r.role); lastRoute = key; }
+    if (key !== lastRoute) { if (r.id) { defaultsFor(r.role); UI.listBanner = null; } lastRoute = key; }
     const focus = document.activeElement && document.activeElement.id, caret = focus && document.activeElement.selectionStart;
     const prevBody = document.querySelector('.qn-drawer .drawer__body');
     UI.drawerShown = prevBody ? UI.drawer : null; const prevScroll = prevBody ? prevBody.scrollTop : 0;
@@ -988,7 +988,11 @@
       const reopened = S.qn.submitted; if (reopened) S.qn.submitted = false;
       UI.modal = null; commit(); toast(`${tn(task(id))} added for Apex${reopened ? ' — the notification is back with them to complete it' : ''}.`);
     },
-    'submit-qn': () => { if (!canSubmit()) return; UI.errors = {}; UI.modal = { type: 'submitQN', summary: '' }; render(); document.getElementById('m-summary')?.focus(); },
+    // Submit Notification sends it straight away (no confirmation popup) and returns the supplier to the list,
+    // where a green banner confirms it. The banner clears once they open a notification.
+    'submit-qn': () => { if (!canSubmit()) return; UI.errors = {};
+      S.qn.submitted = true; S.qn.submittedAt = log('J. Ortiz (Apex)', `Submitted ${qid()} for final review`, 'N');
+      UI.listBanner = { role: route().role, id: qid() }; commit(); go('#/' + route().role); },
     'submit-qn-confirm'() {
       const m = UI.modal; if (m.summary.trim().length < 10) { UI.errors = { summary: true }; render(); return; }
       S.qn.submitted = true; S.qn.resolutionSummary = m.summary.trim(); S.qn.submittedAt = log('J. Ortiz (Apex)', `Submitted ${qid()} for final review`, 'N');
