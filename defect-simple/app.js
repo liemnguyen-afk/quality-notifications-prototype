@@ -380,7 +380,7 @@
         ${due}
         ${f('Assigned to', esc(q.assignedTo || q.reviewer), '', { row2: true })}`}
     </div>
-    ${q.submitted ? `<div class="cap muted">Supplier resolution summary: “${esc(q.resolutionSummary)}”</div>` : ''}</div>`);
+    </div>`);
   }
 
   function taskMeta(t, role) {
