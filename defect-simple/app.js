@@ -764,7 +764,7 @@
       body = `<div class="ctl${UI.errors.title ? ' has-error' : ''}"><label for="m-title">Title <span class="req">*</span></label><input type="text" id="m-title" data-bind="modal.title" value="${esc(m.title)}" placeholder="e.g. Audit packing density on the next 3 lots">${UI.errors.title ? '<span class="help">Add a task title.</span>' : ''}</div>
         <div class="ctl${UI.errors.type ? ' has-error' : ''}"><label for="m-type">Type <span class="req">*</span></label><select id="m-type" data-bind="modal.type2"><option value="">Select</option>${['Root Cause', 'Corrective', 'Preventive'].map(x => `<option${m.type2 === x ? ' selected' : ''}>${x}</option>`).join('')}</select>${UI.errors.type ? '<span class="help">Select a task type.</span>' : ''}</div>
         <div class="ctl${UI.errors.desc ? ' has-error' : ''}"><label for="m-desc">Description <span class="req">*</span></label><textarea id="m-desc" rows="3" data-bind="modal.desc" placeholder="Provide task details">${esc(m.desc || '')}</textarea>${UI.errors.desc ? '<span class="help">Describe the task.</span>' : ''}</div>
-        <div class="ctl${UI.errors.due ? ' has-error' : ''}"><label for="m-due">Due by <span class="req">*</span></label><input type="date" id="m-due" data-bind="modal.due" min="${todayISO()}" value="${esc(m.due)}"><span class="help">${UI.errors.due === 'past' ? 'Pick today or a later date.' : UI.errors.due ? 'Pick a due date.' : 'MM/DD/YYYY'}</span></div>`;
+        <div class="ctl${UI.errors.due ? ' has-error' : ''}"><label for="m-due">Due by <span class="req">*</span></label><input type="date" id="m-due" class="date-ph" data-bind="modal.due" min="${todayISO()}" value="${esc(m.due)}" required>${UI.errors.due ? `<span class="help">${UI.errors.due === 'past' ? 'Pick today or a later date.' : 'Pick a due date.'}</span>` : ''}</div>`;
       foot = btn('Cancel', 'modal-cancel', { kind: 'outline' }) + btn('Add task', 'add-rca-confirm');
     } else if (m.type === 'submitQN') {
       const vt = visibleTasks();
@@ -975,8 +975,8 @@
       log(actor(roleNow()).log, `${kind === 'url' ? 'Removed link' : 'Deleted attachment'} ${name} from ${tn(t)}`, id);
       UI.modal = null; commit(); toast(`${name} ${kind === 'url' ? 'removed' : 'deleted'}.`);
     },
-    'add-rca': d => { UI.errors = {}; // Due by is prefilled with today's date.
-      UI.modal = { type: 'addTask', scope: d.scope || (accepted()[0] || { id: 'N' }).id, title: '', type2: '', desc: '', due: todayISO() }; render(); document.getElementById('m-title')?.focus(); },
+    'add-rca': d => { UI.errors = {}; // Due by starts empty (MM/DD/YYYY placeholder); past days can't be picked.
+      UI.modal = { type: 'addTask', scope: d.scope || (accepted()[0] || { id: 'N' }).id, title: '', type2: '', desc: '', due: '' }; render(); document.getElementById('m-title')?.focus(); },
     'add-rca-confirm'() {
       const m = UI.modal, e = {}; if (!m.title.trim()) e.title = true; if (!m.type2) e.type = true; if (!(m.desc || '').trim()) e.desc = true; if (!m.due) e.due = true; else if (m.due < todayISO()) e.due = 'past'; // the calendar blocks past days; typed dates are checked here
       if (Object.keys(e).length) { UI.errors = e; render(); return; }

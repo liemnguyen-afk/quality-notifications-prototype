@@ -239,3 +239,5 @@ body { background: var(--s1); }
 /* Notification Details: Type column links are regular weight */
 .sl-ptype .sl-defect__title { font-weight: 400; }
 .dt2-grid td .id-link { white-space: nowrap; }
+/* Empty date field reads as a placeholder: MM/DD/YYYY in the help-text colour */
+.date-ph:invalid::-webkit-datetime-edit { color: #8298af; text-transform: uppercase; }
