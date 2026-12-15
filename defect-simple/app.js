@@ -403,9 +403,21 @@
     const v = t.versions[0], prev = t.versions.find(x => x.outcome && /^Sent back/.test(x.outcome));
     const by = who(t.assignee, route().role === 'buyer' ? 'buyer' : 'supplier');
     const when = v ? histAt(v.at) : '';
-    return `<div class="resp"><div class="resp__head"><span class="fact__label">${route().role !== 'buyer' ? 'My Response' : v ? `${esc(verb(t))} from ${esc(by)}` : `Response from ${esc(who(t.assignee, 'supplier'))}`}</span>${v ? `<span class="resp__at">Submitted ${when} · ${esc(v.v)}</span>` : ''}</div>
+    return `<div class="resp"><div class="resp__head"><span class="fact__label">${route().role !== 'buyer' ? 'My Response' : `Response from ${esc(v ? by : who(t.assignee, 'supplier'))}`}</span>${v ? `<span class="resp__at">Submitted ${when} · ${esc(v.v)}</span>` : ''}</div>
       <div class="prewrap resp__text">${t.analysis ? esc(t.analysis) : '<span class="muted">No response yet.</span>'}</div>
-      ${prev && prev !== v ? `<div class="cap muted">${esc(prev.v)} ${esc(prev.outcome.replace(/^Sent back by [^:]+/, 'sent back ' + day(prev.at)))}</div>` : ''}</div>`;
+      ${prev && prev !== v ? `<div class="cap muted">${esc(prev.v)} ${esc(prev.outcome.replace(/^Sent back by [^:]+/, 'sent back ' + day(prev.at)))}</div>` : ''}</div>${buyerReplies(t)}`;
+  }
+  // The buyer's written responses on a task (one per Accept / Send back), newest first — both sides see them.
+  function buyerReplies(t) {
+    const buyer = route().role === 'buyer';
+    return (t.buyerReplies || []).slice().reverse().map(r => `<div class="resp"><div class="resp__head"><span class="fact__label">Response from ${esc(r.who)}${buyer ? ' (you)' : ' (Acme Motors)'}</span><span class="resp__at">${esc(r.outcome)} ${histAt(r.at)}</span></div>
+      <div class="prewrap resp__text">${esc(r.text)}</div></div>`).join('');
+  }
+  // Buyer's reply box while reviewing a submitted task; required for Accept and Send back.
+  function buyerEditor(t) {
+    const err = UI.errors['b-resp-' + t.id];
+    return `<div class="ctl${err ? ' has-error' : ''}"><label for="b-resp">My Response <span class="req">*</span></label>
+      <textarea id="b-resp" data-bind-breply="${t.id}" maxlength="2000">${esc((UI.breply || {})[t.id] || '')}</textarea>${err ? `<span class="help">${esc(err)}</span>` : ''}</div>`;
   }
 
 
@@ -548,7 +560,7 @@
         ${buyer ? fi('Requested by', t.addedByBuyer ? q.reviewer : q.requestedBy) : fi('Assigned to', who(t.assignee, role))}${fi('Due Date', t.due)}
         ${fi('Additional Task Info', q.additional)}</div>`;
     // Comments: the same panel as the Notification and Defect drawers, after the response and attachments (both sides).
-    const body = sec('dsec--info', info) + sec('dsec--main', `<div class="resp-head"><h4>Responses</h4><span class="spacer"></span><button class="dc-toggle${(UI.respClosed || {})[t.id] ? '' : ' is-open'}" type="button" data-act="resp-toggle" data-id="${t.id}" aria-expanded="${!(UI.respClosed || {})[t.id]}" aria-label="${(UI.respClosed || {})[t.id] ? 'Expand' : 'Collapse'} responses">${icon('chevron-down')}</button></div>${(UI.respClosed || {})[t.id] ? '' : editing ? editor(t) : response(t)}`) + sec('dsec--att', attachments(t, editing ? 'supplier' : role)) + drawerComments(t.id, role);
+    const body = sec('dsec--info', info) + sec('dsec--main', `<div class="resp-head"><h4>Responses</h4><span class="spacer"></span><button class="dc-toggle${(UI.respClosed || {})[t.id] ? '' : ' is-open'}" type="button" data-act="resp-toggle" data-id="${t.id}" aria-expanded="${!(UI.respClosed || {})[t.id]}" aria-label="${(UI.respClosed || {})[t.id] ? 'Expand' : 'Collapse'} responses">${icon('chevron-down')}</button></div>${(UI.respClosed || {})[t.id] ? '' : editing ? editor(t) : response(t) + (buyer && t.status === 'In Buyer Review' && !S.qn.closed ? buyerEditor(t) : '')}`) + sec('dsec--att', attachments(t, editing ? 'supplier' : role)) + drawerComments(t.id, role);
     let foot;
     if (editing) foot = `<span class="cap muted spacer">${UI.draft.savedAt ? 'Draft saved ' + UI.draft.savedAt + '.' : ''}</span>
       ${btn('Cancel', 'close-drawer', { kind: 'text' })}${btn('Save draft', 'save-draft', { kind: 'outline' })}${btn('Submit for review', 'submit-task')}`;
@@ -875,6 +887,14 @@
     });
   }
   function validUrl(v) { try { const u = new URL(v); return /^https?:$/.test(u.protocol) && /^[^.]+(\.[^.]+)*\.[a-z]{2,}$/i.test(u.hostname); } catch (e) { return false; } }
+  // Reads the buyer's My Response for a task; flags the box if it's empty, otherwise records it and returns the text.
+  function takeBuyerReply(t, outcome) {
+    const text = ((UI.breply || {})[t.id] || '').trim();
+    if (!text) { UI.errors['b-resp-' + t.id] = outcome === 'Accepted' ? 'Add your response before accepting.' : 'Add your response — it becomes the reason the supplier sees.'; render(); document.getElementById('b-resp')?.focus(); return null; }
+    delete UI.errors['b-resp-' + t.id]; UI.breply[t.id] = '';
+    (t.buyerReplies || (t.buyerReplies = [])).push({ who: S.qn.reviewer, text, outcome, at: tick() });
+    return text;
+  }
   function dcAtt(id) { UI.dcAtt = UI.dcAtt || {}; return UI.dcAtt[id] || (UI.dcAtt[id] = { files: [], urls: [] }); }
   function postComment(id, role) { const text = (UI.reply[id] || '').trim(); if (!text) return null; S.thread.push({ kind: 'msg', who: ME[role].name, org: ME[role].org, scope: id, text, at: day(tick()) }); UI.reply[id] = ''; return text; }
 
@@ -933,16 +953,14 @@
     comment(d) { const r = route().role, text = postComment(d.id, r); if (text) (UI.sessionCmt || (UI.sessionCmt = {}))[d.id] = text; if (!text) { UI.errors['reply-' + d.id] = 'Type a comment first.'; render(); return; } delete UI.errors['reply-' + d.id]; commit(); toast('Comment added.'); },
     // buyer
     accept(d) {
-      const t = task(d.id); postComment(t.id, 'buyer');
+      const t = task(d.id), reply = takeBuyerReply(t, 'Accepted'); if (!reply) return;
       t.status = 'Closed'; if (t.versions[0]) t.versions[0].outcome = 'Accepted by ' + S.qn.reviewer;
       log(S.qn.reviewer, `Accepted ${tn(t)} · ${t.type}`, t.id);
       UI.drawer = null; commit(); toast(`${tn(t)} accepted.${canClose() ? ' Ready to close.' : ''}`);
     },
     'send-back'(d) {
       // The reason is what's in the reply box, or else the comment the buyer already posted while this drawer was open.
-      const t = task(d.id); const reason = postComment(t.id, 'buyer') || (UI.sessionCmt || {})[t.id];
-      if (!reason) { UI.errors['reply-' + t.id] = 'Add a comment — it becomes the reason the supplier sees.'; render(); document.getElementById('dc-' + t.id)?.focus(); return; }
-      delete UI.errors['reply-' + t.id];
+      const t = task(d.id), reason = takeBuyerReply(t, 'Sent back'); if (!reason) return;
       t.status = 'Action Required'; t.sentBack = reason; S.qn.submitted = false; if (t.versions[0]) t.versions[0].outcome = `Sent back by ${S.qn.reviewer}: “${reason}”`;
       log(S.qn.reviewer, `Sent back ${tn(t)} · ${t.type}`, t.id);
       UI.drawer = null; commit(); toast(`${tn(t)} sent back to Apex Exhaust Systems.`);
@@ -1073,6 +1091,7 @@
   document.addEventListener('input', ev => {
     const el = ev.target;
     if (el.dataset.bindReply) { UI.reply[el.dataset.bindReply] = el.value; if (el.dataset.dc) { const b = document.getElementById('dcb-' + el.dataset.dc); if (b) b.disabled = !el.value.trim(); } return; }
+    if (el.dataset.bindBreply) { (UI.breply || (UI.breply = {}))[el.dataset.bindBreply] = el.value; if (UI.errors['b-resp-' + el.dataset.bindBreply]) { delete UI.errors['b-resp-' + el.dataset.bindBreply]; el.closest('.ctl')?.classList.remove('has-error'); el.parentNode.querySelector('.help')?.remove(); } return; }
     if (el.dataset.dcUrlval) { (UI.dcUrlVal || (UI.dcUrlVal = {}))[el.dataset.dcUrlval] = el.value; return; }
     if (el.dataset.bindUrl) { UI.url[el.dataset.bindUrl] = el.value; if (UI.urlErr[el.dataset.bindUrl]) { UI.urlErr[el.dataset.bindUrl] = null; render(); } return; }
     const b = el.dataset.bind; if (!b || el.tagName === 'SELECT') return;
