@@ -287,3 +287,5 @@ body { background: var(--s1); }
 .sl-prow:hover { background: var(--s3); }
 .sl-prow.is-open { background: var(--s2, #f7f9fb); }
 .sl-prow.is-open:hover { background: var(--s3); }
+/* Task drawer subtitle: where the task sits (e.g. "Defect 1, Task 1") */
+.drawer__sub { margin-top: 4px; font-size: 14px; line-height: 20px; color: var(--t2); }
