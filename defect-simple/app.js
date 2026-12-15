@@ -1028,6 +1028,8 @@
     'modal-cancel': () => { UI.modal = null; UI.errors = {}; render(); }
   };
 
+  // Clicking anywhere in a date field opens its calendar (not just the calendar icon).
+  document.addEventListener('click', ev => { const el = ev.target.closest && ev.target.closest('input[type="date"]'); if (el && el.showPicker) { try { el.showPicker(); } catch (e) {} } });
   document.addEventListener('click', ev => {
     const el = ev.target.closest('[data-act],[data-href],[data-toast],[data-ext]'); if (!el) return;
     if (el.matches('.modal-wrap') && ev.target !== el) return;

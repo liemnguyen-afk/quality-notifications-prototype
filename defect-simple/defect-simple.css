@@ -241,3 +241,4 @@ body { background: var(--s1); }
 .dt2-grid td .id-link { white-space: nowrap; }
 /* Empty date field reads as a placeholder: MM/DD/YYYY in the help-text colour */
 .date-ph:invalid::-webkit-datetime-edit { color: #8298af; text-transform: uppercase; }
+.date-ph { cursor: pointer; }
