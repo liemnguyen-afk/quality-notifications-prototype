@@ -369,7 +369,7 @@
         ${f('Assigned to', L(q.assignedTo || q.reviewer, 'Reassigning is out of scope here — see the full prototype.'), '', { row2: true })}
         ${f('Task assigned to', esc(taskOwners))}`
       : `${f('Customer', L(q.customer, 'Customer profile is out of scope for this prototype.'))}
-        ${f('Customer contact', L(q.reviewer, q.contactEmail), q.contactEmail)}
+        ${f('Contact person', L(q.reviewer, q.contactEmail), q.contactEmail)}
         ${f('Item', esc(i.name))}
         ${f('Reference', refL)}
         ${f('Inspection ID', insp)}
