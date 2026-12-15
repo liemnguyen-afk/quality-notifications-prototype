@@ -501,6 +501,33 @@
   }
 
   // Right-side task drawer: the task's detail or editor in the body, its actions pinned to the footer.
+
+  // Comments block for the Notification and Defect drawers (after details + attachments), modelled on the Coupa
+  // comments panel: count bubble, Mute Comments, collapse; "Enter Comment" box with Add File | URL inside;
+  // @name help text; Comment stays disabled until there's text. Newest comment first, with its files / links.
+  function drawerComments(id, role) {
+    const ms = S.thread.filter(m => m.kind === 'msg' && m.scope === id);
+    const open = !(UI.dcClosed || {})[id], muted = !!(S.muted || {})[id];
+    const att = (UI.dcAtt || {})[id] || { files: [], urls: [] }, urlOpen = (UI.dcUrl || {})[id];
+    const name = m => m.who === ME[role].name ? `${m.who} (you)` : m.org === 'supplier' ? `${m.who} · Apex` : `${m.who} · Acme Motors`;
+    const mention = t => esc(t).replace(/@([A-Za-z][\w.]*)/g, '<span class="dc-at">@$1</span>');
+    const list = ms.length ? `<div class="dc-list">${ms.slice().reverse().map(m => `<div class="dc-item"><div class="dc-item__head"><span class="semi">${esc(name(m))}</span><span class="cap muted">${esc(m.at)}</span></div>
+        <div class="prewrap">${mention(m.text)}</div>${(m.files || []).length || (m.urls || []).length ? `<div class="dc-att">${(m.files || []).map(fileBtn).join('')}${(m.urls || []).map(u => `<a class="link" href="#" data-toast="Links open in a new tab in the product.">${esc(u)}</a>`).join('')}</div>` : ''}</div>`).join('')}</div>` : '';
+    const text = UI.reply[id] || '';
+    const pending = att.files.length || att.urls.length ? `<div class="dc-pending">${att.files.map((n, i) => chip(n, 'default', { x: { act: 'dc-rm-file', i: id + '|' + i } })).join('')}${att.urls.map((u, i) => chip(u, 'default', { x: { act: 'dc-rm-url', i: id + '|' + i } })).join('')}</div>` : '';
+    const body = S.qn.closed ? '' : `<label class="dc-label" for="dc-${id}">Enter Comment</label>
+      <div class="dc-box"><textarea id="dc-${id}" rows="3" data-bind-reply="${id}" data-dc="${id}">${esc(text)}</textarea>
+        <div class="dc-add">Add <button class="link" type="button" data-act="dc-file" data-id="${id}">File</button><span class="dc-sep"></span><button class="link" type="button" data-act="dc-url" data-id="${id}">URL</button>
+          <input type="file" id="dcf-${id}" data-dc-files="${id}" multiple hidden></div></div>
+      ${urlOpen ? `<div class="dc-urlrow"><input type="url" id="dcu-${id}" placeholder="https://" value="${esc(UI.dcUrlVal?.[id] || '')}" data-dc-urlval="${id}">${btn('Add link', 'dc-url-add', { kind: 'outline', size: 'sm', data: { id } })}</div>` : ''}
+      ${pending}
+      <div class="dc-help">Send Comment notification to a user by typing @name (ex. @JohnSmith)</div>
+      <div class="tactions"><span class="spacer"></span><button class="btn btn--outline" type="button" data-act="dc-post" data-id="${id}" id="dcb-${id}"${text.trim() ? '' : ' disabled'}>Comment</button></div>`;
+    return `<section class="dsec dc"><div class="dc-head"><span class="dc-count" aria-label="${ms.length} comments">${ms.length}</span><h4>Comments</h4><span class="spacer"></span>
+        <button class="link" type="button" data-act="dc-mute" data-id="${id}">${muted ? 'Unmute Comments' : 'Mute Comments'}</button>
+        <button class="dc-toggle${open ? ' is-open' : ''}" type="button" data-act="dc-toggle" data-id="${id}" aria-expanded="${open}" aria-label="${open ? 'Collapse' : 'Expand'} comments">${icon('chevron-down')}</button></div>
+      ${open ? body + list : ''}</section>`;
+  }
   function notifDrawer(role) {
     const q = S.qn, nd = q.nd;
     const f = (lab, v) => `<div class="sd-f"><div class="fact__label">${esc(lab)}</div><div class="semi">${esc(v)}</div></div>`;
@@ -508,7 +535,7 @@
         ${f('Defect Quantity', `${nd.qty} ${nd.uom}`)}<div></div>
         ${f('Requested by', q.requestedBy)}${f('Due Date', q.due)}
         ${f('Additional Info', q.additional)}${f('Completed On', q.closed ? date(q.closedAt) : '—')}${f('Part Number', nd.part)}${f('Batch Number', nd.batch)}</div>
-        <div class="dfiles">${S.headerFiles.filter(x => x.kind !== 'url').map(x => fileBtn(x.name)).join('')}</div></section>`;
+        <div class="dfiles">${S.headerFiles.filter(x => x.kind !== 'url').map(x => fileBtn(x.name)).join('')}</div></section>${drawerComments('N', role)}`;
     return `<div class="scrim" data-act="close-drawer"></div>
     <aside class="drawer qn-drawer${UI.drawerShown === 'N' ? ' is-static' : ''}" role="dialog" aria-modal="true" aria-label="Notification">
       <div class="drawer__head"><div class="drawer__title"><h3>Notification</h3><button class="drawer__close" type="button" data-act="close-drawer" aria-label="Close">${icon('close-outline')}</button></div>
@@ -615,7 +642,7 @@
     const resp = d.response === 'rejected' ? `<section class="dsec"><div class="cap2" style="color:var(--t2)">${buyer ? 'Apex’s' : 'Your'} disagreement · ${esc(d.respondedAt)}</div><div class="semi">${esc(d.reason)}</div><div class="prewrap">${esc(d.note)}</div>${d.files.length ? `<div class="dfiles">${d.files.map(fileBtn).join('')}</div>` : ''}</section>` : '';
     const disp = d.dispute && d.response === 'pending' ? `<section class="dsec"><div class="cap2" style="color:var(--t2)">${buyer ? 'Your dispute' : esc(S.qn.reviewer) + ' disputed your disagreement'}</div><div class="prewrap">“${esc(d.dispute)}”</div></section>` : '';
     const body = `<section class="dsec"><div class="sd-grid">${f('Measured', d.measured)}${f('Specification', d.spec)}${f('Quantity', d.affected)}${f('Characteristic', d.characteristic)}${f('Batch / lot', d.batch)}${f('Defect code', d.code)}${f('Found', `${d.found} · ${d.where}`)}${f('Requested', d.requested)}</div>
-        <div style="color:var(--t2)">${esc(d.desc)}</div><div class="dfiles">${d.evidence.map(fileBtn).join('')}</div></section>${disp}${resp}`;
+        <div style="color:var(--t2)">${esc(d.desc)}</div><div class="dfiles">${d.evidence.map(fileBtn).join('')}</div></section>${disp}${resp}${drawerComments(d.id, role)}`;
     let foot;
     if (!buyer && d.response === 'pending' && !locked) foot = `<span class="spacer"></span>${btn('Disagree', 'reject-defect', { kind: 'outline', data: { id: d.id } })}${btn('Agree', 'accept-defect', { data: { id: d.id } })}`;
     else if (buyer && d.response === 'rejected' && !d.buyer && !S.qn.closed) foot = `<span class="spacer"></span>${btn('Dispute', 'dispute-defect', { kind: 'outline', data: { id: d.id } })}${btn('Accept disagreement', 'accept-rejection', { data: { id: d.id } })}`;
@@ -862,6 +889,7 @@
     });
   }
   function validUrl(v) { try { const u = new URL(v); return /^https?:$/.test(u.protocol) && /^[^.]+(\.[^.]+)*\.[a-z]{2,}$/i.test(u.hostname); } catch (e) { return false; } }
+  function dcAtt(id) { UI.dcAtt = UI.dcAtt || {}; return UI.dcAtt[id] || (UI.dcAtt[id] = { files: [], urls: [] }); }
   function postComment(id, role) { const text = (UI.reply[id] || '').trim(); if (!text) return null; S.thread.push({ kind: 'msg', who: ME[role].name, org: ME[role].org, scope: id, text, at: day(tick()) }); UI.reply[id] = ''; return text; }
 
   const A = {
@@ -903,6 +931,18 @@
       root.querySelector('.collapser').classList.toggle('is-open', open); root.querySelector('.collapser').setAttribute('aria-expanded', String(open));
       root.querySelector('.att-collapse').classList.toggle('is-open', open); root.querySelector('.att-collapse').setAttribute('aria-hidden', String(!open));
     },
+    'dc-toggle'(d) { UI.dcClosed = UI.dcClosed || {}; UI.dcClosed[d.id] = !UI.dcClosed[d.id]; render(); },
+    'dc-mute'(d) { S.muted = S.muted || {}; S.muted[d.id] = !S.muted[d.id]; commit(); toast(S.muted[d.id] ? 'Comments muted — you won’t get notifications for this thread.' : 'Comments unmuted.'); },
+    'dc-file'(d) { document.getElementById('dcf-' + d.id)?.click(); },
+    'dc-url'(d) { UI.dcUrl = UI.dcUrl || {}; UI.dcUrl[d.id] = !UI.dcUrl[d.id]; render(); if (UI.dcUrl[d.id]) document.getElementById('dcu-' + d.id)?.focus(); },
+    'dc-url-add'(d) { const v = (UI.dcUrlVal?.[d.id] || '').trim(); if (!/^https?:\/\/\S+\.\S+/.test(v)) { toast('Enter a full link, e.g. https://example.com'); return; }
+      const a = dcAtt(d.id); a.urls.push(v.replace(/^https?:\/\//, '')); UI.dcUrlVal[d.id] = ''; UI.dcUrl[d.id] = false; render(); },
+    'dc-rm-file'(d) { const [id, i] = d.i.split('|'); dcAtt(id).files.splice(+i, 1); render(); },
+    'dc-rm-url'(d) { const [id, i] = d.i.split('|'); dcAtt(id).urls.splice(+i, 1); render(); },
+    'dc-post'(d) { const role = route().role, text = (UI.reply[d.id] || '').trim(); if (!text) return; const a = dcAtt(d.id);
+      S.thread.push({ kind: 'msg', who: ME[role].name, org: ME[role].org, scope: d.id, text, files: a.files.slice(), urls: a.urls.slice(), at: day(tick()) });
+      UI.reply[d.id] = ''; UI.dcAtt[d.id] = { files: [], urls: [] }; const at = (text.match(/@[A-Za-z][\w.]*/g) || []);
+      commit(); toast(at.length ? `Comment added — ${at.join(', ')} notified.` : 'Comment added.'); },
     comment(d) { const r = route().role, text = postComment(d.id, r); if (text) (UI.sessionCmt || (UI.sessionCmt = {}))[d.id] = text; if (!text) { UI.errors['reply-' + d.id] = 'Type a comment first.'; render(); return; } delete UI.errors['reply-' + d.id]; commit(); toast('Comment added.'); },
     // buyer
     accept(d) {
@@ -1045,7 +1085,8 @@
   function setPath(path, value) { const p = path.split('.'); let o = UI; while (p.length > 1) o = o[p.shift()]; o[p[0]] = value; }
   document.addEventListener('input', ev => {
     const el = ev.target;
-    if (el.dataset.bindReply) { UI.reply[el.dataset.bindReply] = el.value; return; }
+    if (el.dataset.bindReply) { UI.reply[el.dataset.bindReply] = el.value; if (el.dataset.dc) { const b = document.getElementById('dcb-' + el.dataset.dc); if (b) b.disabled = !el.value.trim(); } return; }
+    if (el.dataset.dcUrlval) { (UI.dcUrlVal || (UI.dcUrlVal = {}))[el.dataset.dcUrlval] = el.value; return; }
     if (el.dataset.bindUrl) { UI.url[el.dataset.bindUrl] = el.value; if (UI.urlErr[el.dataset.bindUrl]) { UI.urlErr[el.dataset.bindUrl] = null; render(); } return; }
     const b = el.dataset.bind; if (!b || el.tagName === 'SELECT') return;
     setPath(b, el.value); if (b.startsWith('q.')) render();
@@ -1054,6 +1095,7 @@
     if (ev.target.dataset && ev.target.dataset.customer) { const sel = ev.target; if (sel.value !== 'Acme Motors') { toast(`Only Acme Motors is built in this prototype — ${sel.value} is out of scope.`); sel.value = 'Acme Motors'; } return; }
     const el = ev.target;
     if (el.dataset.upload) { uploadFiles(el.dataset.upload, [...el.files]); return; }
+    if (el.dataset.dcFiles) { dcAtt(el.dataset.dcFiles).files.push(...[...el.files].map(f => f.name)); render(); return; }
     if (el.dataset.libUpload) { const role = route().role, picked = [...el.files]; if (!picked.length) return;
       picked.forEach(f => { const at = log(role === 'buyer' ? S.qn.reviewer : 'J. Ortiz (Apex)', `Uploaded attachment ${f.name} to the notification`, 'N'); S.headerFiles.push({ kind: 'file', name: f.name, size: fmtSize(f.size), by: ME[role].name, org: ME[role].org, at: date(at) }); });
       UI.libTab = 'header'; UI.libSel = 'h:' + (S.headerFiles.length - 1); commit(); toast(picked.length > 1 ? `${picked.length} files added to the notification.` : `${picked[0].name} added to the notification.`); return; }
