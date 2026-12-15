@@ -511,7 +511,7 @@
       ${pending}${UI.errors['reply-' + id] ? `<div class="dc-err">${esc(UI.errors['reply-' + id])}</div>` : ''}
       <div class="dc-help">Send Comment notification to a user by typing @name (ex. @JohnSmith)</div>
       <div class="tactions"><span class="spacer"></span><button class="btn btn--outline" type="button" data-act="dc-post" data-id="${id}" id="dcb-${id}"${text.trim() ? '' : ' disabled'}>Comment</button></div>`;
-    return `<section class="dsec dc"><div class="dc-head"><span class="dc-count" aria-label="${ms.length} comments">${ms.length}</span><h4>Comments</h4><span class="spacer"></span>
+    return `<section class="dsec dc"><div class="dc-head"><h4>Comments</h4><span class="spacer"></span>
         <button class="link" type="button" data-act="dc-mute" data-id="${id}">${muted ? 'Unmute Comments' : 'Mute Comments'}</button>
         <button class="dc-toggle${open ? ' is-open' : ''}" type="button" data-act="dc-toggle" data-id="${id}" aria-expanded="${open}" aria-label="${open ? 'Collapse' : 'Expand'} comments">${icon('chevron-down')}</button></div>
       ${open ? body + list : ''}</section>`;
