@@ -612,7 +612,7 @@
     return `<div class="scrim" data-act="close-drawer"></div>
     <aside class="drawer qn-drawer${UI.drawerShown === d.id ? ' is-static' : ''}" role="dialog" aria-modal="true" aria-label="${defName(d.id)}">
       <div class="drawer__head"><div class="drawer__title"><h3>${defName(d.id)}</h3>${chip(l, k, { md: true })}<button class="drawer__close" type="button" data-act="close-drawer" aria-label="Close">${icon('close-outline')}</button></div>
-        <div class="qn-drawer__task">${esc(d.title)}</div><div class="cap muted">${esc(d.severity)} Defect · found ${esc(d.found)} · ${esc(S.qn.refs.inspection)}</div></div>
+        <div class="qn-drawer__task">${esc(d.title)}</div></div>
       <div class="drawer__body">${body}</div>
       <div class="drawer__foot"><div class="editor__actions">${foot}</div></div></aside>`;
   }
