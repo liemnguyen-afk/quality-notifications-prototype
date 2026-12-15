@@ -238,3 +238,4 @@ body { background: var(--s1); }
 .sl-rppbox img { width: 18px; }
 /* Notification Details: Type column links are regular weight */
 .sl-ptype .sl-defect__title { font-weight: 400; }
+.dt2-grid td .id-link { white-space: nowrap; }

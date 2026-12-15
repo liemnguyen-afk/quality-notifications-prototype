@@ -208,18 +208,18 @@
   // ======================================================================
   function rows() {
     const liveRow = s => { const prev = S; S = s; try { return liveOf(); } finally { S = prev; } };
-    const liveOf = () => ({ id: qid(), live: true, title: S.qn.title, supplier: S.qn.supplier, customer: S.qn.customer, item: S.qn.item.name, po: '5001 / 1', defects: S.defects.length, tasks: visibleTasks().length,
+    const liveOf = () => ({ id: qid(), live: true, title: S.qn.title, supplier: S.qn.supplier, customer: S.qn.customer, item: S.qn.item.name, insp: S.qn.refs.inspection, inspLink: S.qn.inspLink, po: '5001 / 1', defects: S.defects.length, tasks: visibleTasks().length,
       status: qnStatus(), withBuyer: !S.qn.closed, // 1042, 1031 and 1028 stay in the buyer's Needs My Review until closed
       withSupplier: supplierTurn(), due: S.qn.due, reviewer: S.qn.reviewer, overdue: qid() === '1031' && !S.qn.closed });
     // List-only fields: request date, reference document (PO or ASN line) and priority.
     const LIST = {
       '1042': { request: S.qn.request, ref: 'PO 5001 / 1', priority: 'Major' },
-      '1039': { request: '10/24/2026', ref: 'ASN-77630 / 2', priority: 'Minor' },
-      '1036': { request: '10/18/2026', ref: 'PO 4950 / 2', priority: 'Critical' },
+      '1039': { request: '10/24/2026', ref: 'ASN-77630 / 2', priority: 'Minor', insp: '' },
+      '1036': { request: '10/18/2026', ref: 'PO 4950 / 2', priority: 'Critical', insp: 'QI-022' },
       '1031': { request: '10/14/2026', ref: 'ASN-77412 / 1', priority: 'Major' },
       '1028': { request: '10/27/2026', ref: 'PO 4877 / 4', priority: 'Minor' },
-      '1024': { request: '10/12/2026', ref: 'ASN-77208 / 1', priority: 'Critical' },
-      '1019': { request: '09/30/2026', ref: 'PO 4801 / 2', priority: 'Minor' }
+      '1024': { request: '10/12/2026', ref: 'ASN-77208 / 1', priority: 'Critical', insp: '' },
+      '1019': { request: '09/30/2026', ref: 'PO 4801 / 2', priority: 'Minor', insp: 'QI-008' }
     };
     const others = ALL['1042'].others.map(o => { const id = o.id.replace(/^QN-/, ''); return BUILT.includes(id) ? liveRow(ALL[id]) : Object.assign({}, o, { id, tasks: o.total }); });
     return [liveRow(ALL['1042']), ...others.filter(r => r.id !== '1042')].map(r => Object.assign(r, LIST[r.id] || {}));
@@ -230,6 +230,8 @@
   };
   // Items in the catalog link to the item record; external items (not in the catalog) are plain text.
   const EXTERNAL_ITEMS = ['1031', '1024', '1019'];
+  // Inspection ID: QI-001 opens the inspection prototype; other IDs are placeholders; notifications raised without an inspection show None.
+  const inspCell = (r, role) => !r.insp ? '<span class="muted">None</span>' : r.inspLink ? `<a class="id-link" href="${INSPECTION_URL[role]}" target="_blank" rel="noopener">${esc(r.insp)}</a>` : `<a class="id-link" href="#" data-toast="Only inspection QI-001 is built in the inspection prototype.">${esc(r.insp)}</a>`;
   const itemCell = r => EXTERNAL_ITEMS.includes(r.id) ? esc(r.item) : `<a class="id-link id-link--name" href="#" data-toast="Item records are out of scope for this prototype.">${esc(r.item)}</a>`;
   function listPage(role, v) {
     const buyer = role === 'buyer', all = rows(), views = VIEWS[role];
@@ -237,14 +239,14 @@
     const DEFAULT_VIEW = { buyer: 'review', supplier: 'mine' };
     const view = views.find(x => x[0] === v) || views.find(x => x[0] === DEFAULT_VIEW[role]);
     const q = UI.q[role].trim().toLowerCase();
-    const shown = all.filter(view[2]).filter(r => !q || [r.id, r.title, r.supplier, r.item, r.ref, r.priority].join(' ').toLowerCase().includes(q));
+    const shown = all.filter(view[2]).filter(r => !q || [r.id, r.title, r.supplier, r.item, r.insp, r.ref, r.priority].join(' ').toLowerCase().includes(q));
     // The list shows three statuses; the tabs and the notification page keep the detailed ones.
     const listStatus = st => st === 'Closed' ? ['Completed', 'positive'] : st === 'Open' ? ['Not Started', 'info'] : ['In-Progress', 'primary'];
     const PRIORITY = { Critical: 'critical', Major: 'warning', Minor: 'default' };
     // Table structure follows the Clarity data table in Figma (247:77239): titled card, search + filter on the right,
     // rows-per-page footer (no row selection, no Actions column).
     const body = shown.map(r => `<tr data-id="${r.id}">
-        <td><a class="id-link" href="#/${role}/QN-${r.id}" data-act="open-qn" data-id="${r.id}">${r.id}</a></td><td>${esc(r.title)}</td><td>${itemCell(r)}</td>${buyer ? `<td><a class="id-link id-link--name" href="#" data-toast="Supplier 360 is out of scope for this prototype.">${esc(r.supplier)}</a></td>` : ''}
+        <td><a class="id-link" href="#/${role}/QN-${r.id}" data-act="open-qn" data-id="${r.id}">${r.id}</a></td><td>${esc(r.title)}</td><td>${itemCell(r)}</td><td>${inspCell(r, role)}</td>${buyer ? `<td><a class="id-link id-link--name" href="#" data-toast="Supplier 360 is out of scope for this prototype.">${esc(r.supplier)}</a></td>` : ''}
         <td>${chip(r.priority, PRIORITY[r.priority])}</td><td>${r.request}</td><td>${r.due}</td><td>${chip(...listStatus(r.status))}</td>
         <td><a class="id-link" href="#" data-toast="${r.ref.startsWith('ASN') ? 'Advance ship notices' : 'Purchase orders'} are out of scope for this prototype.">${esc(r.ref)}</a></td>
         <td class="dt2-num">${r.defects}</td><td class="dt2-num">${r.tasks}</td></tr>`).join('');
@@ -257,8 +259,8 @@
             <label class="dt2-search sl-search">${icon('global-search')}<input id="q-${role}" data-bind="q.${role}" value="${esc(UI.q[role])}" placeholder="Search notifications" aria-label="Search ID, supplier, item, reference"></label>
             <button class="btn btn--outline sl-filter" type="button" data-toast="Filters are out of scope for this prototype.">${sicon('filter-list')}Filter</button>
             <div class="sl-more"><button class="dt2-iconbtn" type="button" data-act="list-more" aria-haspopup="menu" aria-expanded="${!!UI.listMore}" aria-label="More actions" title="More actions">${sicon('more-vert')}</button>${UI.listMore ? `<div class="sl-menu" role="menu"><button type="button" role="menuitem" data-act="list-menu" data-k="Export notifications (CSV)">Export notifications (CSV)</button><button type="button" role="menuitem" data-act="list-menu" data-k="Print">Print</button></div>` : ''}</div></div>
-          <div class="dt2-grid"><table><thead><tr><th>ID</th><th>Description</th><th>Item</th>${buyer ? '<th>Supplier</th>' : ''}<th>Priority</th><th>Request Date</th><th>Due Date</th><th>Status</th><th>Reference</th><th class="dt2-num">Defects</th><th class="dt2-num">Tasks</th></tr></thead>
-            <tbody>${body || `<tr><td colspan="${buyer ? 11 : 10}" class="empty">No notifications in this view.</td></tr>`}</tbody></table></div>
+          <div class="dt2-grid"><table><thead><tr><th>ID</th><th>Description</th><th>Item</th><th>Inspection ID</th>${buyer ? '<th>Supplier</th>' : ''}<th>Priority</th><th>Request Date</th><th>Due Date</th><th>Status</th><th>Reference</th><th class="dt2-num">Defects</th><th class="dt2-num">Tasks</th></tr></thead>
+            <tbody>${body || `<tr><td colspan="${buyer ? 12 : 11}" class="empty">No notifications in this view.</td></tr>`}</tbody></table></div>
           <div class="dt2-foot"><span class="dt2-rpp">Rows per page: <b>10${sicon('arrow-dropdown')}</b></span><span>${shown.length ? 1 : 0}-${shown.length} of ${shown.length}</span>
             <span class="dt2-nav"><button class="cui-icon-btn" type="button" disabled aria-label="Previous page">${sicon('chev-left')}</button><button class="cui-icon-btn" type="button" disabled aria-label="Next page">${sicon('chev-right')}</button></span></div>
         </section></main>${footer()}</div>`;
