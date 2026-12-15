@@ -440,7 +440,7 @@
   function attSummary(t, open) {
     const nf = t.files.filter(f => f.kind !== 'url').length, nu = t.files.filter(f => f.kind === 'url').length;
     const lnk = label => `<button class="link" type="button" data-act="toggle-att" data-id="${t.id}" aria-expanded="${open}">${label}</button>`;
-    return `<div class="att-sum"><span class="att-sum__label">Attachments:</span>${lnk(`${nf} ${nf === 1 ? 'File' : 'Files'}`)}<span class="att-sum__sep">|</span>${lnk(`${nu} ${nu === 1 ? 'URL' : 'URLs'}`)}
+    return `<div class="att-sum"><span class="att-sum__label">Attachments (related to task):</span>${lnk(`${nf} ${nf === 1 ? 'File' : 'Files'}`)}<span class="att-sum__sep">|</span>${lnk(`${nu} ${nu === 1 ? 'URL' : 'URLs'}`)}
       <button class="att-sum__chev${open ? ' is-open' : ''}" type="button" data-act="toggle-att" data-id="${t.id}" aria-label="${open ? 'Collapse' : 'Expand'} attachments">${icon('chevron-down')}</button></div>`;
   }
   function attachments(t, role) {
