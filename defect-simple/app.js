@@ -348,9 +348,11 @@
     // Priority matches the list's Priority column (Critical / Major / Minor).
     const PRI = { '1042': 'Major', '1031': 'Major', '1028': 'Minor' }, priority = PRI[qid()] || 'Major';
     const pri = f('Priority', chip(priority, { Critical: 'critical', Major: 'warning', Minor: 'default' }[priority]));
+    // Buyer: who on the supplier side owns the open tasks.
+    const taskOwners = [...new Set(visibleTasks().map(t => who(t.assignee, 'supplier')))].join(', ') || '—';
     const due = f('Due date', q.due, q.closed ? 'Closed ' + date(q.closedAt) : q.dueHint, { crit: !q.closed && /^Overdue/.test(q.dueHint) });
     // Summary (both sides): the other party and their contact side by side, then Item, Reference, Inspection ID;
-    // Complaint Qty, Assigned to (the buyer-side assignee) and Due date on a second row.
+    // row 2: Complaint Qty, Priority, Requested by, Requested Date, Due date; row 3: Assigned to (+ Task assigned to for the buyer).
     return collapsible('summary', 'Summary', meta, `<div class="summary-body"><div class="facts">
       ${buyer ? `${f('Supplier', L(q.supplier, 'Supplier 360 is out of scope for this prototype.'))}
         ${f('Supplier contact', L('J. Ortiz', 'j.ortiz@apexexhaust.com'), 'j.ortiz@apexexhaust.com')}
@@ -358,18 +360,23 @@
         ${f('Reference', refL)}
         ${f('Inspection ID', insp)}
         ${f('Complaint Qty', esc(String(i.complaintQty).replace(/\s*[A-Za-z]+$/, '')), '', { row2: true })}
-        ${f('Assigned to', L(q.assignedTo || q.reviewer, 'Reassigning is out of scope here — see the full prototype.'), 'Requested by ' + q.requestedBy)}
+        ${pri}
+        ${f('Requested by', esc(q.requestedBy))}
+        ${f('Requested Date', esc(q.request))}
         ${due}
-        ${pri}`
+        ${f('Assigned to', L(q.assignedTo || q.reviewer, 'Reassigning is out of scope here — see the full prototype.'), '', { row2: true })}
+        ${f('Task assigned to', esc(taskOwners))}`
       : `${f('Customer', L(q.customer, 'Customer profile is out of scope for this prototype.'))}
         ${f('Customer contact', L(q.reviewer, q.contactEmail), q.contactEmail)}
         ${f('Item', esc(i.name))}
         ${f('Reference', refL)}
         ${f('Inspection ID', insp)}
         ${f('Complaint Qty', esc(String(i.complaintQty).replace(/\s*[A-Za-z]+$/, '')), '', { row2: true })}
-        ${f('Assigned to', esc(q.assignedTo || q.reviewer))}
+        ${pri}
+        ${f('Requested by', esc(q.requestedBy))}
+        ${f('Requested Date', esc(q.request))}
         ${due}
-        ${pri}`}
+        ${f('Assigned to', esc(q.assignedTo || q.reviewer), '', { row2: true })}`}
     </div>
     ${q.submitted ? `<div class="cap muted">Supplier resolution summary: “${esc(q.resolutionSummary)}”</div>` : ''}</div>`);
   }
