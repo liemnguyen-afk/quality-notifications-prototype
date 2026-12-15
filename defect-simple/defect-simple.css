@@ -242,3 +242,11 @@ body { background: var(--s1); }
 /* Empty date field reads as a placeholder: MM/DD/YYYY in the help-text colour */
 .date-ph:invalid::-webkit-datetime-edit { color: #8298af; text-transform: uppercase; }
 .date-ph { cursor: pointer; }
+/* Status columns use the Clarity Chip "Filled" variant: solid fill, white label (list, Notification Details, task tables) */
+.dt2-status .chip, .sl-pst .chip, .sl-st .chip { color: #fcfcfd; font-weight: 600; border-color: transparent; }
+.dt2-status .chip--info, .sl-pst .chip--info, .sl-st .chip--info { background: #0060a4; }
+.dt2-status .chip--primary, .sl-pst .chip--primary, .sl-st .chip--primary { background: #0059d6; }
+.dt2-status .chip--warning, .sl-pst .chip--warning, .sl-st .chip--warning { background: #a36100; }
+.dt2-status .chip--critical, .sl-pst .chip--critical, .sl-st .chip--critical { background: #ca073e; }
+.dt2-status .chip--positive, .sl-pst .chip--positive, .sl-st .chip--positive { background: #00705f; }
+.dt2-status .chip--default, .sl-pst .chip--default, .sl-st .chip--default { background: #4f6077; }
