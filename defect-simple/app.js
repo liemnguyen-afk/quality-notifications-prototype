@@ -608,15 +608,13 @@
         ${caret(key)}<span class="sl-ptype"><button class="sl-defect__title" type="button" ${titleAct}>${title}</button></span>
         <span class="sl-pdesc">${description}</span><span class="sl-pst">${st}</span><span class="sl-pact">${act}</span></div>`;
     const notifTasks = visibleTasks().filter(t => t.scope === 'N');
-    // Each row's Status shows its own task progress (rows with no open tasks keep their response chip).
-    const rowProg = list => { const d = list.filter(addressed).length; return `<span class="sl-rprog"><span>${d} of ${list.length} ${list.length === 1 ? 'task' : 'tasks'} completed</span><span class="progress"><i style="width:${list.length ? Math.round(100 * d / list.length) : 0}%"></i></span></span>`; };
-    const rows = [parent('N', 'notif-row', 'Notification', 'data-act="open-notif"', esc(S.qn.title), !notifTasks.length ? status(qnStatus()) : rowProg(notifTasks), addTask('N'))
+    const rows = [parent('N', 'notif-row', 'Notification', 'data-act="open-notif"', esc(S.qn.title), status(qnStatus()), addTask('N'))
       + panel('N', notifTasks, 'No notification tasks yet.')];
     for (const d of S.defects) {
       const [l, k] = defectStatus(d, role);
       const ts = d.response === 'accepted' ? S.tasks.filter(t => t.scope === d.id) : [];
       const empty = d.response === 'rejected' ? `No tasks — ${buyer ? 'Apex' : 'you'} disagreed with this defect.` : buyer ? 'Tasks open once Apex agrees with this defect.' : 'Agree with this defect to open its tasks.';
-      rows.push(parent(d.id, `defect-${d.id}`, `${defName(d.id)} · ${esc(d.title)}`, `data-act="open-defect" data-id="${d.id}"`, desc(d), !ts.length ? chip(l, k) : rowProg(ts), action(d)) + panel(d.id, ts, empty));
+      rows.push(parent(d.id, `defect-${d.id}`, `${defName(d.id)} · ${esc(d.title)}`, `data-act="open-defect" data-id="${d.id}"`, desc(d), chip(l, k), action(d)) + panel(d.id, ts, empty));
     }
     const more = UI.tasksMore ? `<div class="sl-menu" role="menu"><button type="button" role="menuitem" data-act="tasks-menu" data-k="Export tasks (CSV)">Export tasks (CSV)</button><button type="button" role="menuitem" data-act="tasks-menu" data-k="Print">Print</button></div>` : '';
     const tools = `<div class="sl-tools"><label class="dt2-search sl-search">${icon('global-search')}<input id="q-task" data-bind="q.task" value="${esc(UI.q.task || '')}" placeholder="Search tasks" aria-label="Search tasks"></label>
