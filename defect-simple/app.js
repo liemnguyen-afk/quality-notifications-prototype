@@ -152,7 +152,8 @@
     if (S.qn.closed) return 'Closed';
     if (S.qn.submitted) return 'In Buyer Review';
     if (pending().some(d => d.dispute) || visibleTasks().some(t => t.status === 'Action Required')) return 'Action Required';
-    if (responds() ? S.defects.every(d => d.response === 'pending') : visibleTasks().every(t => t.status === 'Open')) return 'Open';
+    // Not Started until the supplier provides any input: a defect answer, or work on any task (draft, submit).
+    if ((!responds() || S.defects.every(d => d.response === 'pending')) && visibleTasks().every(t => t.status === 'Open' && !(t.versions || []).length)) return 'Open';
     return 'In Progress';
   }
   const closedCount = () => visibleTasks().filter(t => t.status === 'Closed').length;
