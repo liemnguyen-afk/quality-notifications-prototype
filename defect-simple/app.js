@@ -505,7 +505,7 @@
     const body = `<section class="dsec"><div class="sd-grid">${f('Group', nd.group)}${f('Code', nd.code)}
         ${f('Defect Quantity', `${nd.qty} ${nd.uom}`)}<div></div>
         ${f('Requested by', q.requestedBy)}${f('Due Date', q.due)}
-        ${f('Additional Task Info', q.additional)}${f('Completed On', q.closed ? date(q.closedAt) : '—')}${f('Part Number', nd.part)}${f('Batch Number', nd.batch)}</div>
+        ${f('Additional Info', q.additional)}${f('Completed On', q.closed ? date(q.closedAt) : '—')}${f('Part Number', nd.part)}${f('Batch Number', nd.batch)}</div>
         <div class="dfiles">${S.headerFiles.filter(x => x.kind !== 'url').map(x => fileBtn(x.name)).join('')}</div></section>`;
     return `<div class="scrim" data-act="close-drawer"></div>
     <aside class="drawer qn-drawer${UI.drawerShown === 'N' ? ' is-static' : ''}" role="dialog" aria-modal="true" aria-label="Notification">
