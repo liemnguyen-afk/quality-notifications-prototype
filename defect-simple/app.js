@@ -224,6 +224,8 @@
     const others = ALL['1042'].others.map(o => { const id = o.id.replace(/^QN-/, ''); return BUILT.includes(id) ? liveRow(ALL[id]) : Object.assign({}, o, { id, tasks: o.total }); });
     return [liveRow(ALL['1042']), ...others.filter(r => r.id !== '1042')].map(r => Object.assign(r, LIST[r.id] || {}));
   }
+  // Local today as YYYY-MM-DD (date inputs' value format) — Add task's Due by defaults to it and can't go earlier.
+  function todayISO() { const n = new Date(); return `${n.getFullYear()}-${pad(n.getMonth() + 1)}-${pad(n.getDate())}`; }
   const VIEWS = {
     buyer: [['open', 'All Open', r => r.status !== 'Closed'], ['review', 'Needs My Review', r => r.withBuyer], ['overdue', 'Overdue', r => r.overdue && r.status !== 'Closed'], ['ar', 'Action Required', r => r.status === 'Action Required'], ['closed', 'Closed', r => r.status === 'Closed']],
     supplier: [['open', 'All Open', r => r.status !== 'Closed'], ['mine', 'Needs My Action', r => r.withSupplier], ['overdue', 'Overdue', r => r.overdue && r.status !== 'Closed'], ['ar', 'Action Required', r => r.status === 'Action Required'], ['closed', 'Closed', r => r.status === 'Closed']]
@@ -762,7 +764,7 @@
       body = `<div class="ctl${UI.errors.title ? ' has-error' : ''}"><label for="m-title">Title <span class="req">*</span></label><input type="text" id="m-title" data-bind="modal.title" value="${esc(m.title)}" placeholder="e.g. Audit packing density on the next 3 lots">${UI.errors.title ? '<span class="help">Add a task title.</span>' : ''}</div>
         <div class="ctl${UI.errors.type ? ' has-error' : ''}"><label for="m-type">Type <span class="req">*</span></label><select id="m-type" data-bind="modal.type2"><option value="">Select</option>${['Root Cause', 'Corrective', 'Preventive'].map(x => `<option${m.type2 === x ? ' selected' : ''}>${x}</option>`).join('')}</select>${UI.errors.type ? '<span class="help">Select a task type.</span>' : ''}</div>
         <div class="ctl${UI.errors.desc ? ' has-error' : ''}"><label for="m-desc">Description <span class="req">*</span></label><textarea id="m-desc" rows="3" data-bind="modal.desc" placeholder="Provide task details">${esc(m.desc || '')}</textarea>${UI.errors.desc ? '<span class="help">Describe the task.</span>' : ''}</div>
-        <div class="ctl${UI.errors.due ? ' has-error' : ''}"><label for="m-due">Due by <span class="req">*</span></label><input type="date" id="m-due" data-bind="modal.due" value="${esc(m.due)}">${UI.errors.due ? '<span class="help">Pick a due date.</span>' : ''}</div>`;
+        <div class="ctl${UI.errors.due ? ' has-error' : ''}"><label for="m-due">Due by <span class="req">*</span></label><input type="date" id="m-due" data-bind="modal.due" min="${todayISO()}" value="${esc(m.due)}"><span class="help">${UI.errors.due === 'past' ? 'Pick today or a later date.' : UI.errors.due ? 'Pick a due date.' : 'MM/DD/YYYY'}</span></div>`;
       foot = btn('Cancel', 'modal-cancel', { kind: 'outline' }) + btn('Add task', 'add-rca-confirm');
     } else if (m.type === 'submitQN') {
       const vt = visibleTasks();
@@ -974,9 +976,9 @@
       UI.modal = null; commit(); toast(`${name} ${kind === 'url' ? 'removed' : 'deleted'}.`);
     },
     'add-rca': d => { UI.errors = {}; // Due by is prefilled with today's date.
-      const now = new Date(); UI.modal = { type: 'addTask', scope: d.scope || (accepted()[0] || { id: 'N' }).id, title: '', type2: '', desc: '', due: `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}` }; render(); document.getElementById('m-title')?.focus(); },
+      UI.modal = { type: 'addTask', scope: d.scope || (accepted()[0] || { id: 'N' }).id, title: '', type2: '', desc: '', due: todayISO() }; render(); document.getElementById('m-title')?.focus(); },
     'add-rca-confirm'() {
-      const m = UI.modal, e = {}; if (!m.title.trim()) e.title = true; if (!m.type2) e.type = true; if (!(m.desc || '').trim()) e.desc = true; if (!m.due) e.due = true;
+      const m = UI.modal, e = {}; if (!m.title.trim()) e.title = true; if (!m.type2) e.type = true; if (!(m.desc || '').trim()) e.desc = true; if (!m.due) e.due = true; else if (m.due < todayISO()) e.due = 'past'; // the calendar blocks past days; typed dates are checked here
       if (Object.keys(e).length) { UI.errors = e; render(); return; }
       const [yy, mm, dd] = m.due.split('-');
       const id = 'T' + (Math.max(...S.tasks.map(t => Number(t.id.slice(1)))) + 1);
