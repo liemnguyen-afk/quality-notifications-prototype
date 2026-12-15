@@ -279,3 +279,6 @@ body { background: var(--s1); }
 .dc-at { color: var(--primary); font-weight: 600; }
 .dc-box.has-error { border-color: #ca073e; box-shadow: 0 0 0 3px rgba(202, 7, 62, .12); }
 .dc-err { font-size: 12px; line-height: 16px; color: #ca073e; }
+/* Task drawer: "Responses" heading above the response / editor, collapsible */
+.resp-head { display: flex; align-items: center; margin-bottom: 12px; }
+.resp-head h4 { margin: 0; font-size: 18px; line-height: 24px; font-weight: 700; color: var(--t1); }

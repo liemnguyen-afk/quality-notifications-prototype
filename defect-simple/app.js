@@ -548,7 +548,7 @@
         ${buyer ? fi('Requested by', t.addedByBuyer ? q.reviewer : q.requestedBy) : fi('Assigned to', who(t.assignee, role))}${fi('Due Date', t.due)}
         ${fi('Additional Task Info', q.additional)}</div>`;
     // Comments: the same panel as the Notification and Defect drawers, after the response and attachments (both sides).
-    const body = sec('dsec--info', info) + sec('dsec--main', editing ? editor(t) : response(t)) + sec('dsec--att', attachments(t, editing ? 'supplier' : role)) + drawerComments(t.id, role);
+    const body = sec('dsec--info', info) + sec('dsec--main', `<div class="resp-head"><h4>Responses</h4><span class="spacer"></span><button class="dc-toggle${(UI.respClosed || {})[t.id] ? '' : ' is-open'}" type="button" data-act="resp-toggle" data-id="${t.id}" aria-expanded="${!(UI.respClosed || {})[t.id]}" aria-label="${(UI.respClosed || {})[t.id] ? 'Expand' : 'Collapse'} responses">${icon('chevron-down')}</button></div>${(UI.respClosed || {})[t.id] ? '' : editing ? editor(t) : response(t)}`) + sec('dsec--att', attachments(t, editing ? 'supplier' : role)) + drawerComments(t.id, role);
     let foot;
     if (editing) foot = `<span class="cap muted spacer">${UI.draft.savedAt ? 'Draft saved ' + UI.draft.savedAt + '.' : ''}</span>
       ${btn('Cancel', 'close-drawer', { kind: 'text' })}${btn('Save draft', 'save-draft', { kind: 'outline' })}${btn('Submit for review', 'submit-task')}`;
@@ -917,6 +917,7 @@
       root.querySelector('.collapser').classList.toggle('is-open', open); root.querySelector('.collapser').setAttribute('aria-expanded', String(open));
       root.querySelector('.att-collapse').classList.toggle('is-open', open); root.querySelector('.att-collapse').setAttribute('aria-hidden', String(!open));
     },
+    'resp-toggle'(d) { UI.respClosed = UI.respClosed || {}; UI.respClosed[d.id] = !UI.respClosed[d.id]; render(); },
     'dc-toggle'(d) { UI.dcClosed = UI.dcClosed || {}; UI.dcClosed[d.id] = !UI.dcClosed[d.id]; render(); },
     'dc-mute'(d) { S.muted = S.muted || {}; S.muted[d.id] = !S.muted[d.id]; commit(); toast(S.muted[d.id] ? 'Comments muted — you won’t get notifications for this thread.' : 'Comments unmuted.'); },
     'dc-file'(d) { document.getElementById('dcf-' + d.id)?.click(); },
