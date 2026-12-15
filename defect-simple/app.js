@@ -604,7 +604,7 @@
     const desc = d => d.response === 'rejected' ? `<span class="crit">Disagreed — ${esc(d.reason)}</span>`
       : d.dispute && d.response === 'pending' ? `<span class="crit">Disputed: “${esc(d.dispute)}”</span>` : esc(d.short);
     const caret = key => `<button class="sl-caret${expanded === key ? ' is-open' : ''}" type="button" data-act="toggle-parent" data-k="${key}" aria-expanded="${expanded === key}" aria-label="${expanded === key ? 'Collapse' : 'Expand'} tasks">${sicon('arrow-dropdown')}</button>`;
-    const parent = (key, id, title, titleAct, description, st, act) => `<div class="sl-prow${expanded === key ? ' is-open' : ''}" id="${id}">
+    const parent = (key, id, title, titleAct, description, st, act) => `<div class="sl-prow${expanded === key ? ' is-open' : ''}" id="${id}" data-act="toggle-parent" data-k="${key}" role="button" aria-expanded="${expanded === key}" title="${expanded === key ? 'Hide' : 'Show'} tasks">
         ${caret(key)}<span class="sl-ptype"><button class="sl-defect__title" type="button" ${titleAct}>${title}</button></span>
         <span class="sl-pdesc">${description}</span><span class="sl-pst">${st}</span><span class="sl-pact">${act}</span></div>`;
     const notifTasks = visibleTasks().filter(t => t.scope === 'N');

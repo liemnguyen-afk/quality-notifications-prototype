@@ -282,3 +282,8 @@ body { background: var(--s1); }
 /* Task drawer: "Responses" heading above the response / editor, collapsible */
 .resp-head { display: flex; align-items: center; margin-bottom: 12px; }
 .resp-head h4 { margin: 0; font-size: 20px; line-height: 28px; font-weight: 700; color: var(--t1); }
+/* Parent rows (Notification / Defect): whole row toggles its tasks; links and buttons inside keep their own action */
+.sl-prow { cursor: pointer; transition: background-color .12s ease; }
+.sl-prow:hover { background: var(--s3); }
+.sl-prow.is-open { background: var(--s2, #f7f9fb); }
+.sl-prow.is-open:hover { background: var(--s3); }
