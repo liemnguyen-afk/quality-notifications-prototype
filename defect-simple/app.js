@@ -152,7 +152,7 @@
     if (S.qn.closed) return 'Closed';
     if (S.qn.submitted) return 'In Buyer Review';
     if (pending().some(d => d.dispute) || visibleTasks().some(t => t.status === 'Action Required')) return 'Action Required';
-    // Not Started until the supplier provides any input: a defect answer, or work on any task (draft, submit).
+    // Not Started until the supplier provides any input: a defect answer, or work on any task.
     if ((!responds() || S.defects.every(d => d.response === 'pending')) && visibleTasks().every(t => t.status === 'Open' && !(t.versions || []).length)) return 'Open';
     return 'In Progress';
   }
@@ -393,7 +393,7 @@
       case 'In Buyer Review': return role === 'buyer' ? [`${a} · Due ${t.due} · ${v && v.v !== 'v1' ? 'Resubmitted' : 'Submitted'} ${day(v.at)} (${v.v})`] : [`${a} · Submitted ${day(v.at)} (${v.v}) · with Acme Motors for review`];
       case 'Action Required': { const sb = S.history.slice().reverse().find(h => h.text.startsWith(`Sent back ${tn(t)} `));
         return [`${role === 'buyer' ? '' : a + ' · Due ' + t.due + ' · '}Sent back${sb ? ' ' + day(sb.at) : ''} — “${t.sentBack}”`, 'crit']; }
-      case 'In Progress': return [`${a} · Due ${t.due} · ${role === 'buyer' ? 'Supplier working' : 'Draft saved'}`];
+      case 'In Progress': return [`${a} · Due ${t.due} · ${role === 'buyer' ? 'Supplier working' : 'In progress'}`];
       default: return [`${a} · Due ${t.due} · Not started`];
     }
   }
@@ -522,7 +522,6 @@
           <input type="file" id="dcf-${id}" data-dc-files="${id}" multiple hidden></div></div>
       ${urlOpen ? `<div class="dc-urlrow"><input type="url" id="dcu-${id}" placeholder="https://" value="${esc(UI.dcUrlVal?.[id] || '')}" data-dc-urlval="${id}">${btn('Add link', 'dc-url-add', { kind: 'outline', size: 'sm', data: { id } })}</div>` : ''}
       ${pending}${UI.errors['reply-' + id] ? `<div class="dc-err">${esc(UI.errors['reply-' + id])}</div>` : ''}
-      <div class="dc-help">Send Comment notification to a user by typing @name (ex. @JohnSmith)</div>
       <div class="tactions"><span class="spacer"></span><button class="btn btn--outline" type="button" data-act="dc-post" data-id="${id}" id="dcb-${id}"${text.trim() ? '' : ' disabled'}>Comment</button></div>`;
     return `<section class="dsec dc"><div class="dc-head"><h4>Comments</h4><span class="spacer"></span>
         <button class="link" type="button" data-act="dc-mute" data-id="${id}">${muted ? 'Unmute Comments' : 'Mute Comments'}</button>
@@ -563,8 +562,7 @@
     // Comments: the same panel as the Notification and Defect drawers, after the response and attachments (both sides).
     const body = sec('dsec--info', info) + sec('dsec--main', `<div class="resp-head"><h4>Responses</h4><span class="spacer"></span><button class="dc-toggle${(UI.respClosed || {})[t.id] ? '' : ' is-open'}" type="button" data-act="resp-toggle" data-id="${t.id}" aria-expanded="${!(UI.respClosed || {})[t.id]}" aria-label="${(UI.respClosed || {})[t.id] ? 'Expand' : 'Collapse'} responses">${icon('chevron-down')}</button></div>${(UI.respClosed || {})[t.id] ? '' : editing ? editor(t) : response(t) + (buyer && t.status === 'In Buyer Review' && !S.qn.closed ? buyerEditor(t) : '')}`) + sec('dsec--att', attachments(t, editing ? 'supplier' : role)) + drawerComments(t.id, role);
     let foot;
-    if (editing) foot = `<span class="cap muted spacer">${UI.draft.savedAt ? 'Draft saved ' + UI.draft.savedAt + '.' : ''}</span>
-      ${btn('Cancel', 'close-drawer', { kind: 'text' })}${btn('Save draft', 'save-draft', { kind: 'outline' })}${btn('Submit for review', 'submit-task')}`;
+    if (editing) foot = `<span class="spacer"></span>${btn('Cancel', 'close-drawer', { kind: 'text' })}${btn('Submit for review', 'submit-task')}`;
     else if (buyer && t.status === 'In Buyer Review') foot = `<span class="spacer"></span>
       ${btn('Send back', 'send-back', { kind: 'outline', data: { id: t.id } })}${btn('Accept', 'accept', { data: { id: t.id } })}`;
     else {
@@ -975,12 +973,6 @@
     // supplier
     'edit-task': d => A['open-task'](d),
     'cancel-edit': () => A['close-drawer'](),
-    'save-draft'() {
-      const t = task(UI.editing); apply(t);
-      if (t.status === 'Open') { t.status = 'In Progress'; log('J. Ortiz (Apex)', `Started ${tn(t)} · ${t.type}`, t.id); } else tick();
-      // Saving closes the drawer; reopening the task picks the draft back up.
-      UI.drawer = null; UI.editing = null; UI.draft = null; commit(); toast(`Draft saved for ${tn(t)} — not visible to Acme Motors until you submit.`);
-    },
     'submit-task'() {
       const t = task(UI.editing), d = UI.draft, e = {};
       if (!d.analysis.trim()) e.analysis = true; // any response is enough
