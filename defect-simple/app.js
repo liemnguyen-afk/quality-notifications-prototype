@@ -10,7 +10,7 @@
   const KEY = 'qn-proto-defect-simple-v2';
   const REJECT_REASONS = ['Buyer Site Handling', 'Unpacking / Unloading Damage', 'Transit / Carrier Damage', 'Improper Buyer Storage'];
   const CAT = window.QN_CATALOG;
-  const KIND = { 'Open': 'info', 'In Progress': 'primary', 'Action Required': 'critical', 'In Buyer Review': 'default', 'Closed': 'positive' };
+  const KIND = { 'Open': 'default', 'In Progress': 'primary', 'Action Required': 'critical', 'In Buyer Review': 'default', 'Closed': 'positive' };
   const ME = { buyer: { name: 'Dana Lee', org: 'buyer' }, supplier: { name: 'J. Ortiz', org: 'supplier' } };
   const INSPECTION_URL = { buyer: 'https://liemnguyen-afk.github.io/qc-collaboration-prototype/buyer.html', supplier: 'https://liemnguyen-afk.github.io/qc-collaboration-prototype/index.html' };
   // Sub-nav "Inspections" tab → each side's Inspections list
@@ -244,7 +244,7 @@
     const q = UI.q[role].trim().toLowerCase();
     const shown = all.filter(view[2]).filter(r => !q || [r.id, r.title, r.supplier, r.item, r.insp, r.ref, r.priority].join(' ').toLowerCase().includes(q));
     // The list shows three statuses; the tabs and the notification page keep the detailed ones.
-    const listStatus = st => st === 'Closed' ? ['Completed', 'positive'] : st === 'Open' ? ['Not Started', 'info'] : ['In-Progress', 'primary'];
+    const listStatus = st => st === 'Closed' ? ['Completed', 'positive'] : st === 'Open' ? ['Not Started', 'default'] : ['In-Progress', 'primary'];
     const PRIORITY = { Critical: 'critical', Major: 'warning', Minor: 'default' };
     // Table structure follows the Clarity data table in Figma (247:77239): titled card, search + filter on the right,
     // rows-per-page footer (no row selection, no Actions column).
@@ -302,7 +302,7 @@
       if (ts.length && ts.every(t => t.status === 'Closed')) return ['Completed', 'positive'];
       if (ts.some(t => t.status === 'Action Required')) return ['Action Required', 'critical'];
       if (ts.length && ts.every(addressed)) return ['In Buyer Review', 'default'];
-      if (!ts.length || ts.every(t => t.status === 'Open')) return ['Not Started', 'info'];
+      if (!ts.length || ts.every(t => t.status === 'Open')) return ['Not Started', 'default'];
       return ['In Progress', 'primary'];
     }
     if (d.buyer === 'accepted') return ['Disagreement Accepted', 'default'];
