@@ -522,6 +522,7 @@
           <input type="file" id="dcf-${id}" data-dc-files="${id}" multiple hidden></div></div>
       ${urlOpen ? `<div class="dc-urlrow"><input type="url" id="dcu-${id}" placeholder="https://" value="${esc(UI.dcUrlVal?.[id] || '')}" data-dc-urlval="${id}">${btn('Add link', 'dc-url-add', { kind: 'outline', size: 'sm', data: { id } })}</div>` : ''}
       ${pending}${UI.errors['reply-' + id] ? `<div class="dc-err">${esc(UI.errors['reply-' + id])}</div>` : ''}
+      <div class="dc-help">Send Comment notification to a user by typing @name (ex. @JohnSmith)</div>
       <div class="tactions"><span class="spacer"></span><button class="btn btn--outline" type="button" data-act="dc-post" data-id="${id}" id="dcb-${id}"${text.trim() ? '' : ' disabled'}>Comment</button></div>`;
     return `<section class="dsec dc"><div class="dc-head"><h4>Comments</h4><span class="spacer"></span>
         <button class="link" type="button" data-act="dc-mute" data-id="${id}">${muted ? 'Unmute Comments' : 'Mute Comments'}</button>
