@@ -10,7 +10,7 @@
   const KEY = 'qn-proto-defect-simple-v2';
   const REJECT_REASONS = ['Buyer Site Handling', 'Unpacking / Unloading Damage', 'Transit / Carrier Damage', 'Improper Buyer Storage'];
   const CAT = window.QN_CATALOG;
-  const KIND = { 'Open': 'info', 'In Progress': 'primary', 'Action Required': 'critical', 'In Buyer Review': 'warning', 'Closed': 'positive' };
+  const KIND = { 'Open': 'info', 'In Progress': 'primary', 'Action Required': 'critical', 'In Buyer Review': 'default', 'Closed': 'positive' };
   const ME = { buyer: { name: 'Dana Lee', org: 'buyer' }, supplier: { name: 'J. Ortiz', org: 'supplier' } };
   const INSPECTION_URL = { buyer: 'https://liemnguyen-afk.github.io/qc-collaboration-prototype/buyer.html', supplier: 'https://liemnguyen-afk.github.io/qc-collaboration-prototype/index.html' };
   // Sub-nav "Inspections" tab → each side's Inspections list
@@ -295,13 +295,13 @@
 
   // Defect response labels per side: [label, chip kind]
   function defectStatus(d, role) {
-    if (d.response === 'pending') return d.dispute ? (role === 'buyer' ? ['Disputed', 'warning'] : ['Disputed by Acme', 'critical']) : role === 'buyer' ? ['Awaiting Supplier', 'info'] : ['Response Needed', 'critical'];
+    if (d.response === 'pending') return d.dispute ? (role === 'buyer' ? ['Disputed', 'warning'] : ['Disputed by Acme', 'critical']) : role === 'buyer' ? ['Awaiting Supplier', 'default'] : ['Response Needed', 'critical'];
     if (d.response === 'accepted') {
       // Once agreed, the defect follows its tasks' progress like the Notification row does.
       const ts = S.tasks.filter(t => t.scope === d.id);
       if (ts.length && ts.every(t => t.status === 'Closed')) return ['Completed', 'positive'];
       if (ts.some(t => t.status === 'Action Required')) return ['Action Required', 'critical'];
-      if (ts.length && ts.every(addressed)) return ['In Buyer Review', 'warning'];
+      if (ts.length && ts.every(addressed)) return ['In Buyer Review', 'default'];
       if (!ts.length || ts.every(t => t.status === 'Open')) return ['Not Started', 'info'];
       return ['In Progress', 'primary'];
     }
