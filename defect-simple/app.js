@@ -152,8 +152,19 @@
     if (S.qn.closed) return 'Closed';
     if (S.qn.submitted) return 'In Buyer Review';
     if (pending().some(d => d.dispute) || visibleTasks().some(t => t.status === 'Action Required')) return 'Action Required';
-    // Not Started until the supplier provides any input: a defect answer, or work on any task.
-    if ((!responds() || S.defects.every(d => d.response === 'pending')) && visibleTasks().every(t => t.status === 'Open' && !(t.versions || []).length)) return 'Open';
+    // Not Started until the supplier works on a task. Agreeing / disagreeing with a defect doesn't count as work.
+    if (visibleTasks().every(t => t.status === 'Open' && !(t.versions || []).length)) return 'Open';
+    return 'In Progress';
+  }
+  // The Notification row follows only its own (notification-level) tasks, like each defect row follows its tasks.
+  function notifRowStatus() {
+    if (S.qn.closed) return 'Closed';
+    if (S.qn.submitted) return 'In Buyer Review';
+    const ts = visibleTasks().filter(t => t.scope === 'N');
+    if (ts.some(t => t.status === 'Action Required')) return 'Action Required';
+    if (ts.length && ts.every(t => t.status === 'Closed')) return 'Closed';
+    if (ts.length && ts.every(addressed)) return 'In Buyer Review';
+    if (ts.every(t => t.status === 'Open' && !(t.versions || []).length)) return 'Open';
     return 'In Progress';
   }
   const closedCount = () => visibleTasks().filter(t => t.status === 'Closed').length;
@@ -609,7 +620,7 @@
         ${caret(key)}<span class="sl-ptype"><button class="sl-defect__title" type="button" ${titleAct}>${title}</button></span>
         <span class="sl-pdesc">${description}</span><span class="sl-pst">${st}</span><span class="sl-pact">${act}</span></div>`;
     const notifTasks = visibleTasks().filter(t => t.scope === 'N');
-    const rows = [parent('N', 'notif-row', 'Notification', 'data-act="open-notif"', esc(S.qn.title), status(qnStatus()), addTask('N'))
+    const rows = [parent('N', 'notif-row', 'Notification', 'data-act="open-notif"', esc(S.qn.title), status(notifRowStatus()), addTask('N'))
       + panel('N', notifTasks, 'No notification tasks yet.')];
     for (const d of S.defects) {
       const [l, k] = defectStatus(d, role);
